@@ -1,0 +1,1830 @@
+import "../tokens/theme.elyx" as T
+import "../tokens/strings.elyx" as S
+
+// 状态：待确认（原型尚未经用户确认）
+// 渲染：elyx render screens/SessionCard.elyx --context appearance=dark --context lang=zh
+ReadyGit = frame {
+  left: 0px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [rHead, rGoal, rS1, rS2, rCta, rNote, rTree, rHist],
+
+  rHead = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [rTitle, rRight],
+
+    rTitle = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [rBrand, rWhere],
+
+      rBrand = text {
+        fill: T.theme.accent,
+        contents: "Resurface",
+        font-size: 11,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      rWhere = text {
+        fill: T.theme.muted,
+        contents: "orca-resurface / fix/notes",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    rRight = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [rChip, rRefresh],
+
+      rChip = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        fill: T.theme.ok-bg,
+        corner-radius: 999px,
+        padding: [4px, 10px],
+        children: [rChipLabel, rChipCaret],
+
+        rChipLabel = text {
+          fill: T.theme.ok-text,
+          contents: S.strings.statusReady,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+
+        rChipCaret = text {
+          fill: T.theme.ok-text,
+          contents: "▾",
+          font-size: 10,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      rRefresh = text {
+        fill: T.theme.muted,
+        contents: "↻",
+        font-size: 16,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  rGoal = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    children: [rGoalText, rGoalMeta],
+
+    rGoalText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.goalGit,
+      font-size: 22,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    rGoalMeta = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [rGoalTag, rGoalChanged],
+
+      rGoalTag = frame {
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.ok-bg,
+        corner-radius: 6px,
+        padding: [3px, 8px],
+        children: rGoalTagLabel,
+
+        rGoalTagLabel = text {
+          fill: T.theme.ok-text,
+          contents: S.strings.tests,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+      }
+
+      rGoalChanged = text {
+        fill: T.theme.muted,
+        contents: S.strings.changed,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  rS1 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 12px}},
+    children: [rS1DotWrap, rS1Body],
+
+    rS1DotWrap = frame {
+      width: 10px,
+      min-width: 10px,
+      padding: [4px, 0px, 0px],
+      children: rS1Dot,
+
+      rS1Dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: T.theme.muted,
+        corner-radius: 5px
+      }
+    }
+
+    rS1Body = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [rS1Title, rS1Detail, rS1Hint],
+
+      rS1Title = text {
+        fill: T.theme.muted,
+        contents: S.strings.secDone,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      rS1Detail = text {
+        width: 100%,
+        fill: T.theme.text,
+        contents: S.strings.done1,
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+
+      rS1Hint = text {
+        width: 100%,
+        fill: T.theme.muted,
+        contents: S.strings.done1Hint,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  rS2 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 12px}},
+    children: [rS2DotWrap, rS2Body],
+
+    rS2DotWrap = frame {
+      width: 10px,
+      min-width: 10px,
+      padding: [4px, 0px, 0px],
+      children: rS2Dot,
+
+      rS2Dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: T.theme.accent,
+        corner-radius: 5px
+      }
+    }
+
+    rS2Body = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [rS2Title, rS2Detail, rS2Hint],
+
+      rS2Title = text {
+        fill: T.theme.accent,
+        contents: S.strings.secNext,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      rS2Detail = text {
+        width: 100%,
+        fill: T.theme.text,
+        contents: S.strings.next1,
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      rS2Hint = text {
+        width: 100%,
+        fill: T.theme.muted,
+        contents: S.strings.next1Hint,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  rCta = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 6px}},
+    children: [rCtaBtn, rCtaHint],
+
+    rCtaBtn = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.theme.accent,
+      corner-radius: 6px,
+      padding: [8px, 12px],
+      children: rCtaBtnLabel,
+
+      rCtaBtnLabel = text {
+        fill: T.theme.on-accent,
+        contents: S.strings.fill,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+    }
+
+    rCtaHint = text {
+      width: 100%,
+      fill: T.theme.muted,
+      contents: S.strings.fillHint,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  rNote = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.note-bg,
+    border: T.theme.note-border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [rNoteTitle, rNoteText, rNoteBadge],
+
+    rNoteTitle = text {
+      fill: T.theme.note-text,
+      contents: S.strings.secNotes,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    rNoteText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.note1,
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+
+    rNoteBadge = text {
+      fill: T.theme.note-text,
+      contents: S.strings.notesBadge,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  rTree = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.card,
+    border: T.theme.border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [rTreeTitle, rTreeA, rTreeB],
+
+    rTreeTitle = text {
+      fill: T.theme.muted,
+      contents: S.strings.workTree,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    rTreeA = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [rTreeAName, rTreeAMeta],
+
+      rTreeAName = text {
+        fill: T.theme.text,
+        contents: "panel.tsx",
+        font-size: 12,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      rTreeAMeta = text {
+        fill: T.theme.muted,
+        contents: "M",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    rTreeB = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [rTreeBName, rTreeBMeta],
+
+      rTreeBName = text {
+        fill: T.theme.text,
+        contents: "panel.test.tsx",
+        font-size: 12,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      rTreeBMeta = text {
+        fill: T.theme.muted,
+        contents: "M",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  rHist = text {
+    fill: T.theme.muted,
+    contents: S.strings.history,
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+}
+
+WorkingGit = frame {
+  left: 460px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [wHead, wGoal, wUpd, wS1, wNote, wTree],
+
+  wHead = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [wTitle, wRight],
+
+    wTitle = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [wBrand, wWhere],
+
+      wBrand = text {
+        fill: T.theme.accent,
+        contents: "Resurface",
+        font-size: 11,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      wWhere = text {
+        fill: T.theme.muted,
+        contents: "orca-resurface / fix/notes",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    wRight = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [wChip, wRefresh],
+
+      wChip = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        fill: T.theme.accent-soft,
+        corner-radius: 999px,
+        padding: [4px, 10px],
+        children: [wChipLabel, wChipCaret],
+
+        wChipLabel = text {
+          fill: T.theme.accent,
+          contents: S.strings.statusWorking,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+
+        wChipCaret = text {
+          fill: T.theme.accent,
+          contents: "▾",
+          font-size: 10,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      wRefresh = text {
+        fill: T.theme.muted,
+        contents: "↻",
+        font-size: 16,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  wGoal = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    children: [wGoalText, wGoalMeta],
+
+    wGoalText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.goalGit,
+      font-size: 22,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    wGoalMeta = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [wGoalTag, wGoalChanged],
+
+      wGoalTag = frame {
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.ok-bg,
+        corner-radius: 6px,
+        padding: [3px, 8px],
+        children: wGoalTagLabel,
+
+        wGoalTagLabel = text {
+          fill: T.theme.ok-text,
+          contents: S.strings.tests,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+      }
+
+      wGoalChanged = text {
+        fill: T.theme.muted,
+        contents: S.strings.changed,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  wUpd = text {
+    fill: T.theme.accent,
+    contents: S.strings.updating,
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  wS1 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 12px}},
+    children: [wS1DotWrap, wS1Body],
+
+    wS1DotWrap = frame {
+      width: 10px,
+      min-width: 10px,
+      padding: [4px, 0px, 0px],
+      children: wS1Dot,
+
+      wS1Dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: T.theme.muted,
+        corner-radius: 5px
+      }
+    }
+
+    wS1Body = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [wS1Title, wS1Detail, wS1Hint],
+
+      wS1Title = text {
+        fill: T.theme.muted,
+        contents: S.strings.secDone,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      wS1Detail = text {
+        width: 100%,
+        fill: T.theme.text,
+        contents: S.strings.done1,
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+
+      wS1Hint = text {
+        width: 100%,
+        fill: T.theme.muted,
+        contents: S.strings.done1Hint,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  wNote = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.note-bg,
+    border: T.theme.note-border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [wNoteTitle, wNoteText, wNoteBadge],
+
+    wNoteTitle = text {
+      fill: T.theme.note-text,
+      contents: S.strings.secNotes,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    wNoteText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.note1,
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+
+    wNoteBadge = text {
+      fill: T.theme.note-text,
+      contents: S.strings.notesBadge,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  wTree = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.card,
+    border: T.theme.border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [wTreeTitle, wTreeA, wTreeB],
+
+    wTreeTitle = text {
+      fill: T.theme.muted,
+      contents: S.strings.workTree,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    wTreeA = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [wTreeAName, wTreeAMeta],
+
+      wTreeAName = text {
+        fill: T.theme.text,
+        contents: "panel.tsx",
+        font-size: 12,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      wTreeAMeta = text {
+        fill: T.theme.muted,
+        contents: "M",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    wTreeB = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [wTreeBName, wTreeBMeta],
+
+      wTreeBName = text {
+        fill: T.theme.text,
+        contents: "panel.test.tsx",
+        font-size: 12,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      wTreeBMeta = text {
+        fill: T.theme.muted,
+        contents: "M",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+}
+
+SnoozedGit = frame {
+  left: 920px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [sHead, sGoal, sNote, sS2, sCta, sTree],
+
+  sHead = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [sTitle, sRight],
+
+    sTitle = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [sBrand, sWhere],
+
+      sBrand = text {
+        fill: T.theme.accent,
+        contents: "Resurface",
+        font-size: 11,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      sWhere = text {
+        fill: T.theme.muted,
+        contents: "orca-resurface / fix/notes",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    sRight = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [sChip, sRefresh],
+
+      sChip = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        fill: T.theme.warn-bg,
+        corner-radius: 999px,
+        padding: [4px, 10px],
+        children: [sChipLabel, sChipCaret],
+
+        sChipLabel = text {
+          fill: T.theme.warn-text,
+          contents: S.strings.statusSnoozed,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+
+        sChipCaret = text {
+          fill: T.theme.warn-text,
+          contents: "▾",
+          font-size: 10,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      sRefresh = text {
+        fill: T.theme.muted,
+        contents: "↻",
+        font-size: 16,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  sGoal = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    children: [sGoalText, sGoalMeta],
+
+    sGoalText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.goalGit,
+      font-size: 22,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    sGoalMeta = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [sGoalTag, sGoalChanged],
+
+      sGoalTag = frame {
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.ok-bg,
+        corner-radius: 6px,
+        padding: [3px, 8px],
+        children: sGoalTagLabel,
+
+        sGoalTagLabel = text {
+          fill: T.theme.ok-text,
+          contents: S.strings.tests,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+      }
+
+      sGoalChanged = text {
+        fill: T.theme.muted,
+        contents: S.strings.changed,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  sNote = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.note-bg,
+    border: T.theme.note-border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [sNoteTitle, sNoteText, sNoteBadge],
+
+    sNoteTitle = text {
+      fill: T.theme.note-text,
+      contents: S.strings.secNotes,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    sNoteText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.note1,
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+
+    sNoteBadge = text {
+      fill: T.theme.note-text,
+      contents: S.strings.notesBadge,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  sS2 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 12px}},
+    children: [sS2DotWrap, sS2Body],
+
+    sS2DotWrap = frame {
+      width: 10px,
+      min-width: 10px,
+      padding: [4px, 0px, 0px],
+      children: sS2Dot,
+
+      sS2Dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: T.theme.accent,
+        corner-radius: 5px
+      }
+    }
+
+    sS2Body = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [sS2Title, sS2Detail, sS2Hint],
+
+      sS2Title = text {
+        fill: T.theme.accent,
+        contents: S.strings.secNext,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      sS2Detail = text {
+        width: 100%,
+        fill: T.theme.text,
+        contents: S.strings.next1,
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      sS2Hint = text {
+        width: 100%,
+        fill: T.theme.muted,
+        contents: S.strings.next1Hint,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  sCta = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 6px}},
+    children: [sCtaBtn, sCtaHint],
+
+    sCtaBtn = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.theme.accent,
+      corner-radius: 6px,
+      padding: [8px, 12px],
+      children: sCtaBtnLabel,
+
+      sCtaBtnLabel = text {
+        fill: T.theme.on-accent,
+        contents: S.strings.fill,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+    }
+
+    sCtaHint = text {
+      width: 100%,
+      fill: T.theme.muted,
+      contents: S.strings.fillHint,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  sTree = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.card,
+    border: T.theme.border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [sTreeTitle, sTreeA, sTreeB],
+
+    sTreeTitle = text {
+      fill: T.theme.muted,
+      contents: S.strings.workTree,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    sTreeA = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [sTreeAName, sTreeAMeta],
+
+      sTreeAName = text {
+        fill: T.theme.text,
+        contents: "panel.tsx",
+        font-size: 12,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      sTreeAMeta = text {
+        fill: T.theme.muted,
+        contents: "M",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    sTreeB = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [sTreeBName, sTreeBMeta],
+
+      sTreeBName = text {
+        fill: T.theme.text,
+        contents: "panel.test.tsx",
+        font-size: 12,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      sTreeBMeta = text {
+        fill: T.theme.muted,
+        contents: "M",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+}
+
+FolderReady = frame {
+  left: 1380px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [fHead, fGoal, fS1, fS2, fCta, fNote, fMat],
+
+  fHead = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [fTitle, fRight],
+
+    fTitle = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [fBrand, fWhere],
+
+      fBrand = text {
+        fill: T.theme.accent,
+        contents: "Resurface",
+        font-size: 11,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      fWhere = text {
+        fill: T.theme.muted,
+        contents: "orca-resurface / fix/notes",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    fRight = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [fChip, fRefresh],
+
+      fChip = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        fill: T.theme.ok-bg,
+        corner-radius: 999px,
+        padding: [4px, 10px],
+        children: [fChipLabel, fChipCaret],
+
+        fChipLabel = text {
+          fill: T.theme.ok-text,
+          contents: S.strings.statusReady,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+
+        fChipCaret = text {
+          fill: T.theme.ok-text,
+          contents: "▾",
+          font-size: 10,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      fRefresh = text {
+        fill: T.theme.muted,
+        contents: "↻",
+        font-size: 16,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  fGoal = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    children: fGoalText,
+
+    fGoalText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.goalFolder,
+      font-size: 22,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+  }
+
+  fS1 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 12px}},
+    children: [fS1DotWrap, fS1Body],
+
+    fS1DotWrap = frame {
+      width: 10px,
+      min-width: 10px,
+      padding: [4px, 0px, 0px],
+      children: fS1Dot,
+
+      fS1Dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: T.theme.muted,
+        corner-radius: 5px
+      }
+    }
+
+    fS1Body = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [fS1Title, fS1Detail],
+
+      fS1Title = text {
+        fill: T.theme.muted,
+        contents: S.strings.secDone,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      fS1Detail = text {
+        width: 100%,
+        fill: T.theme.text,
+        contents: S.strings.folderDone,
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  fS2 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 12px}},
+    children: [fS2DotWrap, fS2Body],
+
+    fS2DotWrap = frame {
+      width: 10px,
+      min-width: 10px,
+      padding: [4px, 0px, 0px],
+      children: fS2Dot,
+
+      fS2Dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: T.theme.accent,
+        corner-radius: 5px
+      }
+    }
+
+    fS2Body = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [fS2Title, fS2Detail],
+
+      fS2Title = text {
+        fill: T.theme.accent,
+        contents: S.strings.secNext,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      fS2Detail = text {
+        width: 100%,
+        fill: T.theme.text,
+        contents: S.strings.folderNext,
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+    }
+  }
+
+  fCta = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 6px}},
+    children: [fCtaBtn, fCtaHint],
+
+    fCtaBtn = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.theme.accent,
+      corner-radius: 6px,
+      padding: [8px, 12px],
+      children: fCtaBtnLabel,
+
+      fCtaBtnLabel = text {
+        fill: T.theme.on-accent,
+        contents: S.strings.fill,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+    }
+
+    fCtaHint = text {
+      width: 100%,
+      fill: T.theme.muted,
+      contents: S.strings.fillHint,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  fNote = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.note-bg,
+    border: T.theme.note-border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [fNoteTitle, fNoteText, fNoteBadge],
+
+    fNoteTitle = text {
+      fill: T.theme.note-text,
+      contents: S.strings.secNotes,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    fNoteText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.folderNote,
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+
+    fNoteBadge = text {
+      fill: T.theme.note-text,
+      contents: S.strings.notesBadge,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  fMat = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.card,
+    border: T.theme.border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [fMatTitle, fMatA, fMatB],
+
+    fMatTitle = text {
+      fill: T.theme.muted,
+      contents: S.strings.materials,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    fMatA = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [fMatAName, fMatAMeta],
+
+      fMatAName = text {
+        fill: T.theme.text,
+        contents: "Q3-sales.xlsx",
+        font-size: 12,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      fMatAMeta = text {
+        fill: T.theme.muted,
+        contents: S.strings.inputRole,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    fMatB = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [fMatBName, fMatBMeta],
+
+      fMatBName = text {
+        fill: T.theme.text,
+        contents: "Q3-review.pptx",
+        font-size: 12,
+        font-family: "Menlo",
+        font-style: "Regular"
+      }
+
+      fMatBMeta = text {
+        fill: T.theme.muted,
+        contents: S.strings.outputRole,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+}
+
+EmptyBrief = frame {
+  left: 1840px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [eHead, eEmpty, eNote],
+
+  eHead = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [eTitle, eRight],
+
+    eTitle = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [eBrand, eWhere],
+
+      eBrand = text {
+        fill: T.theme.accent,
+        contents: "Resurface",
+        font-size: 11,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      eWhere = text {
+        fill: T.theme.muted,
+        contents: "orca-resurface / fix/notes",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    eRight = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [eChip, eRefresh],
+
+      eChip = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        fill: T.theme.ok-bg,
+        corner-radius: 999px,
+        padding: [4px, 10px],
+        children: [eChipLabel, eChipCaret],
+
+        eChipLabel = text {
+          fill: T.theme.ok-text,
+          contents: S.strings.statusReady,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+
+        eChipCaret = text {
+          fill: T.theme.ok-text,
+          contents: "▾",
+          font-size: 10,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      eRefresh = text {
+        fill: T.theme.muted,
+        contents: "↻",
+        font-size: 16,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  eEmpty = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.card,
+    border: T.theme.border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [eEmptyTitle, eEmptyBody, eEmptyBtn],
+
+    eEmptyTitle = text {
+      fill: T.theme.text,
+      contents: S.strings.emptyTitle,
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    eEmptyBody = text {
+      width: 100%,
+      fill: T.theme.muted,
+      contents: S.strings.emptyBody,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+
+    eEmptyBtn = frame {
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.theme.accent,
+      corner-radius: 6px,
+      padding: [8px, 12px],
+      children: eEmptyBtnLabel,
+
+      eEmptyBtnLabel = text {
+        fill: T.theme.on-accent,
+        contents: S.strings.generate,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+    }
+  }
+
+  eNote = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.note-bg,
+    border: T.theme.note-border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [eNoteTitle, eNoteText, eNoteBadge],
+
+    eNoteTitle = text {
+      fill: T.theme.note-text,
+      contents: S.strings.secNotes,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    eNoteText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.note1,
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+
+    eNoteBadge = text {
+      fill: T.theme.note-text,
+      contents: S.strings.notesBadge,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+}
+
+ErrorState = frame {
+  left: 2300px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [xHead, xGoal, xErr, xS2, xCta],
+
+  xHead = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [xTitle, xRight],
+
+    xTitle = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [xBrand, xWhere],
+
+      xBrand = text {
+        fill: T.theme.accent,
+        contents: "Resurface",
+        font-size: 11,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      xWhere = text {
+        fill: T.theme.muted,
+        contents: "orca-resurface / fix/notes",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    xRight = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [xChip, xRefresh],
+
+      xChip = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        fill: T.theme.ok-bg,
+        corner-radius: 999px,
+        padding: [4px, 10px],
+        children: [xChipLabel, xChipCaret],
+
+        xChipLabel = text {
+          fill: T.theme.ok-text,
+          contents: S.strings.statusReady,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+
+        xChipCaret = text {
+          fill: T.theme.ok-text,
+          contents: "▾",
+          font-size: 10,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      xRefresh = text {
+        fill: T.theme.muted,
+        contents: "↻",
+        font-size: 16,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  xGoal = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    children: [xGoalText, xGoalMeta],
+
+    xGoalText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.goalGit,
+      font-size: 22,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    xGoalMeta = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [xGoalTag, xGoalChanged],
+
+      xGoalTag = frame {
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.ok-bg,
+        corner-radius: 6px,
+        padding: [3px, 8px],
+        children: xGoalTagLabel,
+
+        xGoalTagLabel = text {
+          fill: T.theme.ok-text,
+          contents: S.strings.tests,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+      }
+
+      xGoalChanged = text {
+        fill: T.theme.muted,
+        contents: S.strings.changed,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  xErr = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.danger-bg,
+    border: T.theme.danger-text,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [xErrTitle, xErrText, xErrBtn],
+
+    xErrTitle = text {
+      fill: T.theme.danger-text,
+      contents: S.strings.errorTitle,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    xErrText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.errorBody,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+
+    xErrBtn = frame {
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.theme.accent,
+      corner-radius: 6px,
+      padding: [8px, 12px],
+      children: xErrBtnLabel,
+
+      xErrBtnLabel = text {
+        fill: T.theme.on-accent,
+        contents: S.strings.retry,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+    }
+  }
+
+  xS2 = frame {
+    width: 100%,
+    layout: {stack: {item-gap: 12px}},
+    children: [xS2DotWrap, xS2Body],
+
+    xS2DotWrap = frame {
+      width: 10px,
+      min-width: 10px,
+      padding: [4px, 0px, 0px],
+      children: xS2Dot,
+
+      xS2Dot = frame {
+        width: 10px,
+        height: 10px,
+        fill: T.theme.accent,
+        corner-radius: 5px
+      }
+    }
+
+    xS2Body = frame {
+      width: 100%,
+      layout: {stack: {direction: .column, item-gap: 4px}},
+      children: [xS2Title, xS2Detail, xS2Hint],
+
+      xS2Title = text {
+        fill: T.theme.accent,
+        contents: S.strings.secNext,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      xS2Detail = text {
+        width: 100%,
+        fill: T.theme.text,
+        contents: S.strings.next1,
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      xS2Hint = text {
+        width: 100%,
+        fill: T.theme.muted,
+        contents: S.strings.next1Hint,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  xCta = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 6px}},
+    children: [xCtaBtn, xCtaHint],
+
+    xCtaBtn = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.theme.accent,
+      corner-radius: 6px,
+      padding: [8px, 12px],
+      children: xCtaBtnLabel,
+
+      xCtaBtnLabel = text {
+        fill: T.theme.on-accent,
+        contents: S.strings.fill,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+    }
+
+    xCtaHint = text {
+      width: 100%,
+      fill: T.theme.muted,
+      contents: S.strings.fillHint,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+}
+
+NoSession = frame {
+  left: 2760px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [zT, zB, zBtn],
+
+  zT = text {
+    fill: T.theme.text,
+    contents: S.strings.noSession,
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  zB = text {
+    width: 100%,
+    fill: T.theme.muted,
+    contents: S.strings.noSessionBody,
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  zBtn = frame {
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: T.theme.accent,
+    corner-radius: 6px,
+    padding: [8px, 12px],
+    children: zBtnLabel,
+
+    zBtnLabel = text {
+      fill: T.theme.on-accent,
+      contents: S.strings.recheck,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+  }
+}
+
+StatusMenu = frame {
+  left: 3220px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [mhHead, mMenu],
+
+  mhHead = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [mhTitle, mhRight],
+
+    mhTitle = frame {
+      layout: {stack: {direction: .column, item-gap: 2px}},
+      children: [mhBrand, mhWhere],
+
+      mhBrand = text {
+        fill: T.theme.accent,
+        contents: "Resurface",
+        font-size: 11,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+
+      mhWhere = text {
+        fill: T.theme.muted,
+        contents: "orca-resurface / fix/notes",
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    mhRight = frame {
+      layout: {stack: {align-items: .center, item-gap: 8px}},
+      children: [mhChip, mhRefresh],
+
+      mhChip = frame {
+        layout: {stack: {align-items: .center, item-gap: 6px}},
+        fill: T.theme.ok-bg,
+        corner-radius: 999px,
+        padding: [4px, 10px],
+        children: [mhChipLabel, mhChipCaret],
+
+        mhChipLabel = text {
+          fill: T.theme.ok-text,
+          contents: S.strings.statusReady,
+          font-size: 12,
+          font-family: "Inter",
+          font-style: "Bold"
+        }
+
+        mhChipCaret = text {
+          fill: T.theme.ok-text,
+          contents: "▾",
+          font-size: 10,
+          font-family: "Menlo",
+          font-style: "Regular"
+        }
+      }
+
+      mhRefresh = text {
+        fill: T.theme.muted,
+        contents: "↻",
+        font-size: 16,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+  }
+
+  mMenu = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 8px}},
+    fill: T.theme.card,
+    border: T.theme.border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [mMenuTitle, mA, mB, mC, mHint],
+
+    mMenuTitle = text {
+      fill: T.theme.muted,
+      contents: S.strings.statusReady,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    mA = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center}},
+      corner-radius: 6px,
+      padding: [6px, 8px],
+      children: mAL,
+
+      mAL = text {
+        fill: T.theme.text,
+        contents: S.strings.menuSnooze,
+        font-size: 13,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    mB = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center}},
+      corner-radius: 6px,
+      padding: [6px, 8px],
+      children: mBL,
+
+      mBL = text {
+        fill: T.theme.text,
+        contents: S.strings.menuClosable,
+        font-size: 13,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    mC = frame {
+      width: 100%,
+      layout: {stack: {align-items: .center}},
+      corner-radius: 6px,
+      padding: [6px, 8px],
+      children: mCL,
+
+      mCL = text {
+        fill: T.theme.muted,
+        contents: S.strings.menuClear,
+        font-size: 13,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    mHint = text {
+      width: 100%,
+      fill: T.theme.muted,
+      contents: S.strings.menuHint,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+}

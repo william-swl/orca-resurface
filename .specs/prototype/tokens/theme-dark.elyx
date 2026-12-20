@@ -1,0 +1,24 @@
+import "./theme.elyx" as base
+
+@context(appearance=dark)
+file {}
+
+export darkTheme = tokens : base.theme {
+  surface: #171A1F,
+  card: #20242B,
+  border: #3A3F4B,
+  text: #F4F5F9,
+  muted: #A4AAB9,
+  accent: #AEA4FF,
+  accent-soft: #2A2750,
+  on-accent: #171A1F,
+  note-text: #F4BF75,
+  note-bg: #2E2616,
+  note-border: #5A4720,
+  ok-text: #84DEBE,
+  ok-bg: #1F3B36,
+  warn-text: #F4BF75,
+  warn-bg: #2E2616,
+  danger-text: #FF9C94,
+  danger-bg: #3B1F1E
+}
