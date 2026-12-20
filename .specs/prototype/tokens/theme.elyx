@@ -6,6 +6,7 @@ export theme = tokens {
   card: #FFFFFF,
   border: #D8D8D8,
   text: #0A0A0A,
+  rail: #A3A3A3,
   muted: #545454,
   accent: #0A0A0A,
   accent-soft: #E2E2E2,

@@ -8,6 +8,7 @@ export darkTheme = tokens : base.theme {
   card: #0A0A0A,
   border: #303030,
   text: #FAFAFA,
+  rail: #525252,
   muted: #B2B2B2,
   accent: #FAFAFA,
   accent-soft: #272727,
