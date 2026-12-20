@@ -1,0 +1,77 @@
+{
+  "manifestVersion": 2,
+  "id": "resurface",
+  "name": "Resurface",
+  "version": "0.1.0",
+  "description": "2-second context recovery for Orca sessions: AI rolling brief, Git/artifact awareness, and pinned human notes.",
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "resurface",
+        "title": "Resurface",
+        "icon": "layers",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "events": [
+      { "on": "agent.status.changed" },
+      { "on": "workspace.changed" }
+    ],
+    "settings": [
+      {
+        "key": "summarizerMode",
+        "type": "string",
+        "title": "Summarizer Mode",
+        "description": "How Resurface generates rolling session briefs: auto (API if configured, else local CLI), cli, api, or off.",
+        "default": "auto",
+        "enum": ["auto", "cli", "api", "off"]
+      },
+      {
+        "key": "cliTool",
+        "type": "string",
+        "title": "Local CLI Tool",
+        "description": "Preferred local headless CLI for background summaries when using CLI mode.",
+        "default": "auto",
+        "enum": ["auto", "claude", "gemini", "codex"]
+      },
+      {
+        "key": "apiBaseUrl",
+        "type": "string",
+        "title": "Custom API Base URL",
+        "description": "Optional OpenAI-compatible base URL (e.g. https://api.openai.com/v1).",
+        "default": ""
+      },
+      {
+        "key": "apiModel",
+        "type": "string",
+        "title": "Custom API Model",
+        "description": "Model name used with the custom OpenAI-compatible API.",
+        "default": "gpt-4o-mini"
+      },
+      {
+        "key": "minDurationSec",
+        "type": "number",
+        "title": "Auto-Summary Minimum Duration (seconds)",
+        "description": "Skip automatic AI re-summarization for trivial turns shorter than this threshold (first summary always runs).",
+        "default": 10
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "storage:own" },
+    { "kind": "settings:own" },
+    { "kind": "secrets:own" },
+    { "kind": "workspace:read" },
+    { "kind": "workspace:write" },
+    { "kind": "agent:read" },
+    { "kind": "terminal:read" },
+    { "kind": "terminal:send" }
+  ]
+}

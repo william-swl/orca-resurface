@@ -1,0 +1,982 @@
+Pulse = frame {
+  left: 0px,
+  top: 0px,
+  width: 360px,
+  height: 720px,
+  fill: rgb(9.0196%, 9.8039%, 12.1569%),
+  children: [
+    crest,
+    wave,
+    wake,
+    brand,
+    updated,
+    menu,
+    rule,
+    project,
+    goal,
+    badge,
+    tests,
+    diff,
+    rail,
+    dotCompleted,
+    stage0,
+    detail0,
+    hint0,
+    dotNext,
+    stage1,
+    detail1,
+    hint1,
+    dotPinned,
+    stage2,
+    detail2,
+    files,
+    fileHeading,
+    file0,
+    status0,
+    file1,
+    status1,
+    resume,
+    cta,
+    arrow,
+    foot,
+    refresh
+  ],
+
+  crest = frame {
+    left: 28px,
+    top: 21px,
+    width: 12px,
+    height: 3px,
+    fill: rgb(68.2353%, 64.3137%, 100%),
+    corner-radius: 2px
+  }
+
+  wave = frame {
+    left: 22px,
+    top: 26px,
+    width: 18px,
+    height: 3px,
+    fill: rgb(68.2353%, 64.3137%, 100%),
+    corner-radius: 2px
+  }
+
+  wake = frame {
+    left: 22px,
+    top: 31px,
+    width: 12px,
+    height: 3px,
+    fill: rgb(68.2353%, 64.3137%, 100%),
+    corner-radius: 2px
+  }
+
+  brand = text {
+    left: 49px,
+    top: 18px,
+    fill: rgb(95.6863%, 96.0784%, 98.4314%),
+    contents: "Resurface",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  updated = text {
+    left: 241px,
+    top: 21px,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    contents: "2 min ago",
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  menu = text {
+    left: 320px,
+    top: 15px,
+    width: 8.8889%,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    contents: "···",
+    font-size: 20,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  rule = frame {
+    left: 20px,
+    top: 56px,
+    width: 320px,
+    height: 1px,
+    fill: rgb(18.8235%, 20.3922%, 24.7059%),
+    corner-radius: 0px
+  }
+
+  project = text {
+    left: 22px,
+    top: 80px,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    contents: "orca-resurface   /   fix/notes",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  goal = text {
+    left: 21px,
+    top: 107px,
+    fill: rgb(95.6863%, 96.0784%, 98.4314%),
+    contents: "Fix duplicate notes",
+    font-size: 24,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  badge = frame {
+    left: 22px,
+    top: 153px,
+    width: 110px,
+    height: 25px,
+    fill: rgb(14.902%, 23.1373%, 21.1765%),
+    corner-radius: 6px
+  }
+
+  tests = text {
+    left: 32px,
+    top: 158px,
+    fill: rgb(50.5882%, 87.0588%, 75.2941%),
+    contents: "12 tests pass",
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  diff = text {
+    left: 146px,
+    top: 158px,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    contents: "2 files changed",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  rail = frame {
+    left: 28px,
+    top: 224px,
+    width: 2px,
+    height: 188px,
+    fill: rgb(18.8235%, 20.3922%, 24.7059%),
+    corner-radius: 0px
+  }
+
+  dotCompleted = frame {
+    left: 24px,
+    top: 219px,
+    width: 10px,
+    height: 10px,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    corner-radius: 5px
+  }
+
+  stage0 = text {
+    left: 50px,
+    top: 215px,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    contents: "Completed",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  detail0 = text {
+    left: 50px,
+    top: 240px,
+    fill: rgb(95.6863%, 96.0784%, 98.4314%),
+    contents: "Added a guard to Save.",
+    font-size: 15,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  hint0 = text {
+    left: 50px,
+    top: 264px,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    contents: "Repeated clicks now share one write.",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  dotNext = frame {
+    left: 24px,
+    top: 313px,
+    width: 10px,
+    height: 10px,
+    fill: rgb(68.2353%, 64.3137%, 100%),
+    corner-radius: 5px
+  }
+
+  stage1 = text {
+    left: 50px,
+    top: 309px,
+    fill: rgb(68.2353%, 64.3137%, 100%),
+    contents: "Next step",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  detail1 = text {
+    left: 50px,
+    top: 334px,
+    fill: rgb(95.6863%, 96.0784%, 98.4314%),
+    contents: "Test rapid double-clicks on Save.",
+    font-size: 15,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  hint1 = text {
+    left: 50px,
+    top: 358px,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    contents: "Check that only one note appears.",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  dotPinned = frame {
+    left: 24px,
+    top: 407px,
+    width: 10px,
+    height: 10px,
+    fill: rgb(95.6863%, 74.902%, 45.8824%),
+    corner-radius: 5px
+  }
+
+  stage2 = text {
+    left: 50px,
+    top: 403px,
+    fill: rgb(95.6863%, 74.902%, 45.8824%),
+    contents: "Pinned note",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  detail2 = text {
+    left: 50px,
+    top: 428px,
+    fill: rgb(95.6863%, 96.0784%, 98.4314%),
+    contents: "Keep both notes if their IDs differ.",
+    font-size: 15,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  files = frame {
+    left: 20px,
+    top: 492px,
+    width: 320px,
+    height: 100px,
+    fill: rgb(12.9412%, 14.1176%, 17.6471%),
+    corner-radius: 12px
+  }
+
+  fileHeading = text {
+    left: 36px,
+    top: 507px,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    contents: "Working tree",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  file0 = text {
+    left: 36px,
+    top: 534px,
+    fill: rgb(95.6863%, 96.0784%, 98.4314%),
+    contents: "panel.tsx",
+    font-size: 13,
+    font-family: "Menlo",
+    font-style: "Regular"
+  }
+
+  status0 = text {
+    left: 307px,
+    top: 534px,
+    fill: rgb(95.6863%, 74.902%, 45.8824%),
+    contents: "M",
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  file1 = text {
+    left: 36px,
+    top: 558px,
+    fill: rgb(95.6863%, 96.0784%, 98.4314%),
+    contents: "panel.test.tsx",
+    font-size: 13,
+    font-family: "Menlo",
+    font-style: "Regular"
+  }
+
+  status1 = text {
+    left: 307px,
+    top: 558px,
+    fill: rgb(95.6863%, 74.902%, 45.8824%),
+    contents: "M",
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  resume = frame {
+    left: 21px,
+    top: 612px,
+    width: 318px,
+    height: 46px,
+    fill: rgb(68.2353%, 64.3137%, 100%),
+    corner-radius: 9px
+  }
+
+  cta = text {
+    left: 39px,
+    top: 625px,
+    fill: rgb(9.0196%, 9.8039%, 12.1569%),
+    contents: "Resume in terminal",
+    font-size: 15,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  arrow = text {
+    left: 299px,
+    top: 621px,
+    fill: rgb(9.0196%, 9.8039%, 12.1569%),
+    contents: "→",
+    font-size: 21,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  foot = text {
+    left: 22px,
+    top: 682px,
+    fill: rgb(68.2353%, 64.3137%, 100%),
+    contents: "+  Add note",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  refresh = text {
+    left: 288px,
+    top: 682px,
+    fill: rgb(64.3137%, 67.0588%, 73.7255%),
+    contents: "Refresh",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+}
+
+Journal = frame {
+  left: 380px,
+  top: 0px,
+  width: 360px,
+  height: 720px,
+  fill: rgb(98.4314%, 97.2549%, 94.1176%),
+  children: [
+    crest,
+    wave,
+    wake,
+    brand,
+    updated,
+    menu,
+    rule,
+    project,
+    goal,
+    branch,
+    paper,
+    pin,
+    note,
+    section0,
+    first0,
+    second0,
+    section1,
+    first1,
+    second1,
+    divider,
+    resume,
+    cta,
+    arrow,
+    foot,
+    refresh
+  ],
+
+  crest = frame {
+    left: 28px,
+    top: 21px,
+    width: 12px,
+    height: 3px,
+    fill: rgb(63.5294%, 29.4118%, 15.6863%),
+    corner-radius: 2px
+  }
+
+  wave = frame {
+    left: 22px,
+    top: 26px,
+    width: 18px,
+    height: 3px,
+    fill: rgb(63.5294%, 29.4118%, 15.6863%),
+    corner-radius: 2px
+  }
+
+  wake = frame {
+    left: 22px,
+    top: 31px,
+    width: 12px,
+    height: 3px,
+    fill: rgb(63.5294%, 29.4118%, 15.6863%),
+    corner-radius: 2px
+  }
+
+  brand = text {
+    left: 49px,
+    top: 18px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    contents: "Resurface",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  updated = text {
+    left: 241px,
+    top: 21px,
+    fill: rgb(46.2745%, 42.7451%, 38.0392%),
+    contents: "2 min ago",
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  menu = text {
+    left: 320px,
+    top: 15px,
+    fill: rgb(46.2745%, 42.7451%, 38.0392%),
+    contents: "···",
+    font-size: 20,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  rule = frame {
+    left: 20px,
+    top: 56px,
+    width: 320px,
+    height: 1px,
+    fill: rgb(89.4118%, 86.6667%, 81.1765%),
+    corner-radius: 0px
+  }
+
+  project = text {
+    left: 24px,
+    top: 86px,
+    fill: rgb(63.5294%, 29.4118%, 15.6863%),
+    contents: "ORCA  /  RESURFACE",
+    font-size: 11,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  goal = text {
+    left: 22px,
+    top: 111px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    contents: "Fix duplicate notes",
+    font-size: 32,
+    font-family: "Georgia",
+    font-style: "Regular"
+  }
+
+  branch = text {
+    left: 24px,
+    top: 161px,
+    fill: rgb(46.2745%, 42.7451%, 38.0392%),
+    contents: "fix/notes    ·    2 files changed",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  paper = frame {
+    left: 22px,
+    top: 207px,
+    width: 316px,
+    height: 93px,
+    fill: rgb(96.8627%, 91.7647%, 78.0392%),
+    corner-radius: 5px
+  }
+
+  pin = text {
+    left: 38px,
+    top: 224px,
+    fill: rgb(63.5294%, 29.4118%, 15.6863%),
+    contents: "Pinned note",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  note = text {
+    left: 38px,
+    top: 253px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    contents: "Keep both notes if their IDs differ.",
+    font-size: 16,
+    font-family: "Georgia",
+    font-style: "Regular"
+  }
+
+  section0 = text {
+    left: 24px,
+    top: 337px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    contents: "Where we left off",
+    font-size: 20,
+    font-family: "Georgia",
+    font-style: "Bold"
+  }
+
+  first0 = text {
+    left: 24px,
+    top: 376px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    contents: "Save now ignores repeated clicks",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  second0 = text {
+    left: 24px,
+    top: 402px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    contents: "during a write. All 12 tests pass.",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  section1 = text {
+    left: 24px,
+    top: 470px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    contents: "What to try next",
+    font-size: 20,
+    font-family: "Georgia",
+    font-style: "Bold"
+  }
+
+  first1 = text {
+    left: 24px,
+    top: 509px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    contents: "Test rapid double-clicks on Save.",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  second1 = text {
+    left: 24px,
+    top: 535px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    contents: "Only one note should appear.",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  divider = frame {
+    left: 24px,
+    top: 451px,
+    width: 312px,
+    height: 1px,
+    fill: rgb(89.4118%, 86.6667%, 81.1765%),
+    corner-radius: 0px
+  }
+
+  resume = frame {
+    left: 21px,
+    top: 612px,
+    width: 318px,
+    height: 46px,
+    fill: rgb(18.8235%, 18.0392%, 15.6863%),
+    corner-radius: 9px
+  }
+
+  cta = text {
+    left: 39px,
+    top: 625px,
+    fill: rgb(98.4314%, 97.2549%, 94.1176%),
+    contents: "Resume in terminal",
+    font-size: 15,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  arrow = text {
+    left: 299px,
+    top: 621px,
+    fill: rgb(98.4314%, 97.2549%, 94.1176%),
+    contents: "→",
+    font-size: 21,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  foot = text {
+    left: 22px,
+    top: 682px,
+    fill: rgb(63.5294%, 29.4118%, 15.6863%),
+    contents: "+  Add note",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  refresh = text {
+    left: 288px,
+    top: 682px,
+    fill: rgb(46.2745%, 42.7451%, 38.0392%),
+    contents: "Refresh",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+}
+
+Launch = frame {
+  left: 760px,
+  top: 0px,
+  width: 360px,
+  height: 720px,
+  fill: rgb(94.5098%, 95.6863%, 97.2549%),
+  children: [
+    crest,
+    wave,
+    wake,
+    brand,
+    updated,
+    menu,
+    rule,
+    hero,
+    next,
+    task,
+    target,
+    resume,
+    cta,
+    arrow,
+    goal,
+    project,
+    metric0,
+    count0,
+    caption0,
+    metric1,
+    count1,
+    caption1,
+    done,
+    change,
+    pin,
+    label,
+    note,
+    foot,
+    refresh
+  ],
+
+  crest = frame {
+    left: 28px,
+    top: 21px,
+    width: 12px,
+    height: 3px,
+    fill: rgb(0%, 41.9608%, 34.902%),
+    corner-radius: 2px
+  }
+
+  wave = frame {
+    left: 22px,
+    top: 26px,
+    width: 18px,
+    height: 3px,
+    fill: rgb(0%, 41.9608%, 34.902%),
+    corner-radius: 2px
+  }
+
+  wake = frame {
+    left: 22px,
+    top: 31px,
+    width: 12px,
+    height: 3px,
+    fill: rgb(0%, 41.9608%, 34.902%),
+    corner-radius: 2px
+  }
+
+  brand = text {
+    left: 49px,
+    top: 18px,
+    fill: rgb(8.2353%, 15.6863%, 23.5294%),
+    contents: "Resurface",
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  updated = text {
+    left: 241px,
+    top: 21px,
+    fill: rgb(32.9412%, 40.3922%, 48.6275%),
+    contents: "2 min ago",
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  menu = text {
+    left: 320px,
+    top: 15px,
+    fill: rgb(32.9412%, 40.3922%, 48.6275%),
+    contents: "···",
+    font-size: 20,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  rule = frame {
+    left: 20px,
+    top: 56px,
+    width: 320px,
+    height: 1px,
+    fill: rgb(86.6667%, 89.4118%, 92.549%),
+    corner-radius: 0px
+  }
+
+  hero = frame {
+    left: 16px,
+    top: 74px,
+    width: 328px,
+    height: 190px,
+    fill: rgb(6.2745%, 23.5294%, 21.9608%),
+    corner-radius: 18px
+  }
+
+  next = text {
+    left: 36px,
+    top: 95px,
+    fill: rgb(61.1765%, 90.1961%, 78.0392%),
+    contents: "NEXT STEP",
+    font-size: 11,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  task = text {
+    left: 35px,
+    top: 123px,
+    fill: .white,
+    contents: "Test rapid double-clicks",
+    font-size: 22,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  target = text {
+    left: 35px,
+    top: 151px,
+    fill: .white,
+    contents: "on Save.",
+    font-size: 22,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  resume = frame {
+    left: 34px,
+    top: 200px,
+    width: 292px,
+    height: 44px,
+    fill: rgb(70.9804%, 96.0784%, 82.3529%),
+    corner-radius: 10px
+  }
+
+  cta = text {
+    left: 51px,
+    top: 212px,
+    fill: rgb(7.0588%, 22.3529%, 19.2157%),
+    contents: "Resume in terminal",
+    font-size: 15,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  arrow = text {
+    left: 291px,
+    top: 209px,
+    fill: rgb(7.0588%, 22.3529%, 19.2157%),
+    contents: "→",
+    font-size: 20,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  goal = text {
+    left: 21px,
+    top: 295px,
+    fill: rgb(8.2353%, 15.6863%, 23.5294%),
+    contents: "Fix duplicate notes",
+    font-size: 21,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  project = text {
+    left: 22px,
+    top: 328px,
+    fill: rgb(32.9412%, 40.3922%, 48.6275%),
+    contents: "orca-resurface   /   fix/notes",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  metric0 = frame {
+    left: 17px,
+    top: 368px,
+    width: 158px,
+    height: 87px,
+    fill: .white,
+    corner-radius: 13px
+  }
+
+  count0 = text {
+    left: 33px,
+    top: 380px,
+    fill: rgb(0%, 41.9608%, 34.902%),
+    contents: "12",
+    font-size: 26,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  caption0 = text {
+    left: 33px,
+    top: 425px,
+    fill: rgb(32.9412%, 40.3922%, 48.6275%),
+    contents: "Tests passed",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  metric1 = frame {
+    left: 184px,
+    top: 368px,
+    width: 158px,
+    height: 87px,
+    fill: .white,
+    corner-radius: 13px
+  }
+
+  count1 = text {
+    left: 200px,
+    top: 380px,
+    fill: rgb(0%, 41.9608%, 34.902%),
+    contents: "02",
+    font-size: 26,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  caption1 = text {
+    left: 200px,
+    top: 425px,
+    fill: rgb(32.9412%, 40.3922%, 48.6275%),
+    contents: "Files changed",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  done = text {
+    left: 22px,
+    top: 485px,
+    fill: rgb(8.2353%, 15.6863%, 23.5294%),
+    contents: "Last change",
+    font-size: 14,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  change = text {
+    left: 22px,
+    top: 514px,
+    fill: rgb(32.9412%, 40.3922%, 48.6275%),
+    contents: "Save ignores clicks during a write.",
+    font-size: 15,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  pin = frame {
+    left: 17px,
+    top: 562px,
+    width: 326px,
+    height: 96px,
+    fill: .white,
+    corner-radius: 14px
+  }
+
+  label = text {
+    left: 34px,
+    top: 582px,
+    fill: rgb(0%, 41.9608%, 34.902%),
+    contents: "Pinned note",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  note = text {
+    left: 34px,
+    top: 612px,
+    fill: rgb(8.2353%, 15.6863%, 23.5294%),
+    contents: "Keep both notes if their IDs differ.",
+    font-size: 15,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  foot = text {
+    left: 22px,
+    top: 682px,
+    fill: rgb(0%, 41.9608%, 34.902%),
+    contents: "+  Add note",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  refresh = text {
+    left: 288px,
+    top: 682px,
+    fill: rgb(32.9412%, 40.3922%, 48.6275%),
+    contents: "Refresh",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+}
