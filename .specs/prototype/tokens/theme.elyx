@@ -2,21 +2,21 @@ import "./theme-dark.elyx" as dark
 
 @variants(dark.darkTheme)
 export theme = tokens {
-  surface: #F7F7F9,
+  surface: #EBEBEB,
   card: #FFFFFF,
-  border: #D9DBE3,
-  text: #16181D,
-  muted: #5B6270,
-  accent: #4B3FD6,
-  accent-soft: #ECEAFD,
+  border: #D8D8D8,
+  text: #0A0A0A,
+  muted: #545454,
+  accent: #0A0A0A,
+  accent-soft: #E2E2E2,
   on-accent: #FFFFFF,
   note-text: #7A4E00,
   note-bg: #FFF4DC,
   note-border: #E8CD8A,
-  ok-text: #17694A,
-  ok-bg: #E2F5EC,
+  ok-text: #15803D,
+  ok-bg: #E3F3E8,
   warn-text: #7A4E00,
   warn-bg: #FFF4DC,
-  danger-text: #A8201A,
-  danger-bg: #FDE9E7
+  danger-text: #B42318,
+  danger-bg: #FBE9E7
 }

@@ -15,7 +15,7 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 
 ## 交互规格（原型 v2，待确认）
 
-原型：`.specs/prototype/screens/SessionCard.elyx`（8 个屏：就绪、执行中、稍后再看、日常目录、无速览、出错、无会话、状态菜单；深浅色、中英文通过 context 渲染）。
+原型：`.specs/prototype/screens/SessionCard.elyx`（8 个屏：就绪、执行中、稍后再看、日常目录、无速览、出错、无会话、状态菜单）。画布默认中文，上排浅色、下排深色（`*Dark`，顶层 `@with-context(appearance=dark)`）；英文用 `--context lang=en` 渲染。
 
 ### 信息层级（自上而下，Pulse 时间轴）
 
@@ -43,11 +43,13 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - 无速览：卡片提示 + 「立即生成」；备注仍可用。
 - 出错：红色提示卡 + 「重试」，下方保留上一次速览。
 - 无会话：空状态 + 「重新检测」。
-- 视觉：默认跟随系统深浅色，文案默认英文，可切中文并持久化（实现阶段加设置项）。
+- 视觉对齐 Orca 本体（取自其 shadcn 式中性 token）：主色=前景色（主按钮为前景底、背景字，无彩色强调）；边框≈前景 16%、侧栏底≈前景 8%、次要文字≈前景 70%；浅色 `#fff/#0a0a0a`，深色 `#0a0a0a/#fafafa`；成功色 `#15803d/#86efac`。仅保留语义色：成功绿、备注琥珀、错误红。
+- 语言：原型默认中文。产品运行时默认语言按 AGENTS.md 仍为英文、可切换并持久化，实现阶段再定（见待确认项）。
 
 ## 里程碑
 
 - [x] 原型 v2：tokens（深浅色、中英文）+ 8 个屏幕稿
+- [x] 原型对齐 Orca 配色，默认中文，浅/深并排
 - [ ] 用户确认原型（确认后把 `SessionCard.elyx` 顶部标记改为「已确认」）
 - [ ] 实现：移除会话下拉；新状态模型（worker + types + protocol）；面板按新层级重写
 - [ ] 实现：i18n 资源文件 + 语言/主题持久化 + key 同步测试

@@ -4,21 +4,21 @@ import "./theme.elyx" as base
 file {}
 
 export darkTheme = tokens : base.theme {
-  surface: #171A1F,
-  card: #20242B,
-  border: #3A3F4B,
-  text: #F4F5F9,
-  muted: #A4AAB9,
-  accent: #AEA4FF,
-  accent-soft: #2A2750,
-  on-accent: #171A1F,
+  surface: #1D1D1D,
+  card: #0A0A0A,
+  border: #303030,
+  text: #FAFAFA,
+  muted: #B2B2B2,
+  accent: #FAFAFA,
+  accent-soft: #272727,
+  on-accent: #0A0A0A,
   note-text: #F4BF75,
   note-bg: #2E2616,
   note-border: #5A4720,
-  ok-text: #84DEBE,
-  ok-bg: #1F3B36,
+  ok-text: #86EFAC,
+  ok-bg: #14301F,
   warn-text: #F4BF75,
   warn-bg: #2E2616,
-  danger-text: #FF9C94,
+  danger-text: #FCA5A5,
   danger-bg: #3B1F1E
 }
