@@ -389,3 +389,16 @@ test('the focused terminal decides the session, and the header names the project
   assert.equal(state.record?.workspaceName, 'Resurface')
   await worker.deactivate()
 })
+
+test('a turn ends when the main agent is done, even while the pane still runs background commands', async () => {
+  const worker = await mountWorker(main, { host: makeHost() })
+  await worker.request('resurface.getState')
+  await worker.emit('agent.status.changed', turn('working', 1000))
+  assert.equal((await worker.request('resurface.getState')).record?.working, true)
+  await worker.emit('agent.status.changed', {
+    ...turn('working', 61000),
+    mainAgent: { state: 'done', stateStartedAt: 61000 }
+  })
+  assert.equal((await worker.request('resurface.getState')).record?.working, false)
+  await worker.deactivate()
+})

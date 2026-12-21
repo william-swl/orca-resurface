@@ -417,14 +417,16 @@ export default function activate(orca: OrcaWorkerApi): void {
       sessionId: event.sessionId ?? null
     })
 
-    if (event.state === 'working') {
+    // The pane stays `working` while background commands run; the main agent's own state ends the turn.
+    const state = event.mainAgent?.state ?? event.state
+    if (state === 'working') {
       await mutate(key, (r) => {
         r.working = true
       })
       return
     }
     // Needs a person in the middle of a turn: the turn is not over.
-    if (event.state === 'blocked') return
+    if (state === 'blocked') return
 
     // waiting / done: only a turn that was working ends here (Orca also reports idle sessions at startup).
     const wasWorking = (await ensureRecord(key)).working
