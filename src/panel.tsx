@@ -60,6 +60,9 @@ export function setup(ctx: PanelContext): void {
     on('workspace.changed', () => void loadState()),
     on('agent.status.changed', () => void loadState())
   )
+  // Orca emits no event when focus moves between tabs of one workspace, so ask again now and then.
+  const timer = setInterval(() => void loadState(), 1500)
+  ctx.subscriptions.push({ dispose: () => clearInterval(timer) })
   void loadState()
 }
 
