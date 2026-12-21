@@ -16,7 +16,6 @@ import {
   ListItem,
   plugin,
   read,
-  RelativeTime,
   Row,
   Select,
   set,
@@ -68,16 +67,17 @@ export function setup(ctx: PanelContext): void {
   void loadState()
 }
 
-function clock(at: number, lang: Language): string {
-  return new Date(at).toLocaleTimeString(lang === 'zh' ? 'zh-CN' : 'en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false
-  })
+/** Absolute, never stale: time of day for today, with the date for earlier days. */
+function stamp(at: number, lang: Language, now = Date.now()): string {
+  const locale = lang === 'zh' ? 'zh-CN' : 'en-US'
+  const date = new Date(at)
+  const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })
+  if (date.toDateString() === new Date(now).toDateString()) return time
+  return `${date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })} ${time}`
 }
 
 function roundMeta(round: Round, isCurrent: boolean, lang: Language): string {
-  const parts = [`${t(lang, 'round', { n: round.n })} · ${clock(round.at, lang)}`]
+  const parts = [`${t(lang, 'round', { n: round.n })} · ${stamp(round.at, lang)}`]
   if (isFork(round) && round.parent !== null) parts.push(t(lang, 'fork', { parent: round.parent }))
   if (isCurrent) parts.push(t(lang, 'now'))
   return parts.join(' · ')
@@ -186,8 +186,7 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
         <Heading level={2}>{record.topic || record.workspaceName}</Heading>
         {last ? (
           <Text size="xs" muted>
-            {`${t(lang, 'sessionMeta', { count: rounds.length, rounds: rounds.length, threads })} · `}
-            <RelativeTime at={last.at} format="short" muted />
+            {`${t(lang, 'sessionMeta', { count: rounds.length, rounds: rounds.length, threads })} · ${stamp(last.at, lang)}`}
           </Text>
         ) : null}
       </Stack>
@@ -262,10 +261,8 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
                 <Row key="folded" gap="xs" align="stretch">
                   {gutter}
                   <Collapsible
-                    title={t(lang, 'foldedSummary', {
-                      count: record.folded?.upTo ?? 0,
-                      summary: record.folded?.summary ?? ''
-                    })}
+                    title={t(lang, 'foldedTitle', { count: record.folded?.upTo ?? 0 })}
+                    description={record.folded?.summary}
                   >
                     <Stack gap="xs">
                       {foldedRounds.map((r) => (
@@ -349,11 +346,12 @@ const CELL_WIDTH = 16
 const DOT = 10
 const DOT_TOP = 8
 
+// Rails and dots take their colour from tone borders: tone backgrounds are only faint tints.
 function Rail({ horizontal }: { horizontal?: boolean }) {
   return horizontal ? (
-    <Box grow height={2} background="neutral" />
+    <Box grow height={2} border="accent" />
   ) : (
-    <Box grow width={2} background="neutral" />
+    <Box grow width={2} border="accent" />
   )
 }
 
@@ -361,27 +359,23 @@ function LaneCell({ cell }: { cell: Cell }) {
   const through = cell.up || cell.down
   return (
     <Box width={CELL_WIDTH} gap="none" align="center" shrink={false}>
-      {cell.up ? <Box width={2} height={DOT_TOP} background="neutral" /> : <Box height={DOT_TOP} />}
+      {cell.up ? <Box width={2} height={DOT_TOP} border="accent" /> : <Box height={DOT_TOP} />}
       <Box direction="row" gap="none" align="center" width={CELL_WIDTH} height={DOT}>
         {cell.left ? <Rail horizontal /> : <Box grow />}
-        {cell.dot === 'folded' || cell.dot === 'working' ? (
-          <Box width={DOT} height={DOT} radius="full" border background="card" />
-        ) : cell.dot ? (
-          <Box
-            width={DOT}
-            height={DOT}
-            radius="full"
-            border={cell.dot === 'current' ? 'accent' : undefined}
-            background={cell.dot === 'current' ? 'accent' : 'neutral'}
-          />
+        {cell.dot ? (
+          <Box width={DOT} height={DOT} align="center" justify="center">
+            <Text size="xs" muted={cell.dot === 'past'}>
+              {cell.dot === 'folded' || cell.dot === 'working' ? '○' : '●'}
+            </Text>
+          </Box>
         ) : through ? (
-          <Box width={2} height={DOT} background="neutral" />
+          <Box width={2} height={DOT} border="accent" />
         ) : (
           <Box width={2} />
         )}
         {cell.right ? <Rail horizontal /> : <Box grow />}
       </Box>
-      {cell.down ? <Box grow width={2} background="neutral" /> : <Box grow />}
+      {cell.down ? <Box grow width={2} border="accent" /> : <Box grow />}
     </Box>
   )
 }

@@ -78,12 +78,14 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - 状态：彩色徽标显示当前状态；标记走下拉菜单（占位“标记…”，含“清除标记”），与原型的芯片菜单等价，徽标颜色仍表达状态。
 - 日常目录的环境行显示“最近改动 N 个文件”（无法确定性区分材料与产出，原型据此同步）。
 - 不再请求 `terminal:send`、`workspace:write`；已删会话列表索引，旧版布局的记录视为无记录。
-- 未验证：Orca 真机渲染（`orca plugin shot` 要求先隐藏 Orca 窗口），尤其是字符轨道（`Code` 两行）与两行节点是否垂直对齐。
+- 时间线轨道：Orca 的 `Code` 会吞掉换行，字符轨道不可用；`timeline.ts` 输出每个车道的格子（圆点、上下左右连线），面板用固定宽度 `Box` 画线（带色边框，`background` 只是淡色底）、文字字符 `●`/`○` 画点。已用 `orca plugin shot` 在浅/深色下对照原型验证。
+- 时间显示用绝对时间（当天只显示时分，跨天带日期）：Orca 的 `RelativeTime` 跟随 Orca 界面语言而非插件语言，且闲置后会过时。
+- 折叠行的摘要放在 `Collapsible` 的 `description` 里，才能换行。
 
 ## 里程碑
 
 - [x] 原型 v3：分叉时间线、节点展开、改挂、折叠、各状态，深浅色 + 中英文（已确认）
 - [x] 实现：数据模型、分叉/折叠/状态规则（`src/timeline.ts`，有单元测试）、按轮摘要、worker、面板、i18n、测试
-- [ ] 真机渲染验证：隐藏 Orca 窗口后 `orca plugin shot . --scenario forkedSession`（浅/深），对照原型调整轨道对齐
+- [x] 真机渲染验证（`orca plugin shot`，浅/深，forkedSession / working / longSession / failed）
 - [ ] CI（GitHub Actions）：测试依赖 Orca 自带的 `orca plugin test`/`check`/`types`，Linux runner 上没有；需要 Orca 提供可安装的类型包或 CLI 后再接入
 - [ ] 产品语言与主题：语言走插件设置 `language`（默认 en）；主题由 Orca 组件跟随 Orca，无需额外实现
