@@ -82,6 +82,8 @@ export type SessionRecord = {
   mark: SessionMark | null
   /** A turn finished and is waiting to be recorded as a round. */
   pendingRound: boolean
+  /** Counts finished turns; recording only consumes the turns that ended before it read the terminal. */
+  turnSeq: number
   pendingDurationSec?: number
   topic: string
   rounds: Round[]

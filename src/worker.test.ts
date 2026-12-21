@@ -95,6 +95,33 @@ test('waiting followed by done is one turn, not two rounds', async () => {
   await worker.deactivate()
 })
 
+test('a turn that ends while the previous one is still being recorded is not lost', async () => {
+  const worker = await mountWorker(main, { host: makeHost() })
+  await worker.request('resurface.getState')
+  await worker.emit('agent.status.changed', turn('working', 1000))
+  await worker.emit('agent.status.changed', turn('waiting', 61000)) // starts recording in the background
+  await worker.emit('agent.status.changed', turn('working', 62000))
+  await worker.emit('agent.status.changed', turn('waiting', 122000)) // ends mid-recording
+  const after = await worker.request('resurface.record', { key: KEY })
+  assert.equal(after.record.rounds.length, 2)
+  assert.equal(after.record.pendingRound, false)
+  await worker.deactivate()
+})
+
+test('several turns ending in quick succession are all recorded, in order', async () => {
+  const worker = await mountWorker(main, { host: makeHost() })
+  await worker.request('resurface.getState')
+  for (let i = 0; i < 3; i += 1) {
+    await worker.emit('agent.status.changed', turn('working', 1000 + i * 100000))
+    await worker.emit('agent.status.changed', turn('waiting', 61000 + i * 100000))
+  }
+  const after = await worker.request('resurface.record', { key: KEY })
+  assert.deepEqual(after.record.rounds.map((r) => [r.n, r.parent]), [[1, null], [2, 1], [3, 2]])
+  assert.equal(after.record.turnSeq, 3)
+  assert.equal(after.record.pendingRound, false)
+  await worker.deactivate()
+})
+
 test('asking to record with nothing pending does not add a round', async () => {
   const worker = await mountWorker(main, { host: makeHost() })
   await worker.request('resurface.getState')

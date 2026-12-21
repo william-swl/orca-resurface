@@ -38,6 +38,7 @@ export function sampleRecord(overrides: Partial<SessionRecord> = {}): SessionRec
     working: false,
     mark: null,
     pendingRound: false,
+    turnSeq: 6,
     topic: 'Fix duplicate notes',
     rounds: [
       round(1, null, 'Repro: rapid Save makes two notes'),

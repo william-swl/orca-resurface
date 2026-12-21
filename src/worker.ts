@@ -76,6 +76,17 @@ async function saveRecord(orca: OrcaWorkerApi, record: SessionRecord): Promise<v
 export default function activate(orca: OrcaWorkerApi): void {
   const workingStartedAt = new Map<string, number>()
   const inFlight = new Map<string, Promise<SessionRecord>>()
+  const queues = new Map<string, Promise<unknown>>()
+
+  /** Runs `fn` after every earlier write for this session, so read-modify-write never interleaves. */
+  function serialized<T>(key: string, fn: () => Promise<T>): Promise<T> {
+    const result = (queues.get(key) ?? Promise.resolve()).then(fn, fn)
+    queues.set(
+      key,
+      result.catch(() => undefined)
+    )
+    return result
+  }
 
   async function resolveWorkspacePath(workspaceId: string | null): Promise<{
     path: string | null
@@ -175,7 +186,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     }
   }
 
-  async function ensureRecord(key: string, seed?: Partial<SessionRecord>): Promise<SessionRecord> {
+  async function ensureRecordNow(key: string, seed?: Partial<SessionRecord>): Promise<SessionRecord> {
     const existing = await loadRecord(orca, key)
     if (existing) {
       let changed = false
@@ -209,6 +220,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       working: false,
       mark: null,
       pendingRound: false,
+      turnSeq: 0,
       topic: '',
       rounds: [],
       folded: null,
@@ -223,14 +235,21 @@ export default function activate(orca: OrcaWorkerApi): void {
     return fresh
   }
 
+  function ensureRecord(key: string, seed?: Partial<SessionRecord>): Promise<SessionRecord> {
+    return serialized(key, () => ensureRecordNow(key, seed))
+  }
+
   /** Loads the latest record, applies `change`, saves. Always re-reads so human edits are never lost. */
   async function mutate(
     key: string,
     change: (record: SessionRecord) => void | Promise<void>
   ): Promise<SessionRecord> {
-    const record = await ensureRecord(key)
-    await change(record)
-    await saveRecord(orca, record)
+    const record = await serialized(key, async () => {
+      const latest = await ensureRecordNow(key)
+      await change(latest)
+      await saveRecord(orca, latest)
+      return latest
+    })
     await broadcastState()
     return record
   }
@@ -240,9 +259,11 @@ export default function activate(orca: OrcaWorkerApi): void {
     const active = await resolveActiveContext()
     let record: SessionRecord | null = null
     if (active.key) {
-      record = await loadRecord(orca, active.key)
-      if (!record) {
-        record = await ensureRecord(active.key, {
+      const activeKey = active.key
+      record = await serialized(activeKey, async () => {
+        const existing = await loadRecord(orca, activeKey)
+        if (existing) return existing
+        const created = await ensureRecordNow(activeKey, {
           workspaceId: active.workspaceId,
           workspaceName: active.workspaceName,
           workspacePath: active.workspacePath,
@@ -251,9 +272,10 @@ export default function activate(orca: OrcaWorkerApi): void {
           sessionId: active.sessionId,
           agent: active.agent
         })
-        await refreshEnvironment(record)
-        await saveRecord(orca, record)
-      }
+        await refreshEnvironment(created)
+        await saveRecord(orca, created)
+        return created
+      })
     }
     return { activeKey: active.key, record, settings }
   }
@@ -278,7 +300,14 @@ export default function activate(orca: OrcaWorkerApi): void {
     // One recording per session at a time; a second caller waits for the same result.
     const running = inFlight.get(key)
     if (running) return running
-    const task = doRecordRound(key).finally(() => inFlight.delete(key))
+    const task = (async () => {
+      let record = await doRecordRound(key)
+      // Turns that ended while recording stay pending: record them too (bounded).
+      for (let i = 0; i < 5 && record.pendingRound && !record.lastError; i += 1) {
+        record = await doRecordRound(key)
+      }
+      return record
+    })().finally(() => inFlight.delete(key))
     inFlight.set(key, task)
     return task
   }
@@ -296,6 +325,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     })
     try {
       const settings = await readSettings(orca)
+      const seqAtRead = ((await loadRecord(orca, key)) ?? record).turnSeq
       let terminalLines: string[] = []
       if (record.terminalId) {
         try {
@@ -343,8 +373,8 @@ export default function activate(orca: OrcaWorkerApi): void {
           Date.now()
         )
         r.topic = result.topic
-        r.pendingRound = false
-        r.pendingDurationSec = undefined
+        r.pendingRound = r.turnSeq !== seqAtRead
+        if (!r.pendingRound) r.pendingDurationSec = undefined
         r.summarizing = false
         r.lastError = null
       })
@@ -421,6 +451,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       r.working = false
       if (!skip) {
         r.pendingRound = true
+        r.turnSeq += 1
         r.pendingDurationSec = durationSec
       }
     })
