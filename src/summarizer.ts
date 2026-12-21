@@ -223,7 +223,7 @@ export function buildCliInvocation(
     if (model) args.push('--model', model)
     if (effort) args.push('--effort', effort)
   } else if (cli === 'codex') {
-    args.push('exec', '--ephemeral')
+    args.push('exec', '--ephemeral', '--skip-git-repo-check')
     if (model) args.push('-m', model)
     if (effort) args.push('-c', `model_reasoning_effort="${effort}"`)
     args.push(prompt)
@@ -241,11 +241,14 @@ async function runLocalCli(
 ): Promise<ModelResult> {
   try {
     const spec = buildCliInvocation(cli, prompt, settings)
-    const { stdout } = await execFileAsync(spec.bin, spec.args, {
+    const pending = execFileAsync(spec.bin, spec.args, {
       timeout: CLI_TIMEOUT_MS,
       maxBuffer: 1024 * 1024,
       env: { ...process.env, ...spec.env }
     })
+    // An open stdin makes codex wait for more input and claude stall for 3s.
+    pending.child.stdin?.end()
+    const { stdout } = await pending
     const out = stdout.trim()
     if (!out) return { ok: false, error: `${cli}: empty answer` }
     return { ok: true, text: out, provider: `cli:${cli}` }

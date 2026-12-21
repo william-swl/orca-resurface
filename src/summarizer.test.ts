@@ -127,7 +127,7 @@ test('claude and codex get model, effort and no-persistence flags; gemini only t
   const claude = buildCliInvocation('claude', 'P', set)
   assert.deepEqual(claude.args, ['-p', 'P', '--output-format', 'text', '--no-session-persistence', '--model', 'haiku', '--effort', 'low'])
   const codex = buildCliInvocation('codex', 'P', set)
-  assert.deepEqual(codex.args, ['exec', '--ephemeral', '-m', 'haiku', '-c', 'model_reasoning_effort="low"', 'P'])
+  assert.deepEqual(codex.args, ['exec', '--ephemeral', '--skip-git-repo-check', '-m', 'haiku', '-c', 'model_reasoning_effort="low"', 'P'])
   assert.deepEqual(buildCliInvocation('gemini', 'P', set).args, ['-p', 'P', '-m', 'haiku'])
 })
 
