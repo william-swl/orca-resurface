@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -407,5 +408,69 @@ test('a record first created by an agent event still learns the agent kind', asy
   const worker = await mountWorker(main, { host: makeHost() })
   await worker.emit('agent.status.changed', turn('working', 1000))
   assert.equal((await worker.request('resurface.getState')).record?.agent, 'claude')
+  await worker.deactivate()
+})
+
+/** A host whose workspace is a real git repo on `main`; `name` is what workspace.list reports ('' = workspace not listed). */
+async function gitHost(name: string, storage?: (repo: string) => Record<string, unknown>) {
+  const repo = await mkdtemp(join(tmpdir(), 'resurface-repo-'))
+  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: repo })
+  execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'init'], { cwd: repo })
+  const host = mockHost({
+    settings: { summarizerMode: 'off' },
+    ...(storage ? { storage: storage(repo) } : {}),
+    results: {
+      'workspace.readContext': {
+        workspaceId: 'ws-1',
+        branch: 'main',
+        displayName: 'main',
+        terminals: [{ id: 'term-1', title: 'main' }]
+      },
+      'workspace.list': {
+        workspaces: name
+          ? [{ id: 'ws-1', kind: 'worktree', name, path: repo, branch: 'main', hostId: 'local' }]
+          : [],
+        truncated: false
+      },
+      'agents.list': {
+        agents: [
+          { terminalId: 'term-1', title: 'main', agent: 'claude', state: 'waiting', stateStartedAt: 1000, sessionId: 'sess-1' }
+        ]
+      }
+    }
+  })
+  return { host, repo }
+}
+
+test('a git record created by an agent event already has its branch', async () => {
+  const { host } = await gitHost('sinter')
+  const worker = await mountWorker(main, { host })
+  await worker.emit('agent.status.changed', { ...turn('waiting', 1000), title: 'main' })
+  const record = (await worker.request('resurface.getState')).record
+  assert.equal(record?.gitSnapshot?.branch, 'main')
+  await worker.deactivate()
+})
+
+test('a git record saved without a snapshot gets one the next time it is touched', async () => {
+  const { host } = await gitHost('sinter', (repo) => ({
+    [`session:${KEY}`]: {
+      key: KEY, workspaceId: 'ws-1', workspaceName: 'sinter', workspacePath: repo, terminalId: 'term-1',
+      terminalTitle: 'main', sessionId: 'sess-1', agent: 'claude', envKind: 'git', working: false,
+      turnsSeen: 0, topic: '', rounds: [], folded: null, humanNotes: [], gitSnapshot: null,
+      recentFiles: [], summarizing: false, lastError: null, updatedAt: 0
+    }
+  }))
+  const worker = await mountWorker(main, { host })
+  await worker.emit('agent.status.changed', turn('waiting', 1000))
+  assert.equal((await worker.request('resurface.getState')).record?.gitSnapshot?.branch, 'main')
+  await worker.deactivate()
+})
+
+test('the terminal title is never taken for the project name', async () => {
+  const { host } = await gitHost('')
+  const worker = await mountWorker(main, { host })
+  await worker.emit('agent.status.changed', { ...turn('waiting', 1000), title: 'main' })
+  const record = (await worker.request('resurface.getState')).record
+  assert.notEqual(record?.workspaceName, 'main')
   await worker.deactivate()
 })

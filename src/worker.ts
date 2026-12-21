@@ -213,6 +213,11 @@ export default function activate(orca: OrcaWorkerApi): void {
       sync('terminalTitle', seed?.terminalTitle)
       sync('sessionId', seed?.sessionId)
       sync('agent', seed?.agent)
+      // A git record made without a snapshot (e.g. by an agent event) learns its branch here.
+      if (existing.envKind === 'git' && !existing.gitSnapshot) {
+        await refreshEnvironment(existing)
+        changed = true
+      }
       if (changed) await saveRecord(orca, existing)
       return existing
     }
@@ -239,6 +244,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       lastError: null,
       updatedAt: Date.now()
     }
+    await refreshEnvironment(fresh)
     await saveRecord(orca, fresh)
     return fresh
   }
@@ -421,7 +427,8 @@ export default function activate(orca: OrcaWorkerApi): void {
     await ensureRecord(key, {
       workspaceId,
       agent,
-      workspaceName: wsInfo.name ?? event.title ?? 'Workspace',
+      // The terminal title (often the branch) is not a project name; keep the known one instead.
+      workspaceName: wsInfo.name || undefined,
       workspacePath: wsInfo.path,
       terminalId: event.terminalId ?? null,
       terminalTitle: event.title ?? null,
