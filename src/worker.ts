@@ -1,5 +1,6 @@
 import type { JsonValue, OrcaWorkerApi } from 'orca/worker'
 import { collectGitSnapshot, collectRecentFiles, detectEnvKind } from './context-probe'
+import { orcaDataDir, watchFocusedSession } from './orca-focus'
 import { summarizeFold, summarizeRound } from './summarizer'
 import { readTurns } from './transcript'
 import { appendRound, foldCandidate, reparent, setRoundNote } from './timeline'
@@ -81,7 +82,18 @@ async function saveRecord(orca: OrcaWorkerApi, record: SessionRecord): Promise<v
 /** A session met for the first time with more turns than this only gets its latest ones recorded. */
 const CATCH_UP_MAX = 12
 
+let stopFocusWatch: (() => void) | null = null
+
+export function deactivate(): void {
+  stopFocusWatch?.()
+  stopFocusWatch = null
+}
+
 export default function activate(orca: OrcaWorkerApi): void {
+  // Orca sends no event when the person switches tabs; its own state file changes instead.
+  const focus = watchFocusedSession(orcaDataDir(), () => void broadcastState().catch(() => undefined))
+  stopFocusWatch = focus.dispose
+
   const inFlight = new Map<string, Promise<SessionRecord>>()
   const queues = new Map<string, Promise<unknown>>()
 
@@ -168,18 +180,28 @@ export default function activate(orca: OrcaWorkerApi): void {
       agents = []
     }
 
-    // The focused terminal's agent wins; otherwise the most recently active agent in this workspace.
-    const primaryTerminal = ctx.terminals[0] ?? null
+    // The native agent tab in front wins when it belongs to this workspace (listed here, or same folder).
+    const focused = focus.current()
+    const focusedHere =
+      focused &&
+      (agents.some((a) => a.sessionId === focused.sessionId) ||
+        (focused.worktreePath !== null && focused.worktreePath === wsInfo.path))
+        ? focused
+        : null
+
+    // Otherwise the focused terminal's agent; otherwise the most recently active agent in this workspace.
+    const primaryTerminal = focusedHere ? null : (ctx.terminals[0] ?? null)
     const sortedAgents = [...agents].sort((a, b) => b.stateStartedAt - a.stateStartedAt)
-    const primaryAgent =
-      sortedAgents.find((a) => a.terminalId && a.terminalId === primaryTerminal?.id) ??
-      sortedAgents[0] ??
-      null
+    const primaryAgent = focusedHere
+      ? (agents.find((a) => a.sessionId === focusedHere.sessionId) ?? null)
+      : (sortedAgents.find((a) => a.terminalId && a.terminalId === primaryTerminal?.id) ??
+        sortedAgents[0] ??
+        null)
 
     const terminalId = primaryAgent?.terminalId ?? primaryTerminal?.id ?? null
     const terminalTitle = primaryAgent?.title ?? primaryTerminal?.title ?? null
-    const sessionId = primaryAgent?.sessionId ?? null
-    const agent = primaryAgent?.agent ?? null
+    const sessionId = focusedHere?.sessionId ?? primaryAgent?.sessionId ?? null
+    const agent = focusedHere?.agent ?? primaryAgent?.agent ?? null
 
     const key = makeSessionKey({ sessionId, terminalId, workspaceId })
 

@@ -3,6 +3,8 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
+import { fakeOrca } from './fake-orca'
+import { orcaDataDir } from './orca-focus'
 import * as main from './worker'
 
 const KEY = 's:sess-1'
@@ -389,6 +391,38 @@ test('the focused terminal decides the session, and the header names the project
   assert.equal(state.activeKey, 's:sess-focus')
   assert.equal(state.record?.workspaceName, 'Resurface')
   await worker.deactivate()
+})
+
+test('the native agent tab in front decides the session, and switching tabs updates the panel', async () => {
+  // Same folder as the workspace in makeHost; the tabs' sessions are not in its agents list.
+  const orca = await fakeOrca('/tmp/nonexistent-resurface-test', orcaDataDir())
+  const worker = await mountWorker(main, { host: makeHost() })
+  const state = await worker.request('resurface.getState')
+  assert.equal(state.activeKey, 's:native-a')
+  assert.equal(state.record?.agent, 'claude')
+
+  orca.focus('tab-b')
+  const pushedB = async () =>
+    worker.posts.some((p) => (p.payload as { activeKey?: string } | undefined)?.activeKey === 's:native-b')
+  for (let i = 0; i < 500 && !(await pushedB()); i += 1) await new Promise((r) => setTimeout(r, 10))
+  assert.ok(await pushedB())
+
+  // A terminal tab in front: back to the terminal's agent.
+  orca.focus('tab-term')
+  for (let i = 0; i < 500 && (await worker.request('resurface.getState')).activeKey !== KEY; i += 1) {
+    await new Promise((r) => setTimeout(r, 10))
+  }
+  assert.equal((await worker.request('resurface.getState')).activeKey, KEY)
+  await worker.deactivate()
+  await rm(orca.dir, { recursive: true, force: true })
+})
+
+test('a native agent tab of another workspace does not take over', async () => {
+  const orca = await fakeOrca('/somewhere/else', orcaDataDir())
+  const worker = await mountWorker(main, { host: makeHost() })
+  assert.equal((await worker.request('resurface.getState')).activeKey, KEY)
+  await worker.deactivate()
+  await rm(orca.dir, { recursive: true, force: true })
 })
 
 test('a turn ends when the main agent is done, even while the pane still runs background commands', async () => {

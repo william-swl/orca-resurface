@@ -76,6 +76,9 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - 时间线轨道：Orca 的 `Code` 会吞掉换行，字符轨道不可用；`timeline.ts` 输出每个车道的格子（圆点、上下左右连线），面板用固定宽度 `Box` 画线（带色边框，`background` 只是淡色底）、文字字符 `●`/`○` 画点。已用 `orca plugin shot` 在浅/深色下对照原型验证。
 - 时间显示用绝对时间（当天只显示时分，跨天带日期）：Orca 的 `RelativeTime` 跟随 Orca 界面语言而非插件语言，且闲置后会过时。
 - 折叠行的摘要放在 `Collapsible` 的 `description` 里，才能换行。
+- 面板跟随 Orca 原生 agent 会话标签页（`src/orca-focus.ts`）：插件 API 没有标签页焦点，`workspace.changed` 只在工作区或终端列表变化时发出，且不允许轮询。worker 只读打开 Orca 自己的状态库（`<userData>/profiles/<activeProfileId>/profile-state.db`：`activeWorktreeId` → `activeGroupIdByWorktree` → `tabGroups[].activeTabId` → `unifiedTabs[]`，`contentType: "agent-session"` 的 `entityId` 是 Orca 会话 id），再经 `<userData>/agent-session-domain.db` 的 `agent_session_records.adopted_native_id` 换成 agent 自己的会话 id（记录文件名），`provider` 为 agent 类型。只有在同一工作区（`agents.list` 里有它，或文件夹相同）时才采用；终端、浏览器标签页沿用原逻辑（列表第一个终端，再退到最近有状态变化的 agent）。按 Orca 1.4.316 的表结构实现，读不到或结构不符时视为没有聚焦会话。
+- 监听方式：切换标签页写进 `profile-state.db-wal`。macOS 上目录监听（FSEvents）收不到 WAL 追加，所以直接监听 `-wal` 文件（kqueue），目录监听只负责 `-wal` 被重建时重新挂上；忽略 `-shm`（读库会碰它，会自我触发）。去抖 100ms，结果变了才推送 `resurface.updated`。面板不再定时请求。
+- 测试需要 Node ≥ 22.13（`node:sqlite`）：`orca plugin test` 用 PATH 里的 `node`（在空目录里探测，项目内的 mise 配置不生效），本机默认 Node 20 时用 `MISE_NODE_VERSION=22 orca plugin test .`（`check` 同理）。Orca 自己的运行时是 Node 24。
 
 ## 里程碑
 

@@ -147,19 +147,3 @@ test('shows that a recording is in progress', async () => {
   assert.ok(view.find({ text: 'Recording…' }))
   await view.unmount()
 })
-
-test('the panel follows a switch to another session without any event', async () => {
-  let record = sampleRecord()
-  const host = mockHost({
-    requests: {
-      'resurface.getState': () => ({ activeKey: record.key, record, settings: SAMPLE_SETTINGS })
-    }
-  })
-  const view = await mount(panel, { host })
-  assert.ok(view.find({ text: /Fix duplicate notes/ }))
-  record = { ...sampleRecord(), key: 's:other', topic: 'Another session topic' }
-  await new Promise((resolve) => setTimeout(resolve, 1800))
-  await view.settled()
-  assert.ok(view.find({ text: /Another session topic/ }))
-  await view.unmount()
-})
