@@ -4,6 +4,9 @@ import type { ResurfaceSettings, Round, SessionRecord } from './types'
 export const SAMPLE_SETTINGS: ResurfaceSettings = {
   summarizerMode: 'auto',
   cliTool: 'auto',
+  cliModel: '',
+  cliEffort: 'default',
+  proxyUrl: '',
   apiBaseUrl: '',
   apiModel: 'gpt-4o-mini',
   minDurationSec: 10,

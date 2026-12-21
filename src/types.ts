@@ -11,9 +11,17 @@ export type SummarizerMode = 'auto' | 'cli' | 'api' | 'off'
 
 export type CliToolChoice = 'auto' | 'claude' | 'gemini' | 'codex'
 
+/** `default` passes nothing and keeps the CLI's own effort. */
+export type CliEffort = 'default' | 'low' | 'medium' | 'high' | 'xhigh' | 'max'
+
 export type ResurfaceSettings = {
   summarizerMode: SummarizerMode
   cliTool: CliToolChoice
+  /** Passed to the chosen CLI as its model; empty keeps the CLI's default. */
+  cliModel: string
+  cliEffort: CliEffort
+  /** HTTP(S) proxy for the summarizer CLIs; empty leaves the environment untouched. */
+  proxyUrl: string
   apiBaseUrl: string
   apiModel: string
   minDurationSec: number

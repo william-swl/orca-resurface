@@ -37,9 +37,31 @@
         "key": "cliTool",
         "type": "string",
         "title": "Local CLI Tool",
-        "description": "Preferred local headless CLI for background summaries when using CLI mode.",
+        "description": "Which local headless CLI writes the summaries (auto tries claude, gemini, codex in turn).",
         "default": "auto",
         "enum": ["auto", "claude", "gemini", "codex"]
+      },
+      {
+        "key": "cliModel",
+        "type": "string",
+        "title": "CLI Model",
+        "description": "Model passed to the CLI (e.g. haiku for claude). Empty uses the CLI's own default. A name the CLI does not know shows up as an error in the panel.",
+        "default": ""
+      },
+      {
+        "key": "cliEffort",
+        "type": "string",
+        "title": "CLI Effort",
+        "description": "Reasoning effort for claude and codex (gemini ignores it). default leaves the CLI's own setting.",
+        "default": "default",
+        "enum": ["default", "low", "medium", "high", "xhigh", "max"]
+      },
+      {
+        "key": "proxyUrl",
+        "type": "string",
+        "title": "CLI Proxy URL",
+        "description": "Proxy for the summarizer CLIs only (e.g. http://127.0.0.1:7890). Orca's worker does not inherit your shell's proxy variables. Empty leaves the environment untouched.",
+        "default": ""
       },
       {
         "key": "apiBaseUrl",

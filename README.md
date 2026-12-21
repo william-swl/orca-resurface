@@ -11,6 +11,7 @@
 - **Status**: *working* and *awaiting you* come from agent events. You can mark a session *check later* or *OK to close*; the mark clears itself when the agent starts working again.
 - **One environment line**: Git branch and uncommitted files, or the number of recently changed files in a plain folder.
 - **Zero-config summarizer**: reuses your signed-in local CLI (`claude`, `gemini`, or `codex`) in headless mode, with optional OpenAI-compatible API settings. With the summarizer off, a round records the last terminal line.
+- **Summarizer settings (global)**: choose the CLI (`cliTool`), its model (`cliModel`, empty = CLI default) and effort (`cliEffort`, claude/codex only), and a proxy URL (`proxyUrl`) applied only to the CLI child process. Summarizer runs do not leave sessions behind (`claude --no-session-persistence`, `codex --ephemeral`).
 - **Language**: English by default; set `language` to `zh` in the plugin settings for Chinese.
 
 Data stays in Orca's plugin storage; nothing is written to your repository, and Resurface never sends text to your terminals.

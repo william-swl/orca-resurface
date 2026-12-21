@@ -192,21 +192,59 @@ async function callOpenAiCompatible(
   }
 }
 
-async function runLocalCli(
-  cli: Exclude<CliToolChoice, 'auto'>,
-  prompt: string
-): Promise<ModelResult> {
-  const commands: Record<Exclude<CliToolChoice, 'auto'>, { bin: string; args: string[] }> = {
-    claude: { bin: 'claude', args: ['-p', prompt, '--output-format', 'text'] },
-    gemini: { bin: 'gemini', args: ['-p', prompt] },
-    codex: { bin: 'codex', args: ['exec', prompt] }
+type CliName = Exclude<CliToolChoice, 'auto'>
+
+const MODEL_NAME = /^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$/
+
+/** Command line and environment for one headless summarizer run. Pure, so it is unit-tested. */
+export function buildCliInvocation(
+  cli: CliName,
+  prompt: string,
+  settings: Pick<ResurfaceSettings, 'cliModel' | 'cliEffort' | 'proxyUrl'>
+): { bin: string; args: string[]; env: Record<string, string> } {
+  const model = settings.cliModel.trim()
+  if (model && !MODEL_NAME.test(model)) throw new Error(`invalid model name "${model}"`)
+  const effort = settings.cliEffort === 'default' ? null : settings.cliEffort
+  const env: Record<string, string> = { NO_COLOR: '1' }
+  const proxy = settings.proxyUrl.trim()
+  if (proxy) {
+    try {
+      new URL(proxy)
+    } catch {
+      throw new Error(`invalid proxy URL "${proxy}"`)
+    }
+    for (const key of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy']) {
+      env[key] = proxy
+    }
   }
-  const spec = commands[cli]
+  const args: string[] = []
+  if (cli === 'claude') {
+    args.push('-p', prompt, '--output-format', 'text', '--no-session-persistence')
+    if (model) args.push('--model', model)
+    if (effort) args.push('--effort', effort)
+  } else if (cli === 'codex') {
+    args.push('exec', '--ephemeral')
+    if (model) args.push('-m', model)
+    if (effort) args.push('-c', `model_reasoning_effort="${effort}"`)
+    args.push(prompt)
+  } else {
+    args.push('-p', prompt)
+    if (model) args.push('-m', model)
+  }
+  return { bin: cli, args, env }
+}
+
+async function runLocalCli(
+  cli: CliName,
+  prompt: string,
+  settings: ResurfaceSettings
+): Promise<ModelResult> {
   try {
+    const spec = buildCliInvocation(cli, prompt, settings)
     const { stdout } = await execFileAsync(spec.bin, spec.args, {
       timeout: CLI_TIMEOUT_MS,
       maxBuffer: 1024 * 1024,
-      env: { ...process.env, NO_COLOR: '1' }
+      env: { ...process.env, ...spec.env }
     })
     const out = stdout.trim()
     if (!out) return { ok: false, error: `${cli}: empty answer` }
@@ -216,12 +254,12 @@ async function runLocalCli(
   }
 }
 
-async function callCliCascade(choice: CliToolChoice, prompt: string): Promise<ModelResult> {
-  const order: Array<Exclude<CliToolChoice, 'auto'>> =
-    choice === 'auto' ? ['claude', 'gemini', 'codex'] : [choice]
+async function callCliCascade(prompt: string, settings: ResurfaceSettings): Promise<ModelResult> {
+  const choice = settings.cliTool
+  const order: CliName[] = choice === 'auto' ? ['claude', 'gemini', 'codex'] : [choice]
   const failures: string[] = []
   for (const cli of order) {
-    const result = await runLocalCli(cli, prompt)
+    const result = await runLocalCli(cli, prompt, settings)
     if (result.ok) return result
     failures.push(result.error)
   }
@@ -253,7 +291,7 @@ export async function callModel(
     }
   }
   if (mode === 'cli' || mode === 'auto') {
-    const result = await callCliCascade(settings.cliTool, prompt)
+    const result = await callCliCascade(prompt, settings)
     if (result.ok) return result
     errors.push(result.error)
   }

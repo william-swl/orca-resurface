@@ -74,7 +74,8 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - Orca 没有按轮对话接口；`agent.prompt.before` 钩子不会触发于人手输入的提问（文档明确）。因此“你问 / 结论”由 AI 从终端尾部（最近 200 行）还原，父节点判错由「改挂到…」兜底。
 - AI 失败（且模式不是 off）时，这一轮保持待记录，面板红卡显示 CLI/API 的真实报错（前两行、至多 200 字）并提供重试；模式为 off 时只记终端最后一行。
 - `resurface.record` 立即返回，进度（`summarizing`）和结果经 `resurface.updated` 推送，避免超过 Orca 的 30 秒请求超时；worker 重启后残留的 `summarizing` 在读取状态时清除。
-- 已知环境限制：Orca 是图形应用，worker 拿不到用户 shell 里的代理变量；在需要代理才能访问 Anthropic 的网络里，`claude -p` 会得到 403 或超时。Orca 自身的代理设置没有向插件开放。
+- 已知环境限制：Orca 是图形应用，worker 拿不到用户 shell 里的代理变量；在需要代理才能访问 Anthropic 的网络里，`claude -p` 会得到 403 或超时。Orca 自身的代理设置没有向插件开放，因此插件提供全局设置 `proxyUrl`，只注入摘要 CLI 子进程的环境。
+- 摘要运行选项为全局设置：`cliTool`、`cliModel`（空 = CLI 默认）、`cliEffort`（claude `--effort`、codex `model_reasoning_effort`、gemini 忽略）；`auto` 级联时同一组模型/努力程度传给每个 CLI。摘要调用带 `--no-session-persistence` / `--ephemeral`，不留会话。参数拼装见 `buildCliInvocation`（有单测）。
 - 轮次始终完整存储，折叠只是给最早一段加一行显示摘要（超过 12 轮时，保留最近 8 轮展开）。
 - 一个“结束的回合”只在“执行中 → 空闲”时产生，避免 waiting 再变 done 记成两轮。
 - 并发：同一会话的所有读改写（含事件处理、面板请求、记录流程）经单个串行队列执行，否则记录中途结束的下一轮会被旧快照覆盖而丢失；回合用 `turnSeq` 计数，记录只消耗读取终端之前结束的回合，之后到达的继续记录。

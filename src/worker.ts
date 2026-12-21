@@ -2,17 +2,22 @@ import type { JsonValue, OrcaWorkerApi } from 'orca/worker'
 import { collectGitSnapshot, collectRecentFiles, detectEnvKind } from './context-probe'
 import { summarizeFold, summarizeRound } from './summarizer'
 import { appendRound, foldCandidate, reparent, setRoundNote } from './timeline'
-import type { ResurfaceSettings, ResurfaceStatePayload, SessionRecord } from './types'
+import type { CliEffort, ResurfaceSettings, ResurfaceStatePayload, SessionRecord } from './types'
 import './protocol'
 
 const DEFAULT_SETTINGS: ResurfaceSettings = {
   summarizerMode: 'auto',
   cliTool: 'auto',
+  cliModel: '',
+  cliEffort: 'default',
+  proxyUrl: '',
   apiBaseUrl: '',
   apiModel: 'gpt-4o-mini',
   minDurationSec: 10,
   language: 'en'
 }
+
+const EFFORTS: CliEffort[] = ['default', 'low', 'medium', 'high', 'xhigh', 'max']
 
 function storageKeyFor(sessionKey: string): string {
   return `session:${sessionKey}`
@@ -43,6 +48,9 @@ async function readSettings(orca: OrcaWorkerApi): Promise<ResurfaceSettings> {
         raw.cliTool === 'claude' || raw.cliTool === 'gemini' || raw.cliTool === 'codex'
           ? raw.cliTool
           : 'auto',
+      cliModel: typeof raw.cliModel === 'string' ? raw.cliModel.trim() : '',
+      cliEffort: EFFORTS.includes(raw.cliEffort as CliEffort) ? (raw.cliEffort as CliEffort) : 'default',
+      proxyUrl: typeof raw.proxyUrl === 'string' ? raw.proxyUrl.trim() : '',
       apiBaseUrl: typeof raw.apiBaseUrl === 'string' ? raw.apiBaseUrl : '',
       apiModel:
         typeof raw.apiModel === 'string' && raw.apiModel.trim()

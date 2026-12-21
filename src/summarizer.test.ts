@@ -1,6 +1,7 @@
 import { assert, test } from 'orca/testing'
 import {
   briefly,
+  buildCliInvocation,
   buildRoundPrompt,
   describeCliFailure,
   parseRoundJson,
@@ -12,6 +13,9 @@ import type { ResurfaceSettings } from './types'
 const OFF: ResurfaceSettings = {
   summarizerMode: 'off',
   cliTool: 'auto',
+  cliModel: '',
+  cliEffort: 'default',
+  proxyUrl: '',
   apiBaseUrl: '',
   apiModel: 'gpt-4o-mini',
   minDurationSec: 10,
@@ -116,4 +120,31 @@ test('an API-only mode without configuration says so instead of trying a CLI', a
     settings: { ...OFF, summarizerMode: 'api' }
   })
   assert.deepEqual(result, { ok: false, error: 'api: not configured (set the API base URL and key)' })
+})
+
+test('claude and codex get model, effort and no-persistence flags; gemini only the model', () => {
+  const set = { ...OFF, cliModel: 'haiku', cliEffort: 'low' as const }
+  const claude = buildCliInvocation('claude', 'P', set)
+  assert.deepEqual(claude.args, ['-p', 'P', '--output-format', 'text', '--no-session-persistence', '--model', 'haiku', '--effort', 'low'])
+  const codex = buildCliInvocation('codex', 'P', set)
+  assert.deepEqual(codex.args, ['exec', '--ephemeral', '-m', 'haiku', '-c', 'model_reasoning_effort="low"', 'P'])
+  assert.deepEqual(buildCliInvocation('gemini', 'P', set).args, ['-p', 'P', '-m', 'haiku'])
+})
+
+test('empty model and default effort pass nothing extra; no proxy leaves the env clean', () => {
+  const claude = buildCliInvocation('claude', 'P', OFF)
+  assert.deepEqual(claude.args, ['-p', 'P', '--output-format', 'text', '--no-session-persistence'])
+  assert.deepEqual(claude.env, { NO_COLOR: '1' })
+})
+
+test('proxy URL is exported in both cases for the child process', () => {
+  const env = buildCliInvocation('claude', 'P', { ...OFF, proxyUrl: 'http://127.0.0.1:7890' }).env
+  for (const key of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'http_proxy', 'https_proxy', 'all_proxy']) {
+    assert.equal(env[key], 'http://127.0.0.1:7890')
+  }
+})
+
+test('rejects option-like model names and malformed proxy URLs', () => {
+  assert.throws(() => buildCliInvocation('claude', 'P', { ...OFF, cliModel: '--dangerous' }))
+  assert.throws(() => buildCliInvocation('claude', 'P', { ...OFF, proxyUrl: 'not a url' }))
 })
