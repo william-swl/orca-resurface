@@ -8,8 +8,7 @@
 - **Forks**: when you come back to an older question, the new round branches off that earlier round instead of continuing the last one. The AI picks the parent each round; if it is wrong, use **Re-parent…** on the round.
 - **Long sessions**: the oldest rounds fold into one line ("Earlier 8 rounds · …") and open on demand.
 - **Human notes, never overwritten by AI**: a pinned note for the whole session, plus a note on any round.
-- **Status**: *working* and *awaiting you* come from agent events. There are no manual marks; a pinned note is how you flag a session for later.
-- **One environment line**: Git branch and uncommitted files, or the number of recently changed files in a plain folder.
+- **No status badge**: while the agent works, the last timeline node shows Orca's spinner. There are no manual marks; a pinned note is how you flag a session for later.
 - **Zero-config summarizer**: reuses your signed-in local CLI (`claude`, `gemini`, or `codex`) in headless mode, with optional OpenAI-compatible API settings. With the summarizer off, a round records the last terminal line.
 - **Summarizer settings (global)**: choose the CLI (`cliTool`), its model (`cliModel`, empty = CLI default) and effort (`cliEffort`, claude/codex only), and a proxy URL (`proxyUrl`) applied only to the CLI child process. Summarizer runs do not leave sessions behind (`claude --no-session-persistence`, `codex --ephemeral`).
 - **Language**: English by default; set `language` to `zh` in the plugin settings for Chinese.

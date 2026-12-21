@@ -1,7 +1,3 @@
-export type SessionStatus = 'working' | 'ready'
-
-/** The only states a person sets by hand; the rest is derived from agent events. */
-
 export type EnvKind = 'git' | 'folder'
 
 export type Language = 'en' | 'zh'

@@ -1,6 +1,6 @@
 // Pure timeline logic: parents, forks, lane layout, folding.
 // Kept free of Orca APIs so every rule here is unit-tested (see timeline.test.ts).
-import type { FoldedSegment, Round, SessionRecord, SessionStatus } from './types'
+import type { FoldedSegment, Round, SessionRecord } from './types'
 
 export const FOLD_THRESHOLD = 12
 export const KEEP_VISIBLE = 8

@@ -56,7 +56,6 @@ test('shows the topic, every round and the fork, with no next-step actions', asy
   assert.ok(view.find({ text: /Repro: rapid Save makes two notes/ }))
   assert.ok(view.find({ text: /Round 5 · .* · from round 2/ }))
   assert.ok(view.find({ text: /Round 6 · .* · now/ }))
-  assert.ok(view.find({ text: /fix\/notes · 2 uncommitted files/ }))
   assert.equal(view.findAll({ text: /Fill into input|填入/ }).length, 0)
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.refusals, [])
@@ -68,7 +67,6 @@ test('renders in Chinese when the language setting is zh', async () => {
   const view = await mount(panel, { host })
   assert.ok(view.find({ text: /共 6 轮 · 2 条线/ }))
   assert.ok(view.find({ text: /第 5 轮 · .* · 接在第 2 轮后/ }))
-  assert.ok(view.find({ text: /fix\/notes · 2 个文件未提交/ }))
   await view.unmount()
 })
 
@@ -108,7 +106,7 @@ test('session notes go to the worker', async () => {
 test('a working session shows the round in progress', async () => {
   const { host } = makeHost(sampleRecord({ working: true }))
   const view = await mount(panel, { host })
-  assert.ok(view.find({ text: 'Working' }))
+  assert.ok(view.find({ label: 'Working on your request' }))
   assert.ok(view.find({ text: /Round 7 · in progress/ }))
   assert.equal(view.findAll({ text: /· now/ }).length, 0)
   await view.unmount()

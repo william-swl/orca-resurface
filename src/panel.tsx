@@ -23,11 +23,10 @@ import {
   Stack,
   Text,
   type PanelContext,
-  type Tone
 } from 'orca'
 import { t } from './i18n'
 import { countThreads, isFork, layoutTimeline, type Cell, type LayoutRow } from './timeline'
-import type { Language, ResurfaceStatePayload, Round, SessionRecord, SessionStatus } from './types'
+import type { Language, ResurfaceStatePayload, Round, SessionRecord } from './types'
 import './protocol'
 
 const stateAtom = atom<ResurfaceStatePayload | null>(null)
@@ -36,11 +35,6 @@ const noteDraftAtom = atom<string>('')
 const roundNoteDraftAtom = atom<string>('')
 const expandedAtom = atom<number | null>(null)
 const reparentAtom = atom<number | null>(null)
-
-const STATUS_TONE: Record<SessionStatus, Tone> = {
-  working: 'accent',
-  ready: 'success'
-}
 
 async function loadState(): Promise<void> {
   try {
@@ -109,7 +103,6 @@ export default function Panel() {
 }
 
 function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
-  const status: SessionStatus = record.working ? 'working' : 'ready'
   const draft = read(noteDraftAtom)
   const expanded = read(expandedAtom)
   const rounds = record.rounds
@@ -131,7 +124,7 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
 
   return (
     <Stack gap="md">
-      {/* 1. Header: where, status, record now */}
+      {/* 1. Header: where, record now */}
       <Stack gap="xs">
         <Stack gap="none">
           <Text size="xs" weight="semibold">
@@ -144,7 +137,6 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
           </Text>
         </Stack>
         <Row gap="xs" align="center" wrap>
-          <Badge tone={STATUS_TONE[status]}>{t(lang, `status.${status}`)}</Badge>
           <IconButton
             icon="refresh"
             label={t(lang, 'recordNow')}
@@ -244,7 +236,7 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
           </Box>
         ) : (
           rows.map((row, idx) => {
-            const gutter = <Gutter row={row} />
+            const gutter = <Gutter row={row} lang={lang} />
             if (row.kind === 'folded') {
               return (
                 <Row key="folded" gap="xs" align="stretch">
@@ -310,7 +302,6 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
       </Stack>
 
       {/* 5. Environment, one line */}
-      <EnvLine record={record} lang={lang} />
 
       {record.lastError ? (
         <Callout tone="danger" title={t(lang, 'errorTitle')}>
@@ -343,7 +334,7 @@ function Rail({ horizontal }: { horizontal?: boolean }) {
   )
 }
 
-function LaneCell({ cell }: { cell: Cell }) {
+function LaneCell({ cell, lang }: { cell: Cell; lang: Language }) {
   const through = cell.up || cell.down
   return (
     <Box width={CELL_WIDTH} gap="none" align="center" shrink={false}>
@@ -352,9 +343,13 @@ function LaneCell({ cell }: { cell: Cell }) {
         {cell.left ? <Rail horizontal /> : <Box grow />}
         {cell.dot ? (
           <Box width={DOT} height={DOT} align="center" justify="center">
-            <Text size="xs" muted={cell.dot === 'past'}>
-              {cell.dot === 'folded' || cell.dot === 'working' ? '○' : '●'}
-            </Text>
+            {cell.dot === 'working' ? (
+              <Spinner label={t(lang, 'workingTitle')} labelHidden />
+            ) : (
+              <Text size="xs" muted={cell.dot === 'past'}>
+                {cell.dot === 'folded' ? '○' : '●'}
+              </Text>
+            )}
           </Box>
         ) : through ? (
           <Box width={2} height={DOT} border="accent" />
@@ -368,11 +363,11 @@ function LaneCell({ cell }: { cell: Cell }) {
   )
 }
 
-function Gutter({ row }: { row: LayoutRow }) {
+function Gutter({ row, lang }: { row: LayoutRow; lang: Language }) {
   return (
     <Box direction="row" gap="none" align="stretch" shrink={false}>
       {row.cells.map((cell, k) => (
-        <LaneCell key={k} cell={cell} />
+        <LaneCell key={k} cell={cell} lang={lang} />
       ))}
     </Box>
   )
@@ -484,23 +479,3 @@ function RoundDetail({ record, round, lang }: { record: SessionRecord; round: Ro
   )
 }
 
-function EnvLine({ record, lang }: { record: SessionRecord; lang: Language }) {
-  if (record.envKind === 'git' && record.gitSnapshot) {
-    const { branch, dirtyCount } = record.gitSnapshot
-    return (
-      <Text size="xs" muted truncate>
-        {dirtyCount === 0
-          ? t(lang, 'envGit_clean', { branch })
-          : t(lang, 'envGit', { branch, count: dirtyCount })}
-      </Text>
-    )
-  }
-  if (record.envKind === 'folder' && record.recentFiles.length > 0) {
-    return (
-      <Text size="xs" muted>
-        {t(lang, 'envFolder', { count: record.recentFiles.length })}
-      </Text>
-    )
-  }
-  return null
-}

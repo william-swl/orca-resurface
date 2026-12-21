@@ -4,8 +4,6 @@ import type { Language } from './types'
 
 const en = {
   loading: 'Loading session',
-  'status.working': 'Working',
-  'status.ready': 'Awaiting you',
   topicLabel: 'Topic',
   sessionMeta_one: '{rounds} round · {threads} thread',
   sessionMeta_other: '{rounds} rounds · {threads} threads',
@@ -29,11 +27,6 @@ const en = {
   reparentTitle: 'Which round does this continue from?',
   reparentHint: 'Fix it here when the AI got it wrong',
   foldedTitle: 'Earlier {count} rounds',
-  envGit_clean: '{branch} · clean',
-  envGit_one: '{branch} · {count} uncommitted file',
-  envGit_other: '{branch} · {count} uncommitted files',
-  envFolder_one: '{count} file changed recently',
-  envFolder_other: '{count} files changed recently',
   emptyTitle: 'Nothing recorded yet',
   emptyBody: 'Resurface records each round here after the first turn ends.',
   recordNow: 'Record now',
@@ -50,8 +43,6 @@ export type MessageKey = keyof typeof en
 
 const zh: Record<MessageKey, string> = {
   loading: '正在加载会话',
-  'status.working': '执行中',
-  'status.ready': '等你确认',
   topicLabel: '会话主题',
   sessionMeta_one: '共 {rounds} 轮 · {threads} 条线',
   sessionMeta_other: '共 {rounds} 轮 · {threads} 条线',
@@ -75,11 +66,6 @@ const zh: Record<MessageKey, string> = {
   reparentTitle: '这一轮接在哪一轮之后？',
   reparentHint: 'AI 判断有误时在这里更正',
   foldedTitle: '前面 {count} 轮',
-  envGit_clean: '{branch} · 工作区干净',
-  envGit_one: '{branch} · {count} 个文件未提交',
-  envGit_other: '{branch} · {count} 个文件未提交',
-  envFolder_one: '最近改动 {count} 个文件',
-  envFolder_other: '最近改动 {count} 个文件',
   emptyTitle: '还没有记录',
   emptyBody: '第一轮对话结束后，Resurface 会在这里记下这一轮。',
   recordNow: '立即记录',

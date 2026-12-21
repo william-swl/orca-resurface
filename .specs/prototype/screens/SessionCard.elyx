@@ -13,7 +13,7 @@ ReadyMap = frame {
   padding: 16px,
   fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [rHead, rGoal, rNote, rTl, rEnv],
+  children: [rHead, rGoal, rNote, rTl],
   rHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
@@ -26,15 +26,7 @@ ReadyMap = frame {
     }
     rRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [rChip, rRefresh],
-      rChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [rChipLabel],
-        rChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [rRefresh],
       rRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -126,7 +118,6 @@ ReadyMap = frame {
     rTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
     rTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
   }
-  rEnv = text {contents: S.strings.envGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
 }
 
 @with-context(appearance=dark)
@@ -137,7 +128,7 @@ ReadyMapDark = frame {
   padding: 16px,
   fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [rHead, rGoal, rNote, rTl, rEnv],
+  children: [rHead, rGoal, rNote, rTl],
   rHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
@@ -150,15 +141,7 @@ ReadyMapDark = frame {
     }
     rRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [rChip, rRefresh],
-      rChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [rChipLabel],
-        rChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [rRefresh],
       rRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -250,7 +233,6 @@ ReadyMapDark = frame {
     rTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
     rTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
   }
-  rEnv = text {contents: S.strings.envGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
 }
 
 NodeExpanded = frame {
@@ -260,7 +242,7 @@ NodeExpanded = frame {
   padding: 16px,
   fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [eHead, eGoal, eNote, eTl, eEnv],
+  children: [eHead, eGoal, eNote, eTl],
   eHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
@@ -273,15 +255,7 @@ NodeExpanded = frame {
     }
     eRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [eChip, eRefresh],
-      eChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [eChipLabel],
-        eChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [eRefresh],
       eRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -419,7 +393,6 @@ NodeExpanded = frame {
       }
     }
   }
-  eEnv = text {contents: S.strings.envGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
 }
 
 @with-context(appearance=dark)
@@ -430,7 +403,7 @@ NodeExpandedDark = frame {
   padding: 16px,
   fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [eHead, eGoal, eNote, eTl, eEnv],
+  children: [eHead, eGoal, eNote, eTl],
   eHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
@@ -443,15 +416,7 @@ NodeExpandedDark = frame {
     }
     eRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [eChip, eRefresh],
-      eChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [eChipLabel],
-        eChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [eRefresh],
       eRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -589,7 +554,6 @@ NodeExpandedDark = frame {
       }
     }
   }
-  eEnv = text {contents: S.strings.envGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
 }
 
 ReparentMenu = frame {
@@ -612,15 +576,7 @@ ReparentMenu = frame {
     }
     pRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [pChip, pRefresh],
-      pChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [pChipLabel],
-        pChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [pRefresh],
       pRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -698,15 +654,7 @@ ReparentMenuDark = frame {
     }
     pRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [pChip, pRefresh],
-      pChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [pChipLabel],
-        pChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [pRefresh],
       pRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -770,7 +718,7 @@ WorkingMap = frame {
   padding: 16px,
   fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [wHead, wGoal, wNote, wTl, wEnv],
+  children: [wHead, wGoal, wNote, wTl],
   wHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
@@ -783,15 +731,7 @@ WorkingMap = frame {
     }
     wRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [wChip, wRefresh],
-      wChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.accent-soft,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [wChipLabel],
-        wChipLabel = text {contents: S.strings.statusWorking, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+      children: [wRefresh],
       wRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -882,11 +822,10 @@ WorkingMap = frame {
     wTlD6 = frame {left: 23px, top: 265px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
     wTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
     wTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD7 = frame {left: 21px, top: 315px, width: 14px, height: 14px, corner-radius: 7px, fill: T.theme.surface, border: {color: T.theme.text, width: 2px}}
+    wTlD7 = frame {left: 22px, top: 316px, width: 12px, height: 12px, corner-radius: 6px, fill: T.theme.surface, border: {color: T.theme.text, width: 2px}}
     wTlT7 = text {contents: S.strings.t7, left: 48px, top: 312px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
     wTlM7 = text {contents: S.strings.m7, left: 48px, top: 336px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
   }
-  wEnv = text {contents: S.strings.envGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
 }
 
 @with-context(appearance=dark)
@@ -897,7 +836,7 @@ WorkingMapDark = frame {
   padding: 16px,
   fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [wHead, wGoal, wNote, wTl, wEnv],
+  children: [wHead, wGoal, wNote, wTl],
   wHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
@@ -910,15 +849,7 @@ WorkingMapDark = frame {
     }
     wRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [wChip, wRefresh],
-      wChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.accent-soft,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [wChipLabel],
-        wChipLabel = text {contents: S.strings.statusWorking, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+      children: [wRefresh],
       wRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -1009,11 +940,10 @@ WorkingMapDark = frame {
     wTlD6 = frame {left: 23px, top: 265px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
     wTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
     wTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD7 = frame {left: 21px, top: 315px, width: 14px, height: 14px, corner-radius: 7px, fill: T.theme.surface, border: {color: T.theme.text, width: 2px}}
+    wTlD7 = frame {left: 22px, top: 316px, width: 12px, height: 12px, corner-radius: 6px, fill: T.theme.surface, border: {color: T.theme.text, width: 2px}}
     wTlT7 = text {contents: S.strings.t7, left: 48px, top: 312px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
     wTlM7 = text {contents: S.strings.m7, left: 48px, top: 336px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
   }
-  wEnv = text {contents: S.strings.envGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
 }
 
 LongFolder = frame {
@@ -1023,7 +953,7 @@ LongFolder = frame {
   padding: 16px,
   fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [fHead, fGoal, fNote, fTl, fEnv],
+  children: [fHead, fGoal, fNote, fTl],
   fHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
@@ -1036,15 +966,7 @@ LongFolder = frame {
     }
     fRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [fChip, fRefresh],
-      fChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [fChipLabel],
-        fChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [fRefresh],
       fRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -1110,7 +1032,6 @@ LongFolder = frame {
     fTlT12 = text {contents: S.strings.l12, left: 48px, top: 200px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
     fTlM12 = text {contents: S.strings.lm12, left: 48px, top: 224px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
   }
-  fEnv = text {contents: S.strings.envFolder, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
 }
 
 @with-context(appearance=dark)
@@ -1121,7 +1042,7 @@ LongFolderDark = frame {
   padding: 16px,
   fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [fHead, fGoal, fNote, fTl, fEnv],
+  children: [fHead, fGoal, fNote, fTl],
   fHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
@@ -1134,15 +1055,7 @@ LongFolderDark = frame {
     }
     fRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [fChip, fRefresh],
-      fChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [fChipLabel],
-        fChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [fRefresh],
       fRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -1208,7 +1121,6 @@ LongFolderDark = frame {
     fTlT12 = text {contents: S.strings.l12, left: 48px, top: 200px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
     fTlM12 = text {contents: S.strings.lm12, left: 48px, top: 224px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
   }
-  fEnv = text {contents: S.strings.envFolder, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
 }
 
 EmptyTimeline = frame {
@@ -1231,15 +1143,7 @@ EmptyTimeline = frame {
     }
     mRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [mChip, mRefresh],
-      mChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [mChipLabel],
-        mChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [mRefresh],
       mRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -1317,15 +1221,7 @@ EmptyTimelineDark = frame {
     }
     mRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [mChip, mRefresh],
-      mChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [mChipLabel],
-        mChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [mRefresh],
       mRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -1402,15 +1298,7 @@ ErrorState = frame {
     }
     xRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [xChip, xRefresh],
-      xChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [xChipLabel],
-        xChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [xRefresh],
       xRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
@@ -1512,15 +1400,7 @@ ErrorStateDark = frame {
     }
     xRight = frame {
       layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [xChip, xRefresh],
-      xChip = frame {
-        padding: [4px, 10px],
-        corner-radius: 999px,
-        fill: T.theme.ok-bg,
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 6px}},
-        children: [xChipLabel],
-        xChipLabel = text {contents: S.strings.statusReady, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.ok-text}
-      }
+      children: [xRefresh],
       xRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
