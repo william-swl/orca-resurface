@@ -408,8 +408,19 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (!key) return
 
     const wsInfo = await resolveWorkspacePath(workspaceId)
+    // The event does not name the agent kind; the transcript reader needs it.
+    let agent: string | null = null
+    try {
+      const { agents } = await orca.host.call('agents.list', workspaceId ? { workspaceId } : undefined)
+      agent =
+        agents.find((a) => (event.sessionId && a.sessionId === event.sessionId) || (event.terminalId && a.terminalId === event.terminalId))
+          ?.agent ?? null
+    } catch {
+      agent = null
+    }
     await ensureRecord(key, {
       workspaceId,
+      agent,
       workspaceName: wsInfo.name ?? event.title ?? 'Workspace',
       workspacePath: wsInfo.path,
       terminalId: event.terminalId ?? null,

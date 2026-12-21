@@ -402,3 +402,10 @@ test('a turn ends when the main agent is done, even while the pane still runs ba
   assert.equal((await worker.request('resurface.getState')).record?.working, false)
   await worker.deactivate()
 })
+
+test('a record first created by an agent event still learns the agent kind', async () => {
+  const worker = await mountWorker(main, { host: makeHost() })
+  await worker.emit('agent.status.changed', turn('working', 1000))
+  assert.equal((await worker.request('resurface.getState')).record?.agent, 'claude')
+  await worker.deactivate()
+})
