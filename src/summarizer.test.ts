@@ -18,7 +18,6 @@ const OFF: ResurfaceSettings = {
   proxyUrl: '',
   apiBaseUrl: '',
   apiModel: 'gpt-4o-mini',
-  minDurationSec: 10,
   language: 'en'
 }
 
@@ -53,16 +52,17 @@ test('the prompt lists earlier rounds by number so the AI can pick a parent', ()
       { n: 2, title: 'Draft charts' }
     ],
     foldedSummary: null,
-    terminalLines: ['> why did Q2 change?', 'because of the new definition'],
+    turn: { ask: 'why did Q2 change?', reply: 'because of the new definition' },
     settings: OFF
   })
   assert.match(prompt, /第 1 轮：Clean the sheet/)
   assert.match(prompt, /第 2 轮：Draft charts/)
   assert.match(prompt, /上一轮（2）/)
   assert.match(prompt, /why did Q2 change/)
+  assert.match(prompt, /because of the new definition/)
 })
 
-test('mode off records a local round from the last terminal line; nothing else is called', async () => {
+test('mode off records the turn itself as a round; nothing else is called', async () => {
   const result = await summarizeRound({
     envKind: 'folder',
     workspaceName: 'deck',
@@ -70,12 +70,13 @@ test('mode off records a local round from the last terminal line; nothing else i
     topic: '',
     previous: [],
     foldedSummary: null,
-    terminalLines: ['', 'Running payment retry tests...', '32 passed'],
+    turn: { ask: 'run the payment\n retry tests', reply: '32 passed' },
     settings: OFF
   })
   assert.equal(result.ok, true)
   assert.equal(result.ok && result.provider, 'local')
-  assert.equal(result.ok && result.draft.title, '32 passed')
+  assert.equal(result.ok && result.draft.title, 'run the payment retry tests')
+  assert.equal(result.ok && result.draft.result, '32 passed')
   assert.equal(result.ok && result.topic, 'deck')
 })
 
@@ -116,7 +117,7 @@ test('an API-only mode without configuration says so instead of trying a CLI', a
     topic: '',
     previous: [],
     foldedSummary: null,
-    terminalLines: ['hello there'],
+    turn: { ask: 'hello there', reply: '' },
     settings: { ...OFF, summarizerMode: 'api' }
   })
   assert.deepEqual(result, { ok: false, error: 'api: not configured (set the API base URL and key)' })

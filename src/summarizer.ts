@@ -14,8 +14,8 @@ export type RoundInput = {
   /** Visible earlier rounds, oldest first. The AI picks the parent from these numbers. */
   previous: Array<{ n: number; title: string }>
   foldedSummary: string | null
-  terminalLines: string[]
-  durationSec?: number
+  /** What was asked and answered in this turn, straight from the agent's transcript. */
+  turn: { ask: string; reply: string }
   settings: ResurfaceSettings
   apiKey?: string | null
 }
@@ -36,7 +36,6 @@ function clip(value: unknown, max: number): string {
 }
 
 export function buildRoundPrompt(input: RoundInput): string {
-  const tail = stripAnsi(input.terminalLines.slice(-200).join('\n')).slice(-8000)
   const env =
     input.envKind === 'git'
       ? `环境：Git 仓库，当前快照 ${JSON.stringify(input.gitSnapshot)}`
@@ -55,16 +54,16 @@ export function buildRoundPrompt(input: RoundInput): string {
     '',
     `工作区：${input.workspaceName}`,
     env,
-    typeof input.durationSec === 'number' ? `本轮耗时约 ${input.durationSec} 秒。` : '',
     input.topic ? `当前会话主题：${input.topic}` : '这是该会话第一次记录。',
     '',
     '此前各轮的一句话记录：',
     earlier || '（无）',
     '',
-    '终端最近内容（最后一轮在末尾；用户的提问通常是以提示符开头的行）：',
-    '```',
-    tail || '(暂无终端输出)',
-    '```',
+    '这一轮的对话：',
+    '用户：',
+    input.turn.ask,
+    'Agent 的最终回复：',
+    input.turn.reply || '（尚无回复）',
     '',
     '只输出一个 JSON 对象，不要任何解释：',
     '{',
@@ -301,17 +300,17 @@ export async function callModel(
   return { ok: false, error: errors.join('; ') }
 }
 
-/** Last readable terminal line, used when no AI summarizer is wanted (mode `off`). */
+/** The turn itself, used when no AI summarizer is wanted (mode `off`). */
 function localRound(input: RoundInput): RoundResult {
-  const lines = stripAnsi(input.terminalLines.slice(-30).join('\n'))
-    .split('\n')
-    .map((l) => l.trim())
-    .filter((l) => l.length > 4)
-  const last = lines.at(-1) ?? input.workspaceName
+  const oneLine = (text: string, max: number): string => text.replace(/\s+/g, ' ').trim().slice(0, max)
   return {
     topic: input.topic || input.workspaceName,
     provider: 'local',
-    draft: { title: last.slice(0, MAX_TITLE), ask: '', result: last.slice(0, MAX_RESULT) }
+    draft: {
+      title: oneLine(input.turn.ask, MAX_TITLE),
+      ask: oneLine(input.turn.ask, MAX_ASK),
+      result: oneLine(input.turn.reply, MAX_RESULT)
+    }
   }
 }
 

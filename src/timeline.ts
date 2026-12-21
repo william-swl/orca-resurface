@@ -18,7 +18,6 @@ export type RoundDraft = {
   ask: string
   result: string
   parent?: unknown
-  durationSec?: number
 }
 
 export function appendRound(rounds: readonly Round[], draft: RoundDraft, at: number): Round[] {
@@ -32,8 +31,7 @@ export function appendRound(rounds: readonly Round[], draft: RoundDraft, at: num
     parent,
     parentManual: false,
     note: '',
-    at,
-    ...(typeof draft.durationSec === 'number' ? { durationSec: draft.durationSec } : {})
+    at
   }
   return [...rounds, round]
 }

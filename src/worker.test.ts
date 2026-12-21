@@ -1,11 +1,14 @@
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import * as main from './worker'
 
 const KEY = 's:sess-1'
 
-function makeHost(overrides: { terminalLines?: string[]; settings?: Record<string, string | number> } = {}) {
+function makeHost(overrides: { settings?: Record<string, string | number> } = {}) {
   return mockHost({
-    settings: { summarizerMode: 'off', minDurationSec: 0, ...overrides.settings },
+    settings: { summarizerMode: 'off', ...overrides.settings },
     results: {
       'workspace.readContext': {
         workspaceId: 'ws-1',
@@ -37,29 +40,42 @@ function makeHost(overrides: { terminalLines?: string[]; settings?: Record<strin
             sessionId: 'sess-1'
           }
         ]
-      },
-      'terminal.read': {
-        lines: overrides.terminalLines ?? ['Running payment retry tests...', '32 passed'],
-        truncated: false
       }
     }
   })
 }
 
-/** `resurface.record` returns at once; wait for the recording it started (or any running one). */
-async function recorded(worker: Awaited<ReturnType<typeof mountWorker>>, rounds: number) {
+const home = await mkdtemp(join(tmpdir(), 'resurface-worker-'))
+process.env.HOME = home
+
+/** Writes the agent transcript with `turns` finished question/answer pairs. */
+async function transcript(turns: number, pending = false): Promise<void> {
+  const dir = join(home, '.claude', 'projects', '-tmp-payments')
+  await mkdir(dir, { recursive: true })
+  const lines: string[] = []
+  for (let i = 1; i <= turns; i += 1) {
+    lines.push(JSON.stringify({ type: 'user', message: { content: `question ${i}` } }))
+    if (i < turns || !pending) {
+      lines.push(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: `answer ${i}` }] } }))
+    }
+  }
+  await writeFile(join(dir, 'sess-1.jsonl'), lines.join('\n'))
+}
+
+/** `resurface.record` returns at once; wait until the recording it started has settled. */
+async function settled(worker: Awaited<ReturnType<typeof mountWorker>>, rounds: number) {
   await worker.request('resurface.record', { key: KEY })
-  for (let i = 0; i < 200; i += 1) {
+  for (let i = 0; i < 400; i += 1) {
     const { record } = await worker.request('resurface.getState')
-    if (record && !record.summarizing && (record.lastError || (record.rounds.length >= rounds && !record.pendingRound))) {
+    if (record && !record.summarizing && (record.lastError || record.rounds.length >= rounds)) {
       return { record }
     }
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await new Promise((resolve) => setTimeout(resolve, 5))
   }
   throw new Error('recording did not settle')
 }
 
-const turn = (state: 'working' | 'waiting', receivedAt: number) => ({
+const turn = (state: 'working' | 'waiting' | 'blocked', receivedAt: number) => ({
   workspaceId: 'ws-1',
   paneKey: 'pane-1',
   terminalId: 'term-1',
@@ -69,104 +85,124 @@ const turn = (state: 'working' | 'waiting', receivedAt: number) => ({
   receivedAt
 })
 
-test('a finished turn becomes a round; a second one continues from it', async () => {
+async function finishTurn(worker: Awaited<ReturnType<typeof mountWorker>>, at: number) {
+  await worker.emit('agent.status.changed', turn('working', at))
+  await worker.emit('agent.status.changed', turn('waiting', at + 60000))
+}
+
+test('each question in the transcript becomes a round; the next continues from it', async () => {
   const worker = await mountWorker(main, { host: makeHost() })
   const initial = await worker.request('resurface.getState')
   assert.equal(initial.activeKey, KEY)
-  assert.equal(initial.record?.rounds.length, 0)
   assert.equal(initial.settings.language, 'en')
 
-  await worker.emit('agent.status.changed', turn('working', 1000))
-  await worker.emit('agent.status.changed', turn('waiting', 61000))
-  // Recording runs in the background; asking again waits for it through the same lock.
-  const first = await recorded(worker, 1)
+  await transcript(1)
+  await finishTurn(worker, 1000)
+  const first = await settled(worker, 1)
   assert.equal(first.record.rounds.length, 1)
-  assert.equal(first.record.rounds[0].n, 1)
+  assert.equal(first.record.rounds[0].title, 'question 1')
+  assert.equal(first.record.rounds[0].result, 'answer 1')
   assert.equal(first.record.rounds[0].parent, null)
-  assert.equal(first.record.rounds[0].title, '32 passed')
-  assert.equal(first.record.pendingRound, false)
+  assert.equal(first.record.turnsSeen, 1)
   assert.equal(first.record.working, false)
 
-  await worker.emit('agent.status.changed', turn('working', 70000))
-  await worker.emit('agent.status.changed', turn('waiting', 130000))
-  const second = await recorded(worker, 2)
-  assert.equal(second.record.rounds.length, 2)
-  assert.equal(second.record.rounds[1].parent, 1)
+  await transcript(2)
+  await finishTurn(worker, 100000)
+  const second = await settled(worker, 2)
+  assert.deepEqual(second.record.rounds.map((r) => [r.n, r.parent, r.title]), [
+    [1, null, 'question 1'],
+    [2, 1, 'question 2']
+  ])
   assert.deepEqual(worker.refusals, [])
+  await worker.deactivate()
+})
+
+test('short questions are rounds too', async () => {
+  const worker = await mountWorker(main, { host: makeHost() })
+  await worker.request('resurface.getState')
+  await transcript(3)
+  await finishTurn(worker, 1000)
+  const after = await settled(worker, 3)
+  assert.equal(after.record.rounds.length, 3)
   await worker.deactivate()
 })
 
 test('waiting followed by done is one turn, not two rounds', async () => {
   const worker = await mountWorker(main, { host: makeHost() })
   await worker.request('resurface.getState')
-  await worker.emit('agent.status.changed', turn('working', 1000))
-  await worker.emit('agent.status.changed', turn('waiting', 61000))
-  await recorded(worker, 1)
+  await transcript(1)
+  await finishTurn(worker, 1000)
+  await settled(worker, 1)
   await worker.emit('agent.status.changed', { ...turn('waiting', 62000), state: 'done' })
-  const after = await recorded(worker, 1)
+  const after = await settled(worker, 1)
   assert.equal(after.record.rounds.length, 1)
   await worker.deactivate()
 })
 
-test('a turn that ends while the previous one is still being recorded is not lost', async () => {
+test('the question the agent is still answering is not a round yet', async () => {
   const worker = await mountWorker(main, { host: makeHost() })
   await worker.request('resurface.getState')
+  await transcript(2)
   await worker.emit('agent.status.changed', turn('working', 1000))
-  await worker.emit('agent.status.changed', turn('waiting', 61000)) // starts recording in the background
-  await worker.emit('agent.status.changed', turn('working', 62000))
-  await worker.emit('agent.status.changed', turn('waiting', 122000)) // ends mid-recording
-  const after = await recorded(worker, 2)
+  const mid = await settled(worker, 1)
+  assert.equal(mid.record.rounds.length, 1)
+  assert.equal(mid.record.working, true)
+  await worker.emit('agent.status.changed', turn('waiting', 61000))
+  const after = await settled(worker, 2)
   assert.equal(after.record.rounds.length, 2)
-  assert.equal(after.record.pendingRound, false)
   await worker.deactivate()
 })
 
-test('several turns ending in quick succession are all recorded, in order', async () => {
+test('blocked mid-turn neither records nor stops the working state', async () => {
   const worker = await mountWorker(main, { host: makeHost() })
   await worker.request('resurface.getState')
-  for (let i = 0; i < 3; i += 1) {
-    await worker.emit('agent.status.changed', turn('working', 1000 + i * 100000))
-    await worker.emit('agent.status.changed', turn('waiting', 61000 + i * 100000))
-  }
-  const after = await recorded(worker, 3)
-  assert.deepEqual(after.record.rounds.map((r) => [r.n, r.parent]), [[1, null], [2, 1], [3, 2]])
-  assert.equal(after.record.turnSeq, 3)
-  assert.equal(after.record.pendingRound, false)
-  await worker.deactivate()
-})
-
-test('asking to record with nothing pending does not add a round', async () => {
-  const worker = await mountWorker(main, { host: makeHost() })
-  await worker.request('resurface.getState')
-  const first = await recorded(worker, 1)
-  assert.equal(first.record.rounds.length, 1)
-  const again = await recorded(worker, 1)
-  assert.equal(again.record.rounds.length, 1)
-  await worker.deactivate()
-})
-
-test('short turns after the first round are skipped', async () => {
-  const worker = await mountWorker(main, {
-    host: makeHost({ settings: { minDurationSec: 10 } })
-  })
-  await worker.request('resurface.getState')
-  await recorded(worker, 1)
+  await transcript(1)
   await worker.emit('agent.status.changed', turn('working', 1000))
-  await worker.emit('agent.status.changed', turn('waiting', 3000))
-  const after = await recorded(worker, 1)
-  assert.equal(after.record.rounds.length, 1)
+  await worker.emit('agent.status.changed', turn('blocked', 2000))
+  const state = await worker.request('resurface.getState')
+  assert.equal(state.record?.working, true)
+  assert.equal(state.record?.rounds.length, 0)
+  await worker.deactivate()
+})
+
+test('an idle session reported at startup records nothing by itself', async () => {
+  const worker = await mountWorker(main, { host: makeHost() })
+  await worker.request('resurface.getState')
+  await transcript(5)
+  await worker.emit('agent.status.changed', turn('waiting', 1000))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  const state = await worker.request('resurface.getState')
+  assert.equal(state.record?.rounds.length, 0)
+  await worker.deactivate()
+})
+
+test('a long session met for the first time only records its latest turns', async () => {
+  const worker = await mountWorker(main, { host: makeHost() })
+  await worker.request('resurface.getState')
+  await transcript(20)
+  const after = await settled(worker, 12)
+  assert.equal(after.record.rounds.length, 12)
+  assert.equal(after.record.rounds[0].title, 'question 9')
+  assert.equal(after.record.rounds[11].title, 'question 20')
+  assert.equal(after.record.turnsSeen, 20)
+  await worker.deactivate()
+})
+
+test('asking to record with nothing new does not add a round', async () => {
+  const worker = await mountWorker(main, { host: makeHost() })
+  await worker.request('resurface.getState')
+  await transcript(1)
+  await settled(worker, 1)
+  const again = await settled(worker, 1)
+  assert.equal(again.record.rounds.length, 1)
   await worker.deactivate()
 })
 
 test('human notes, round notes and manual parents survive new rounds; the AI never rewrites them', async () => {
   const worker = await mountWorker(main, { host: makeHost() })
   await worker.request('resurface.getState')
-  await recorded(worker, 1)
-  for (let i = 0; i < 2; i += 1) {
-    await worker.emit('agent.status.changed', turn('working', 1000 + i * 100000))
-    await worker.emit('agent.status.changed', turn('waiting', 61000 + i * 100000))
-    await recorded(worker, 2 + i)
-  }
+  await transcript(3)
+  await settled(worker, 3)
 
   const noted = await worker.request('resurface.addNote', { key: KEY, text: 'check Redis TTL' })
   assert.equal(noted.record.humanNotes[0].text, 'check Redis TTL')
@@ -184,9 +220,9 @@ test('human notes, round notes and manual parents survive new rounds; the AI nev
   const bad = await worker.request('resurface.setParent', { key: KEY, n: 2, parent: 3 })
   assert.equal(bad.record.rounds[1].parent, 1)
 
-  await worker.emit('agent.status.changed', turn('working', 500000))
-  await worker.emit('agent.status.changed', turn('waiting', 560000))
-  const later = await recorded(worker, 4)
+  await transcript(4)
+  await finishTurn(worker, 500000)
+  const later = await settled(worker, 4)
   assert.equal(later.record.rounds.length, 4)
   assert.equal(later.record.humanNotes[0].text, 'check Redis TTL')
   assert.equal(later.record.rounds[1].note, 'recheck this')
@@ -203,19 +239,31 @@ test('human notes, round notes and manual parents survive new rounds; the AI nev
   await worker.deactivate()
 })
 
-test('when the summarizer is wanted but unavailable the turn stays pending for a retry', async () => {
+test('when the summarizer is wanted but unavailable nothing is lost and the reason is shown', async () => {
   const worker = await mountWorker(main, {
     host: makeHost({ settings: { summarizerMode: 'api' } })
   })
   await worker.request('resurface.getState')
-  const failed = await recorded(worker, 1)
+  await transcript(1)
+  const failed = await settled(worker, 1)
   assert.equal(failed.record.rounds.length, 0)
+  assert.equal(failed.record.turnsSeen, 0)
   assert.equal(failed.record.lastError, 'api: not configured (set the API base URL and key)')
   assert.equal(failed.record.summarizing, false)
   await worker.deactivate()
 })
 
-test('records without a rounds list (an older layout) are ignored', async () => {
+test('a missing transcript is reported instead of recording something wrong', async () => {
+  const worker = await mountWorker(main, { host: makeHost() })
+  await worker.request('resurface.getState')
+  await rm(join(home, '.claude', 'projects', '-tmp-payments', 'sess-1.jsonl'), { force: true })
+  const state = await settled(worker, 1)
+  assert.equal(state.record.rounds.length, 0)
+  assert.match(state.record.lastError ?? '', /transcript for session sess-1 not found/)
+  await worker.deactivate()
+})
+
+test('records of an older layout are ignored', async () => {
   const host = mockHost({
     storage: { [`session:${KEY}`]: { key: KEY, aiBrief: { goal: 'old' } } },
     results: {
@@ -246,11 +294,12 @@ test('records without a rounds list (an older layout) are ignored', async () => 
 })
 
 test('the record request returns at once and the result arrives as a panel update', async () => {
+  await transcript(1)
   const worker = await mountWorker(main, { host: makeHost() })
   await worker.request('resurface.getState')
   const answer = await worker.request('resurface.record', { key: KEY })
   assert.equal(answer.record.rounds.length, 0)
-  const done = await recorded(worker, 1)
+  const done = await settled(worker, 1)
   assert.equal(done.record.rounds.length, 1)
   const updates = worker.posts.filter((p) => p.event === 'resurface.updated')
   assert.ok(updates.length > 0)
@@ -269,8 +318,7 @@ test('a recording flag left behind by a restarted worker is cleared', async () =
         summarizing: true,
         humanNotes: [],
         working: false,
-        pendingRound: false,
-        turnSeq: 0
+        turnsSeen: 0
       }
     },
     results: {

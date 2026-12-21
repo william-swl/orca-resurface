@@ -1,6 +1,7 @@
 import type { JsonValue, OrcaWorkerApi } from 'orca/worker'
 import { collectGitSnapshot, collectRecentFiles, detectEnvKind } from './context-probe'
 import { summarizeFold, summarizeRound } from './summarizer'
+import { readTurns } from './transcript'
 import { appendRound, foldCandidate, reparent, setRoundNote } from './timeline'
 import type { CliEffort, ResurfaceSettings, ResurfaceStatePayload, SessionRecord } from './types'
 import './protocol'
@@ -13,7 +14,6 @@ const DEFAULT_SETTINGS: ResurfaceSettings = {
   proxyUrl: '',
   apiBaseUrl: '',
   apiModel: 'gpt-4o-mini',
-  minDurationSec: 10,
   language: 'en'
 }
 
@@ -56,10 +56,6 @@ async function readSettings(orca: OrcaWorkerApi): Promise<ResurfaceSettings> {
         typeof raw.apiModel === 'string' && raw.apiModel.trim()
           ? raw.apiModel.trim()
           : DEFAULT_SETTINGS.apiModel,
-      minDurationSec:
-        typeof raw.minDurationSec === 'number' && raw.minDurationSec >= 0
-          ? raw.minDurationSec
-          : DEFAULT_SETTINGS.minDurationSec,
       language: raw.language === 'zh' ? 'zh' : 'en'
     }
   } catch {
@@ -71,7 +67,8 @@ async function loadRecord(orca: OrcaWorkerApi, key: string): Promise<SessionReco
   const raw = await orca.storage.get(storageKeyFor(key))
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   // Anything not shaped like a timeline record (an older layout) counts as no record.
-  if (!Array.isArray((raw as { rounds?: unknown }).rounds)) return null
+  const shaped = raw as { rounds?: unknown; turnsSeen?: unknown }
+  if (!Array.isArray(shaped.rounds) || typeof shaped.turnsSeen !== 'number') return null
   return raw as unknown as SessionRecord
 }
 
@@ -81,8 +78,10 @@ async function saveRecord(orca: OrcaWorkerApi, record: SessionRecord): Promise<v
   await orca.storage.set(storageKeyFor(record.key), clean)
 }
 
+/** A session met for the first time with more turns than this only gets its latest ones recorded. */
+const CATCH_UP_MAX = 12
+
 export default function activate(orca: OrcaWorkerApi): void {
-  const workingStartedAt = new Map<string, number>()
   const inFlight = new Map<string, Promise<SessionRecord>>()
   const queues = new Map<string, Promise<unknown>>()
 
@@ -226,8 +225,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       agent: seed?.agent ?? null,
       envKind: await detectEnvKind(seed?.workspacePath ?? null),
       working: false,
-      pendingRound: false,
-      turnSeq: 0,
+      turnsSeen: 0,
       topic: '',
       rounds: [],
       folded: null,
@@ -309,47 +307,31 @@ export default function activate(orca: OrcaWorkerApi): void {
     }
   }
 
-  /** Records the pending turn as a round. A first round can also be requested by hand. */
+  /** Records every finished turn the transcript has that is not a round yet. Also runs by hand. */
   function recordRound(key: string): Promise<SessionRecord> {
     // One recording per session at a time; a second caller waits for the same result.
     const running = inFlight.get(key)
     if (running) return running
-    const task = (async () => {
-      let record = await doRecordRound(key)
-      // Turns that ended while recording stay pending: record them too (bounded).
-      for (let i = 0; i < 5 && record.pendingRound && !record.lastError; i += 1) {
-        record = await doRecordRound(key)
-      }
-      return record
-    })().finally(() => inFlight.delete(key))
+    const task = doRecordRounds(key).finally(() => inFlight.delete(key))
     inFlight.set(key, task)
     return task
   }
 
-  async function doRecordRound(key: string): Promise<SessionRecord> {
+  async function doRecordRounds(key: string): Promise<SessionRecord> {
     const record = await ensureRecord(key)
-    if (!record.pendingRound && record.rounds.length > 0) {
-      await mutate(key, refreshEnvironment)
-      return (await loadRecord(orca, key)) ?? record
-    }
-
     await mutate(key, (r) => {
       r.summarizing = true
       r.lastError = null
     })
+    const fail = async (error: string): Promise<SessionRecord> => {
+      await mutate(key, (r) => {
+        r.summarizing = false
+        r.lastError = error
+      })
+      return (await loadRecord(orca, key)) ?? record
+    }
     try {
       const settings = await readSettings(orca)
-      const seqAtRead = ((await loadRecord(orca, key)) ?? record).turnSeq
-      let terminalLines: string[] = []
-      if (record.terminalId) {
-        try {
-          terminalLines = (
-            await orca.host.call('terminal.read', { terminalId: record.terminalId, maxLines: 200 })
-          ).lines
-        } catch {
-          terminalLines = []
-        }
-      }
       let apiKey: string | null = null
       try {
         apiKey = await orca.secrets.get('apiKey')
@@ -357,42 +339,41 @@ export default function activate(orca: OrcaWorkerApi): void {
         apiKey = null
       }
 
-      const before = (await loadRecord(orca, key)) ?? record
-      const result = await summarizeRound({
-        envKind: before.envKind,
-        workspaceName: before.workspaceName,
-        gitSnapshot: before.gitSnapshot,
-        topic: before.topic,
-        previous: before.rounds.map((r) => ({ n: r.n, title: r.title })),
-        foldedSummary: before.folded?.summary ?? null,
-        terminalLines,
-        durationSec: before.pendingDurationSec,
-        settings,
-        apiKey
-      })
-
-      if (!result.ok) {
-        await mutate(key, (r) => {
-          r.summarizing = false
-          r.lastError = result.error
+      // Each pass records one turn; the transcript is re-read so turns that finish meanwhile are caught.
+      for (let pass = 0; pass < CATCH_UP_MAX + 5; pass += 1) {
+        const before = (await loadRecord(orca, key)) ?? record
+        const read = await readTurns(before.agent, before.sessionId)
+        if (!read.ok) return await fail(read.error)
+        // The turn the agent is still answering is not a round yet.
+        const complete = before.working ? read.turns.length - 1 : read.turns.length
+        const missing = complete - before.turnsSeen
+        if (missing <= 0) break
+        // A long session met for the first time: only its latest turns become rounds.
+        const index = before.turnsSeen + Math.max(0, missing - CATCH_UP_MAX)
+        const result = await summarizeRound({
+          envKind: before.envKind,
+          workspaceName: before.workspaceName,
+          gitSnapshot: before.gitSnapshot,
+          topic: before.topic,
+          previous: before.rounds.map((r) => ({ n: r.n, title: r.title })),
+          foldedSummary: before.folded?.summary ?? null,
+          turn: read.turns[index],
+          settings,
+          apiKey
         })
-        return (await loadRecord(orca, key)) ?? record
+        if (!result.ok) return await fail(result.error)
+        await mutate(key, async (r) => {
+          await refreshEnvironment(r)
+          r.rounds = appendRound(r.rounds, result.draft, Date.now())
+          r.topic = result.topic
+          r.turnsSeen = index + 1
+        })
       }
 
-      const latest = await mutate(key, async (r) => {
-        await refreshEnvironment(r)
-        r.rounds = appendRound(
-          r.rounds,
-          { ...result.draft, durationSec: r.pendingDurationSec },
-          Date.now()
-        )
-        r.topic = result.topic
-        r.pendingRound = r.turnSeq !== seqAtRead
-        if (!r.pendingRound) r.pendingDurationSec = undefined
+      const latest = await mutate(key, (r) => {
         r.summarizing = false
         r.lastError = null
       })
-
       // Rounds stay stored in full; folding only adds a display summary for the old prefix.
       const upTo = foldCandidate(latest.rounds, latest.folded)
       if (upTo !== null) {
@@ -404,11 +385,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       }
       return (await loadRecord(orca, key)) ?? latest
     } catch (err) {
-      await mutate(key, (r) => {
-        r.summarizing = false
-        r.lastError = err instanceof Error ? err.message : 'Recording failed'
-      })
-      return (await loadRecord(orca, key)) ?? record
+      return await fail(err instanceof Error ? err.message : 'Recording failed')
     }
   }
 
@@ -438,38 +415,22 @@ export default function activate(orca: OrcaWorkerApi): void {
     })
 
     if (event.state === 'working') {
-      if (!workingStartedAt.has(key)) workingStartedAt.set(key, event.receivedAt || Date.now())
       await mutate(key, (r) => {
         r.working = true
       })
       return
     }
+    // Needs a person in the middle of a turn: the turn is not over.
+    if (event.state === 'blocked') return
 
-    // waiting / blocked / done: a turn just finished.
-    const started = workingStartedAt.get(key)
-    workingStartedAt.delete(key)
-    const durationSec = started
-      ? Math.max(0, Math.round(((event.receivedAt || Date.now()) - started) / 1000))
-      : undefined
-    const settings = await readSettings(orca)
-    const trivial =
-      typeof durationSec === 'number' && durationSec < settings.minDurationSec
-    const current = await ensureRecord(key)
-    // waiting -> done and the like are the same turn: only a working -> idle change ends one.
-    const turnEnded = started !== undefined || current.working
-    const skip = (trivial || !turnEnded) && current.rounds.length > 0
-
+    // waiting / done: only a turn that was working ends here (Orca also reports idle sessions at startup).
+    const wasWorking = (await ensureRecord(key)).working
     await mutate(key, (r) => {
       r.working = false
-      if (!skip) {
-        r.pendingRound = true
-        r.turnSeq += 1
-        r.pendingDurationSec = durationSec
-      }
     })
-    if (skip) return
-    orca.log(`Turn finished for ${key} (duration=${durationSec ?? 'unknown'}s), recording round.`)
-    void recordRound(key)
+    if (!wasWorking) return
+    orca.log(`Turn finished for ${key}, recording.`)
+    void recordRound(key).catch((err) => orca.log(`Recording failed for ${key}: ${String(err)}`))
   })
 
   // --- Panel Requests ---

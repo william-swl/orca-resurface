@@ -19,7 +19,6 @@ export type ResurfaceSettings = {
   proxyUrl: string
   apiBaseUrl: string
   apiModel: string
-  minDurationSec: number
   language: Language
 }
 
@@ -62,7 +61,6 @@ export type Round = {
   /** Human-owned note on this round. Empty string when none. */
   note: string
   at: number
-  durationSec?: number
 }
 
 /** Rounds 1..upTo merged into one line once the session gets long. */
@@ -82,11 +80,8 @@ export type SessionRecord = {
   agent: string | null
   envKind: EnvKind
   working: boolean
-  /** A turn finished and is waiting to be recorded as a round. */
-  pendingRound: boolean
-  /** Counts finished turns; recording only consumes the turns that ended before it read the terminal. */
-  turnSeq: number
-  pendingDurationSec?: number
+  /** How many of the transcript's turns are already recorded (or too old to be worth recording). */
+  turnsSeen: number
   topic: string
   rounds: Round[]
   folded: FoldedSegment | null

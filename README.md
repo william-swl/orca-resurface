@@ -9,7 +9,7 @@
 - **Long sessions**: the oldest rounds fold into one line ("Earlier 8 rounds · …") and open on demand.
 - **Human notes, never overwritten by AI**: a pinned note for the whole session, plus a note on any round.
 - **No status badge**: while the agent works, the last timeline node shows Orca's spinner. There are no manual marks; a pinned note is how you flag a session for later.
-- **Zero-config summarizer**: reuses your signed-in local CLI (`claude`, `gemini`, or `codex`) in headless mode, with optional OpenAI-compatible API settings. With the summarizer off, a round records the last terminal line.
+- **Zero-config summarizer**: reuses your signed-in local CLI (`claude`, `gemini`, or `codex`) in headless mode, with optional OpenAI-compatible API settings. With the summarizer off, a round records your question and the agent's reply as they are.
 - **Summarizer settings (global)**: choose the CLI (`cliTool`), its model (`cliModel`, empty = CLI default) and effort (`cliEffort`, claude/codex only), and a proxy URL (`proxyUrl`) applied only to the CLI child process. Summarizer runs do not leave sessions behind (`claude --no-session-persistence`, `codex --ephemeral`).
 - **Language**: English by default; set `language` to `zh` in the plugin settings for Chinese.
 
@@ -17,7 +17,7 @@ Data stays in Orca's plugin storage; nothing is written to your repository, and 
 
 ## How rounds are recorded
 
-Orca does not expose a per-turn transcript, and prompts you type yourself are not hooked. When a turn ends, Resurface reads the end of the terminal and asks the summarizer for a title, what you asked, the result, and which earlier round this continues. If no summarizer answers, the turn stays pending and the panel offers **Retry**.
+Orca does not expose a per-turn transcript, so Resurface reads the agent's own session file (read-only, only the current session): `~/.claude/projects/*/<sessionId>.jsonl` for Claude, `~/.codex/sessions/**/rollout-*<sessionId>.jsonl` for Codex. Every question you asked is one round. When a turn ends, the new question and the agent's reply go to the summarizer for a title, what you asked, the result, and which earlier round this continues. A session met for the first time only records its latest 12 questions. If no summarizer answers, nothing is lost: the panel shows why and offers **Retry**. Other agents are not supported yet.
 
 ## Local Development & Testing
 

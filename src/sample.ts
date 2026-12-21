@@ -9,7 +9,6 @@ export const SAMPLE_SETTINGS: ResurfaceSettings = {
   proxyUrl: '',
   apiBaseUrl: '',
   apiModel: 'gpt-4o-mini',
-  minDurationSec: 10,
   language: 'en'
 }
 
@@ -39,8 +38,7 @@ export function sampleRecord(overrides: Partial<SessionRecord> = {}): SessionRec
     agent: 'claude',
     envKind: 'git',
     working: false,
-    pendingRound: false,
-    turnSeq: 6,
+    turnsSeen: 6,
     topic: 'Fix duplicate notes',
     rounds: [
       round(1, null, 'Repro: rapid Save makes two notes'),

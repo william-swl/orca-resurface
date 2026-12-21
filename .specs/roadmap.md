@@ -69,7 +69,8 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - 摘要运行选项为全局设置：`cliTool`、`cliModel`（空 = CLI 默认）、`cliEffort`（claude `--effort`、codex `model_reasoning_effort`、gemini 忽略）；`auto` 级联时同一组模型/努力程度传给每个 CLI。摘要调用带 `--no-session-persistence` / `--ephemeral`，不留会话。参数拼装见 `buildCliInvocation`（有单测）。
 - 轮次始终完整存储，折叠只是给最早一段加一行显示摘要（超过 12 轮时，保留最近 8 轮展开）。
 - 一个“结束的回合”只在“执行中 → 空闲”时产生，避免 waiting 再变 done 记成两轮。
-- 并发：同一会话的所有读改写（含事件处理、面板请求、记录流程）经单个串行队列执行，否则记录中途结束的下一轮会被旧快照覆盖而丢失；回合用 `turnSeq` 计数，记录只消耗读取终端之前结束的回合，之后到达的继续记录。
+- 并发：同一会话的所有读改写（含事件处理、面板请求、记录流程）经单个串行队列执行，否则记录中途结束的下一轮会被旧快照覆盖而丢失；记录用 `turnsSeen`（已处理到记录文件里的第几条提问），每轮重新读文件，所以记录期间结束的回合不会丢。
+- 数据源：读 agent 自己的会话记录文件（Claude `~/.claude/projects/*/<sessionId>.jsonl`、Codex `~/.codex/sessions/**/rollout-*<sessionId>.jsonl`），只读当前会话；不再读终端（会话关联的终端常是普通 shell，不含对话）。每条提问一轮，不再有“短回合跳过”；仍在回答中的最后一条提问不记；首次接入的长会话只记最近 12 条；`blocked` 视为回合中途；启动时 Orca 上报的空闲会话不触发记录。其他 agent 暂不支持，面板显示原因。已去掉 `terminal:read` 能力。
 - 面板不再显示状态徽标和底部环境行（分支/未提交文件数）；置顶备注输入框占满一行、无占位文字，「添加」按钮在最右。
 - 不再请求 `terminal:send`、`workspace:write`；已删会话列表索引，旧版布局的记录视为无记录。
 - 时间线轨道：Orca 的 `Code` 会吞掉换行，字符轨道不可用；`timeline.ts` 输出每个车道的格子（圆点、上下左右连线），面板用固定宽度 `Box` 画线（带色边框，`background` 只是淡色底）、文字字符 `●`/`○` 画点。已用 `orca plugin shot` 在浅/深色下对照原型验证。
@@ -83,3 +84,4 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - [x] 真机渲染验证（`orca plugin shot`，浅/深，forkedSession / working / longSession / failed）
 - [ ] CI（GitHub Actions）：测试依赖 Orca 自带的 `orca plugin test`/`check`/`types`，Linux runner 上没有；需要 Orca 提供可安装的类型包或 CLI 后再接入
 - [ ] 产品语言与主题：语言走插件设置 `language`（默认 en）；主题由 Orca 组件跟随 Orca，无需额外实现
+

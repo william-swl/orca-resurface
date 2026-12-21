@@ -29,7 +29,7 @@
         "key": "summarizerMode",
         "type": "string",
         "title": "Summarizer Mode",
-        "description": "How Resurface summarizes each round: auto (API if configured, else local CLI), cli, api, or off (records the last terminal line only).",
+        "description": "How Resurface summarizes each round: auto (API if configured, else local CLI), cli, api, or off (records your question and the reply as they are).",
         "default": "auto",
         "enum": ["auto", "cli", "api", "off"]
       },
@@ -78,13 +78,6 @@
         "default": "gpt-4o-mini"
       },
       {
-        "key": "minDurationSec",
-        "type": "number",
-        "title": "Minimum Turn Duration (seconds)",
-        "description": "Turns shorter than this are not recorded as a round (the first round is always recorded).",
-        "default": 10
-      },
-      {
         "key": "language",
         "type": "string",
         "title": "Language",
@@ -99,7 +92,6 @@
     { "kind": "settings:own" },
     { "kind": "secrets:own" },
     { "kind": "workspace:read" },
-    { "kind": "agent:read" },
-    { "kind": "terminal:read" }
+    { "kind": "agent:read" }
   ]
 }
