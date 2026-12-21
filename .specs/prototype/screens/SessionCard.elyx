@@ -17,17 +17,12 @@ ReadyMap = frame {
   rHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [rTitle, rRight],
+    children: [rTitle],
     rTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [rBrand, rWhere],
       rBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       rWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    rRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [rRefresh],
-      rRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   rGoal = frame {
@@ -132,17 +127,12 @@ ReadyMapDark = frame {
   rHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [rTitle, rRight],
+    children: [rTitle],
     rTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [rBrand, rWhere],
       rBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       rWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    rRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [rRefresh],
-      rRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   rGoal = frame {
@@ -246,17 +236,12 @@ NodeExpanded = frame {
   eHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [eTitle, eRight],
+    children: [eTitle],
     eTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [eBrand, eWhere],
       eBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       eWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    eRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [eRefresh],
-      eRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   eGoal = frame {
@@ -407,17 +392,12 @@ NodeExpandedDark = frame {
   eHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [eTitle, eRight],
+    children: [eTitle],
     eTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [eBrand, eWhere],
       eBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       eWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    eRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [eRefresh],
-      eRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   eGoal = frame {
@@ -567,17 +547,12 @@ ReparentMenu = frame {
   pHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [pTitle, pRight],
+    children: [pTitle],
     pTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [pBrand, pWhere],
       pBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       pWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    pRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [pRefresh],
-      pRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   pk = frame {
@@ -645,17 +620,12 @@ ReparentMenuDark = frame {
   pHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [pTitle, pRight],
+    children: [pTitle],
     pTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [pBrand, pWhere],
       pBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       pWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    pRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [pRefresh],
-      pRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   pk = frame {
@@ -722,17 +692,12 @@ WorkingMap = frame {
   wHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [wTitle, wRight],
+    children: [wTitle],
     wTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [wBrand, wWhere],
       wBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       wWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    wRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [wRefresh],
-      wRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   wGoal = frame {
@@ -840,17 +805,12 @@ WorkingMapDark = frame {
   wHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [wTitle, wRight],
+    children: [wTitle],
     wTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [wBrand, wWhere],
       wBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       wWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    wRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [wRefresh],
-      wRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   wGoal = frame {
@@ -957,17 +917,12 @@ LongFolder = frame {
   fHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [fTitle, fRight],
+    children: [fTitle],
     fTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [fBrand, fWhere],
       fBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       fWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    fRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [fRefresh],
-      fRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   fGoal = frame {
@@ -1046,17 +1001,12 @@ LongFolderDark = frame {
   fHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [fTitle, fRight],
+    children: [fTitle],
     fTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [fBrand, fWhere],
       fBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       fWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    fRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [fRefresh],
-      fRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   fGoal = frame {
@@ -1134,17 +1084,12 @@ EmptyTimeline = frame {
   mHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [mTitle, mRight],
+    children: [mTitle],
     mTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [mBrand, mWhere],
       mBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       mWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    mRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [mRefresh],
-      mRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   eEmpty = frame {
@@ -1212,17 +1157,12 @@ EmptyTimelineDark = frame {
   mHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [mTitle, mRight],
+    children: [mTitle],
     mTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [mBrand, mWhere],
       mBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       mWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    mRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [mRefresh],
-      mRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   eEmpty = frame {
@@ -1289,17 +1229,12 @@ ErrorState = frame {
   xHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [xTitle, xRight],
+    children: [xTitle],
     xTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [xBrand, xWhere],
       xBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       xWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    xRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [xRefresh],
-      xRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   xGoal = frame {
@@ -1391,17 +1326,12 @@ ErrorStateDark = frame {
   xHead = frame {
     width: 100%,
     layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [xTitle, xRight],
+    children: [xTitle],
     xTitle = frame {
       layout: {stack: {direction: .column, item-gap: 2px}},
       children: [xBrand, xWhere],
       xBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
       xWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-    xRight = frame {
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [xRefresh],
-      xRefresh = text {contents: "↻", font-size: 16, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
     }
   }
   xGoal = frame {

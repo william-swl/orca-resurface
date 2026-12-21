@@ -124,28 +124,16 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
 
   return (
     <Stack gap="md">
-      {/* 1. Header: where, record now */}
-      <Stack gap="xs">
-        <Stack gap="none">
-          <Text size="xs" weight="semibold">
-            Resurface
-          </Text>
-          <Text size="xs" muted truncate>
-            {record.gitSnapshot
-              ? `${record.workspaceName} / ${record.gitSnapshot.branch}`
-              : record.workspaceName}
-          </Text>
-        </Stack>
-        <Row gap="xs" align="center" wrap>
-          <IconButton
-            icon="refresh"
-            label={t(lang, 'recordNow')}
-            size="xs"
-            variant="ghost"
-            disabled={record.summarizing}
-            onPress={() => void recordNow()}
-          />
-        </Row>
+      {/* 1. Header: where */}
+      <Stack gap="none">
+        <Text size="xs" weight="semibold">
+          Resurface
+        </Text>
+        <Text size="xs" muted truncate>
+          {record.gitSnapshot
+            ? `${record.workspaceName} / ${record.gitSnapshot.branch}`
+            : record.workspaceName}
+        </Text>
       </Stack>
 
       {/* 2. Topic */}
