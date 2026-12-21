@@ -76,21 +76,30 @@ export function countThreads(rows: readonly LayoutRow[]): number {
   return rows.reduce((max, r) => Math.max(max, r.lane + 1), 1)
 }
 
+export type Dot = 'past' | 'current' | 'working' | 'folded'
+
+/** One lane's cell in one row: an optional dot plus rails touching its top/bottom/left/right edges. */
+export type Cell = {
+  dot: Dot | null
+  up: boolean
+  down: boolean
+  left: boolean
+  right: boolean
+}
+
 export type LayoutRow = {
   /** Round number; the folded segment row uses `FOLDED_ROW`. */
   n: number
   lane: number
   kind: 'folded' | 'round'
-  /** Two lines of gutter text, one per text line of the row. */
-  gutter: [string, string]
+  /** One cell per lane, left to right. */
+  cells: Cell[]
 }
 
 export const FOLDED_ROW = 0
 
 type Node = { id: number; parent: number | null; kind: 'folded' | 'round' }
 type Branch = { nodes: number[]; startRow: number; endRow: number; lane: number }
-
-const SYMBOL = { past: '●', current: '◉', working: '○' } as const
 
 /**
  * Lays rounds out as lanes. The first child of a node continues its lane; later children
@@ -153,33 +162,35 @@ export function layoutTimeline(
   const lastId = nodes[nodes.length - 1].id
   return nodes.map((node, row) => {
     const own = branchOf.get(node.id) as Branch
-    const cells1: string[] = Array(laneCount).fill(' ')
-    const cells2: string[] = Array(laneCount).fill(' ')
-    const link: boolean[] = Array(laneCount).fill(false)
+    const cells: Cell[] = Array.from({ length: laneCount }, () => ({
+      dot: null,
+      up: false,
+      down: false,
+      left: false,
+      right: false
+    }))
 
+    // A branch's rail runs from its parent's row down to its last round.
     for (const b of branches) {
-      if (row > b.startRow && row < b.endRow) cells1[b.lane] = '│'
-      if (row >= b.startRow && row < b.endRow) cells2[b.lane] = '│'
+      if (row > b.startRow && row <= b.endRow) cells[b.lane].up = true
+      if (row >= b.startRow && row < b.endRow) cells[b.lane].down = true
     }
-    // Branch leaves its parent's row: elbow into the branch lane.
-    const leaving = branches.filter((b) => b.lane > 0 && b.startRow === row && b.nodes[0] !== node.id)
-    for (const b of leaving) {
-      const far = Math.max(...leaving.map((x) => x.lane))
-      cells1[b.lane] = b.lane === far ? '╮' : '┬'
-      for (let k = own.lane; k < b.lane; k += 1) link[k] = true
+    // Branches leaving this row: a horizontal link from the parent's lane into theirs.
+    for (const b of branches) {
+      if (b.startRow !== row || b.nodes[0] === node.id) continue
+      const lo = Math.min(own.lane, b.lane)
+      const hi = Math.max(own.lane, b.lane)
+      cells[lo].right = true
+      cells[hi].left = true
+      for (let k = lo + 1; k < hi; k += 1) {
+        cells[k].left = true
+        cells[k].right = true
+      }
     }
     const isWorking = options.workingRound === true && node.id === lastId
     const isCurrent = !options.workingRound && node.id === lastId
-    cells1[own.lane] =
-      node.kind === 'folded' ? '○' : isWorking ? SYMBOL.working : isCurrent ? SYMBOL.current : SYMBOL.past
-
-    const render = (cells: string[], withLinks: boolean): string =>
-      cells.map((c, k) => c + (withLinks && link[k] ? '─' : ' ')).join('').trimEnd()
-    return {
-      n: node.id,
-      lane: own.lane,
-      kind: node.kind,
-      gutter: [render(cells1, true), render(cells2, false)]
-    }
+    cells[own.lane].dot =
+      node.kind === 'folded' ? 'folded' : isWorking ? 'working' : isCurrent ? 'current' : 'past'
+    return { n: node.id, lane: own.lane, kind: node.kind, cells }
   })
 }

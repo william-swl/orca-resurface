@@ -7,7 +7,6 @@ import {
   Button,
   Callout,
   Checkbox,
-  Code,
   Collapsible,
   EmptyState,
   Heading,
@@ -28,7 +27,7 @@ import {
   type Tone
 } from 'orca'
 import { t } from './i18n'
-import { countThreads, deriveStatus, isFork, layoutTimeline } from './timeline'
+import { countThreads, deriveStatus, isFork, layoutTimeline, type Cell, type LayoutRow } from './timeline'
 import type { Language, ResurfaceStatePayload, Round, SessionRecord, SessionStatus } from './types'
 import './protocol'
 
@@ -134,8 +133,8 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
 
   return (
     <Stack gap="md">
-      {/* 1. Header: where, status (auto + two manual marks), record now */}
-      <Row justify="between" align="center" gap="xs">
+      {/* 1. Header: where, status, manual mark, record now */}
+      <Stack gap="xs">
         <Stack gap="none">
           <Text size="xs" weight="semibold">
             Resurface
@@ -177,7 +176,7 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
             onPress={() => void recordNow()}
           />
         </Row>
-      </Row>
+      </Stack>
 
       {/* 2. Topic */}
       <Stack gap="xs">
@@ -241,7 +240,7 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
       </Box>
 
       {/* 4. Timeline */}
-      <Stack gap="xs">
+      <Stack gap="none">
         <Text size="xs" weight="semibold" muted>
           {t(lang, 'timelineTitle')}
         </Text>
@@ -257,10 +256,10 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
           </Box>
         ) : (
           rows.map((row, idx) => {
-            const gutter = <Code>{row.gutter.join('\n')}</Code>
+            const gutter = <Gutter row={row} />
             if (row.kind === 'folded') {
               return (
-                <Row key="folded" gap="xs" align="start">
+                <Row key="folded" gap="xs" align="stretch">
                   {gutter}
                   <Collapsible
                     title={t(lang, 'foldedSummary', {
@@ -284,7 +283,7 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
             if (!round) {
               // The round in progress: no content yet.
               return (
-                <Row key="working" gap="xs" align="start">
+                <Row key="working" gap="xs" align="stretch">
                   {gutter}
                   <List label={t(lang, 'timelineTitle')}>
                     <ListItem
@@ -297,9 +296,9 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
             }
             const isCurrent = isLast && !record.working
             return (
-              <Row key={round.n} gap="xs" align="start">
+              <Row key={round.n} gap="xs" align="stretch">
                 {gutter}
-                <Stack gap="xs">
+                <Box grow gap="xs">
                   <List label={t(lang, 'timelineTitle')}>
                     <ListItem
                       title={round.title}
@@ -317,7 +316,7 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
                   {expanded === round.n ? (
                     <RoundDetail record={record} round={round} lang={lang} />
                   ) : null}
-                </Stack>
+                </Box>
               </Row>
             )
           })
@@ -342,6 +341,58 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
         </Callout>
       ) : null}
     </Stack>
+  )
+}
+
+// Lane geometry: the dot's centre sits level with the first text line of a row.
+const CELL_WIDTH = 16
+const DOT = 10
+const DOT_TOP = 8
+
+function Rail({ horizontal }: { horizontal?: boolean }) {
+  return horizontal ? (
+    <Box grow height={2} background="neutral" />
+  ) : (
+    <Box grow width={2} background="neutral" />
+  )
+}
+
+function LaneCell({ cell }: { cell: Cell }) {
+  const through = cell.up || cell.down
+  return (
+    <Box width={CELL_WIDTH} gap="none" align="center" shrink={false}>
+      {cell.up ? <Box width={2} height={DOT_TOP} background="neutral" /> : <Box height={DOT_TOP} />}
+      <Box direction="row" gap="none" align="center" width={CELL_WIDTH} height={DOT}>
+        {cell.left ? <Rail horizontal /> : <Box grow />}
+        {cell.dot === 'folded' || cell.dot === 'working' ? (
+          <Box width={DOT} height={DOT} radius="full" border background="card" />
+        ) : cell.dot ? (
+          <Box
+            width={DOT}
+            height={DOT}
+            radius="full"
+            border={cell.dot === 'current' ? 'accent' : undefined}
+            background={cell.dot === 'current' ? 'accent' : 'neutral'}
+          />
+        ) : through ? (
+          <Box width={2} height={DOT} background="neutral" />
+        ) : (
+          <Box width={2} />
+        )}
+        {cell.right ? <Rail horizontal /> : <Box grow />}
+      </Box>
+      {cell.down ? <Box grow width={2} background="neutral" /> : <Box grow />}
+    </Box>
+  )
+}
+
+function Gutter({ row }: { row: LayoutRow }) {
+  return (
+    <Box direction="row" gap="none" align="stretch" shrink={false}>
+      {row.cells.map((cell, k) => (
+        <LaneCell key={k} cell={cell} />
+      ))}
+    </Box>
   )
 }
 

@@ -9,7 +9,28 @@ import {
   resolveParent,
   setRoundNote
 } from './timeline'
+import type { LayoutRow } from './timeline'
 import type { Round } from './types'
+
+// Readable form of a row's cells: one char per lane (dot, elbow, rail) plus a link char.
+function ascii(row: LayoutRow): string {
+  const sym = { past: '●', current: '◉', working: '○', folded: '○' }
+  return row.cells
+    .map((c, k) => {
+      const ch = c.dot
+        ? sym[c.dot]
+        : c.left && !c.right
+          ? '╮'
+          : c.up || c.down
+            ? '│'
+            : c.left || c.right
+              ? '─'
+              : ' '
+      return ch + (c.right && k < row.cells.length - 1 ? '─' : ' ')
+    })
+    .join('')
+    .trimEnd()
+}
 
 function round(n: number, parent: number | null): Round {
   return { n, title: `t${n}`, ask: '', result: '', parent, parentManual: false, note: '', at: n }
@@ -68,19 +89,17 @@ test('layout draws the example fork: round 5 leaves round 2 into lane 1', () => 
     rows.map((r) => r.lane),
     [0, 0, 0, 0, 1, 1]
   )
-  assert.deepEqual(
-    rows.map((r) => r.gutter[0]),
-    ['●', '●─╮', '● │', '● │', '  ●', '  ◉']
-  )
-  assert.deepEqual(
-    rows.map((r) => r.gutter[1]),
-    ['│', '│ │', '│ │', '  │', '  │', '']
-  )
+  assert.deepEqual(rows.map(ascii), ['●', '●─╮', '● │', '● │', '  ●', '  ◉'])
+  // Rails: lane 0 runs rounds 1-4, the fork rail runs from round 2's row to round 6.
+  assert.deepEqual(rows.map((r) => r.cells[0].down), [true, true, true, false, false, false])
+  assert.deepEqual(rows.map((r) => r.cells[1].down), [false, true, true, true, true, false])
+  assert.deepEqual(rows.map((r) => r.cells[1].up), [false, false, true, true, true, true])
 })
 
 test('a straight session stays in one lane and marks the last round current', () => {
   const rows = layoutTimeline([round(1, null), round(2, 1), round(3, 2)], null)
-  assert.deepEqual(rows.map((r) => r.gutter[0]), ['●', '●', '◉'])
+  assert.deepEqual(rows.map(ascii), ['●', '●', '◉'])
+  assert.deepEqual(rows.map((r) => [r.cells[0].up, r.cells[0].down]), [[false, true], [true, true], [true, false]])
   assert.equal(rows.every((r) => r.lane === 0), true)
 })
 
@@ -89,8 +108,8 @@ test('a round in progress gets a hollow node after the last round', () => {
   assert.equal(rows.length, 7)
   assert.equal(rows[6].n, 7)
   assert.equal(rows[6].lane, 1)
-  assert.equal(rows[6].gutter[0], '  ○')
-  assert.equal(rows[5].gutter[0], '  ●')
+  assert.equal(ascii(rows[6]), '  ○')
+  assert.equal(ascii(rows[5]), '  ●')
 })
 
 test('branches that overlap in rows get separate lanes, finished ones are reused', () => {
@@ -114,7 +133,7 @@ test('folded rounds collapse into one row and forks into them hang off it', () =
   const rows = layoutTimeline(rounds, { upTo: 8, summary: 's' })
   assert.deepEqual(rows.map((r) => r.n), [0, 9, 10, 11, 12])
   assert.equal(rows[0].kind, 'folded')
-  assert.equal(rows[0].gutter[0], '○')
+  assert.equal(ascii(rows[0]), '○')
   assert.equal(rows[3].lane, 1)
   const toFolded = layoutTimeline(
     [...rounds.slice(0, 11), round(12, 3)],
