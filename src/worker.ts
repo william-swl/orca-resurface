@@ -105,7 +105,7 @@ export default function activate(orca: OrcaWorkerApi): void {
       const { workspaces } = await orca.host.call('workspace.list')
       const match = workspaces.find((w) => w.id === workspaceId)
       if (!match) return { path: null, kind: null, name: null }
-      return { path: match.path, kind: match.kind, name: match.name }
+      return { path: match.path, kind: match.kind, name: match.project || match.name }
     } catch {
       return { path: null, kind: null, name: null }
     }
@@ -168,10 +168,13 @@ export default function activate(orca: OrcaWorkerApi): void {
       agents = []
     }
 
-    // Prefer the most recently active agent in this workspace, else first terminal.
-    const sortedAgents = [...agents].sort((a, b) => b.stateStartedAt - a.stateStartedAt)
-    const primaryAgent = sortedAgents[0] ?? null
+    // The focused terminal's agent wins; otherwise the most recently active agent in this workspace.
     const primaryTerminal = ctx.terminals[0] ?? null
+    const sortedAgents = [...agents].sort((a, b) => b.stateStartedAt - a.stateStartedAt)
+    const primaryAgent =
+      sortedAgents.find((a) => a.terminalId && a.terminalId === primaryTerminal?.id) ??
+      sortedAgents[0] ??
+      null
 
     const terminalId = primaryAgent?.terminalId ?? primaryTerminal?.id ?? null
     const terminalTitle = primaryAgent?.title ?? primaryTerminal?.title ?? null
@@ -183,7 +186,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     return {
       key,
       workspaceId,
-      workspaceName: ctx.displayName || wsInfo.name || '当前工作区',
+      workspaceName: wsInfo.name || ctx.displayName || '当前工作区',
       workspacePath: wsInfo.path,
       terminalId,
       terminalTitle,

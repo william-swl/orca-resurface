@@ -347,3 +347,45 @@ test('a recording flag left behind by a restarted worker is cleared', async () =
   assert.equal(state.record?.summarizing, false)
   await worker.deactivate()
 })
+
+test('the focused terminal decides the session, and the header names the project', async () => {
+  const host = mockHost({
+    settings: { summarizerMode: 'off' },
+    results: {
+      'workspace.readContext': {
+        workspaceId: 'ws-1',
+        branch: 'main',
+        displayName: 'main',
+        terminals: [
+          { id: 'term-focus', title: 'codex' },
+          { id: 'term-other', title: 'claude' }
+        ]
+      },
+      'workspace.list': {
+        workspaces: [
+          {
+            id: 'ws-1',
+            kind: 'worktree',
+            name: 'main',
+            project: 'Resurface',
+            path: '/tmp/nonexistent-resurface-test',
+            branch: 'main',
+            hostId: 'local'
+          }
+        ],
+        truncated: false
+      },
+      'agents.list': {
+        agents: [
+          { terminalId: 'term-other', title: 'claude', agent: 'claude', state: 'working', stateStartedAt: 9000, sessionId: 'sess-other' },
+          { terminalId: 'term-focus', title: 'codex', agent: 'codex', state: 'waiting', stateStartedAt: 1000, sessionId: 'sess-focus' }
+        ]
+      }
+    }
+  })
+  const worker = await mountWorker(main, { host })
+  const state = await worker.request('resurface.getState')
+  assert.equal(state.activeKey, 's:sess-focus')
+  assert.equal(state.record?.workspaceName, 'Resurface')
+  await worker.deactivate()
+})

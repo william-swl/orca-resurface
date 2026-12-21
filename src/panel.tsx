@@ -14,6 +14,7 @@ import {
   Input,
   List,
   ListItem,
+  on,
   plugin,
   read,
   Row,
@@ -54,7 +55,10 @@ export function setup(ctx: PanelContext): void {
     plugin.on('resurface.updated', (payload) => {
       set(stateAtom, payload)
       set(loadingAtom, false)
-    })
+    }),
+    // Re-ask the worker on a switch of workspace or agent, so the panel never depends on its push alone.
+    on('workspace.changed', () => void loadState()),
+    on('agent.status.changed', () => void loadState())
   )
   void loadState()
 }
