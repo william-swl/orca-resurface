@@ -226,7 +226,6 @@ export default function activate(orca: OrcaWorkerApi): void {
       agent: seed?.agent ?? null,
       envKind: await detectEnvKind(seed?.workspacePath ?? null),
       working: false,
-      mark: null,
       pendingRound: false,
       turnSeq: 0,
       topic: '',
@@ -440,10 +439,8 @@ export default function activate(orca: OrcaWorkerApi): void {
 
     if (event.state === 'working') {
       if (!workingStartedAt.has(key)) workingStartedAt.set(key, event.receivedAt || Date.now())
-      // A new turn starts: manual marks no longer apply.
       await mutate(key, (r) => {
         r.working = true
-        r.mark = null
       })
       return
     }
@@ -506,13 +503,6 @@ export default function activate(orca: OrcaWorkerApi): void {
   orca.panels.handle('resurface.deleteNote', async ({ key, noteId }) => {
     const record = await mutate(key, (r) => {
       r.humanNotes = r.humanNotes.filter((n) => n.id !== noteId)
-    })
-    return { record }
-  })
-
-  orca.panels.handle('resurface.setMark', async ({ key, mark }) => {
-    const record = await mutate(key, (r) => {
-      r.mark = mark
     })
     return { record }
   })

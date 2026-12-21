@@ -1,7 +1,6 @@
-export type SessionStatus = 'working' | 'ready' | 'snoozed' | 'closable'
+export type SessionStatus = 'working' | 'ready'
 
 /** The only states a person sets by hand; the rest is derived from agent events. */
-export type SessionMark = 'snoozed' | 'closable'
 
 export type EnvKind = 'git' | 'folder'
 
@@ -87,7 +86,6 @@ export type SessionRecord = {
   agent: string | null
   envKind: EnvKind
   working: boolean
-  mark: SessionMark | null
   /** A turn finished and is waiting to be recorded as a round. */
   pendingRound: boolean
   /** Counts finished turns; recording only consumes the turns that ended before it read the terminal. */

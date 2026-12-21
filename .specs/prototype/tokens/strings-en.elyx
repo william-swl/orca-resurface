@@ -6,12 +6,7 @@ file {}
 export stringsEn = tokens : base.strings {
   statusWorking: "Working",
   statusReady: "Awaiting you",
-  statusSnoozed: "Check later",
-  statusClosable: "OK to close",
-  menuSnooze: "Mark: check later",
-  menuClosable: "Mark: OK to close",
-  menuClear: "Clear mark",
-  menuHint: "Cleared automatically when the agent resumes",
+  addBtn: "Add",
   goalLabel: "Topic",
   goalGit: "Fix duplicate notes",
   sessionMetaGit: "6 rounds · 2 threads · 2 min ago",

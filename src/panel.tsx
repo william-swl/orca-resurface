@@ -26,7 +26,7 @@ import {
   type Tone
 } from 'orca'
 import { t } from './i18n'
-import { countThreads, deriveStatus, isFork, layoutTimeline, type Cell, type LayoutRow } from './timeline'
+import { countThreads, isFork, layoutTimeline, type Cell, type LayoutRow } from './timeline'
 import type { Language, ResurfaceStatePayload, Round, SessionRecord, SessionStatus } from './types'
 import './protocol'
 
@@ -39,9 +39,7 @@ const reparentAtom = atom<number | null>(null)
 
 const STATUS_TONE: Record<SessionStatus, Tone> = {
   working: 'accent',
-  ready: 'success',
-  snoozed: 'warning',
-  closable: 'neutral'
+  ready: 'success'
 }
 
 async function loadState(): Promise<void> {
@@ -111,7 +109,7 @@ export default function Panel() {
 }
 
 function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
-  const status = deriveStatus(record)
+  const status: SessionStatus = record.working ? 'working' : 'ready'
   const draft = read(noteDraftAtom)
   const expanded = read(expandedAtom)
   const rounds = record.rounds
@@ -133,7 +131,7 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
 
   return (
     <Stack gap="md">
-      {/* 1. Header: where, status, manual mark, record now */}
+      {/* 1. Header: where, status, record now */}
       <Stack gap="xs">
         <Stack gap="none">
           <Text size="xs" weight="semibold">
@@ -147,26 +145,6 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
         </Stack>
         <Row gap="xs" align="center" wrap>
           <Badge tone={STATUS_TONE[status]}>{t(lang, `status.${status}`)}</Badge>
-          <Select
-            label={t(lang, 'markLabel')}
-            labelHidden
-            placeholder={t(lang, 'markPlaceholder')}
-            value={record.mark ?? undefined}
-            disabled={record.working}
-            options={[
-              { value: 'snoozed', label: t(lang, 'menuSnooze') },
-              { value: 'closable', label: t(lang, 'menuClosable') },
-              { value: 'clear', label: t(lang, 'menuClear') }
-            ]}
-            onChange={(value) =>
-              void plugin
-                .request('resurface.setMark', {
-                  key: record.key,
-                  mark: value === 'snoozed' || value === 'closable' ? value : null
-                })
-                .then((res) => applyRecord(res.record))
-            }
-          />
           <IconButton
             icon="refresh"
             label={t(lang, 'recordNow')}
@@ -223,15 +201,16 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
             />
           </Row>
         ))}
-        <Row gap="xs" align="center">
-          <Input
-            label={t(lang, 'addNote')}
-            labelHidden
-            value={draft}
-            placeholder={t(lang, 'notePlaceholder')}
-            onChange={(val) => set(noteDraftAtom, val)}
-            onSubmit={() => void addNote()}
-          />
+        <Row gap="xs" align="center" justify="between">
+          <Box grow>
+            <Input
+              label={t(lang, 'addNote')}
+              labelHidden
+              value={draft}
+              onChange={(val) => set(noteDraftAtom, val)}
+              onSubmit={() => void addNote()}
+            />
+          </Box>
           <Button size="xs" variant="outline" onPress={() => void addNote()}>
             {t(lang, 'addNote')}
           </Button>

@@ -4,12 +4,7 @@ import "./strings-en.elyx" as en
 export strings = tokens {
   statusWorking: "执行中",
   statusReady: "等你确认",
-  statusSnoozed: "稍后再看",
-  statusClosable: "可以关了",
-  menuSnooze: "标记：稍后再看",
-  menuClosable: "标记：可以关了",
-  menuClear: "清除标记",
-  menuHint: "Agent 再次工作时自动清除",
+  addBtn: "添加",
   goalLabel: "会话主题",
   goalGit: "修复重复备注",
   sessionMetaGit: "共 6 轮 · 2 条线 · 2 分钟前",

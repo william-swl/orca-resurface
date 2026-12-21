@@ -1,7 +1,6 @@
 import { assert, test } from 'orca/testing'
 import {
   appendRound,
-  deriveStatus,
   foldCandidate,
   isFork,
   layoutTimeline,
@@ -38,13 +37,6 @@ function round(n: number, parent: number | null): Round {
 
 // The prototype's example: round 5 comes back to round 2 and branches off.
 const EXAMPLE = [round(1, null), round(2, 1), round(3, 2), round(4, 3), round(5, 2), round(6, 5)]
-
-test('status is derived: working beats a mark, a mark beats ready', () => {
-  assert.equal(deriveStatus({ working: true, mark: 'snoozed' }), 'working')
-  assert.equal(deriveStatus({ working: false, mark: 'snoozed' }), 'snoozed')
-  assert.equal(deriveStatus({ working: false, mark: 'closable' }), 'closable')
-  assert.equal(deriveStatus({ working: false, mark: null }), 'ready')
-})
 
 test('parent falls back to the previous round when the AI answer is unusable', () => {
   const rounds = EXAMPLE.slice(0, 4)

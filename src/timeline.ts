@@ -1,14 +1,9 @@
-// Pure timeline logic: parents, forks, lane layout, folding, derived status.
+// Pure timeline logic: parents, forks, lane layout, folding.
 // Kept free of Orca APIs so every rule here is unit-tested (see timeline.test.ts).
 import type { FoldedSegment, Round, SessionRecord, SessionStatus } from './types'
 
 export const FOLD_THRESHOLD = 12
 export const KEEP_VISIBLE = 8
-
-export function deriveStatus(record: Pick<SessionRecord, 'working' | 'mark'>): SessionStatus {
-  if (record.working) return 'working'
-  return record.mark ?? 'ready'
-}
 
 /** A usable parent is an existing earlier round; anything else falls back to the previous round. */
 export function resolveParent(rounds: readonly Round[], n: number, candidate: unknown): number | null {

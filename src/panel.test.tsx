@@ -21,11 +21,6 @@ function makeHost(initial: SessionRecord, language: Language = 'en') {
         }
         return { record }
       },
-      'resurface.setMark': (input) => {
-        calls.push(['setMark', input])
-        record = { ...record, mark: input.mark }
-        return { record }
-      },
       'resurface.setRoundNote': (input) => {
         calls.push(['setRoundNote', input])
         record = {
@@ -100,15 +95,13 @@ test('a round can be re-parented from the expanded detail', async () => {
   await view.unmount()
 })
 
-test('session notes and manual marks go to the worker', async () => {
+test('session notes go to the worker', async () => {
   const { host, calls } = makeHost(sampleRecord())
   const view = await mount(panel, { host })
   await view.type({ label: 'Add' }, 'ship Friday', { submit: true })
   assert.deepEqual(calls.at(-1), ['addNote', { key: 's:demo-1', text: 'ship Friday' }])
   assert.ok(view.find({ label: 'ship Friday' }))
 
-  await view.select({ label: 'Mark this session' }, 'snoozed')
-  assert.deepEqual(calls.at(-1), ['setMark', { key: 's:demo-1', mark: 'snoozed' }])
   await view.unmount()
 })
 

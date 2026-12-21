@@ -1,5 +1,5 @@
 // Shared panel <-> worker contract for Resurface.
-import type { ResurfaceStatePayload, SessionMark, SessionRecord } from './types'
+import type { ResurfaceStatePayload, SessionRecord } from './types'
 
 export {}
 
@@ -19,11 +19,6 @@ declare module 'orca' {
     }
     'resurface.deleteNote': {
       input: { key: string; noteId: string }
-      output: { record: SessionRecord }
-    }
-    /** `null` clears the mark. */
-    'resurface.setMark': {
-      input: { key: string; mark: SessionMark | null }
       output: { record: SessionRecord }
     }
     /** An empty `note` clears it. */

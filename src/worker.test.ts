@@ -203,18 +203,6 @@ test('human notes, round notes and manual parents survive new rounds; the AI nev
   await worker.deactivate()
 })
 
-test('a manual mark is cleared when the agent starts working again', async () => {
-  const worker = await mountWorker(main, { host: makeHost() })
-  await worker.request('resurface.getState')
-  const marked = await worker.request('resurface.setMark', { key: KEY, mark: 'snoozed' })
-  assert.equal(marked.record.mark, 'snoozed')
-  await worker.emit('agent.status.changed', turn('working', 1000))
-  const state = await worker.request('resurface.getState')
-  assert.equal(state.record?.working, true)
-  assert.equal(state.record?.mark, null)
-  await worker.deactivate()
-})
-
 test('when the summarizer is wanted but unavailable the turn stays pending for a retry', async () => {
   const worker = await mountWorker(main, {
     host: makeHost({ settings: { summarizerMode: 'api' } })
@@ -280,7 +268,6 @@ test('a recording flag left behind by a restarted worker is cleared', async () =
         rounds: [],
         summarizing: true,
         humanNotes: [],
-        mark: null,
         working: false,
         pendingRound: false,
         turnSeq: 0

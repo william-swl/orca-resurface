@@ -39,7 +39,6 @@ export function sampleRecord(overrides: Partial<SessionRecord> = {}): SessionRec
     agent: 'claude',
     envKind: 'git',
     working: false,
-    mark: null,
     pendingRound: false,
     turnSeq: 6,
     topic: 'Fix duplicate notes',
