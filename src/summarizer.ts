@@ -121,12 +121,40 @@ export function parseRoundJson(
   }
 }
 
+export type ModelAnswer = { text: string; provider: string }
+/** Either an answer, or why there was none (shown to the person, so keep it short and real). */
+export type ModelResult = ({ ok: true } & ModelAnswer) | { ok: false; error: string }
+
+const CLI_TIMEOUT_MS = 35000
+
+/** First two non-empty lines, one line of at most 200 characters. */
+export function briefly(text: string): string {
+  const line = stripAnsi(text)
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .slice(0, 2)
+    .join(' ')
+  return line.length > 200 ? `${line.slice(0, 199)}…` : line
+}
+
+type ExecError = Error & { code?: string | number; killed?: boolean; stdout?: string; stderr?: string }
+
+/** Turns a failed CLI run into a message that says what actually went wrong. */
+export function describeCliFailure(cli: string, err: unknown): string {
+  const e = err as ExecError
+  if (e?.code === 'ENOENT') return `${cli}: command not found`
+  if (e?.killed) return `${cli}: timed out after ${CLI_TIMEOUT_MS / 1000}s`
+  const detail = briefly(String(e?.stdout || e?.stderr || e?.message || ''))
+  return `${cli}: ${detail || 'failed without output'}`
+}
+
 async function callOpenAiCompatible(
   prompt: string,
   baseUrl: string,
   model: string,
   apiKey: string
-): Promise<{ text: string; provider: string } | null> {
+): Promise<ModelResult> {
   const endpoint = `${baseUrl.replace(/\/+$/, '')}/chat/completions`
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 30000)
@@ -150,15 +178,15 @@ async function callOpenAiCompatible(
       }),
       signal: controller.signal
     })
-    if (!res.ok) return null
+    if (!res.ok) return { ok: false, error: `api: HTTP ${res.status}` }
     const data = (await res.json()) as {
       choices?: Array<{ message?: { content?: string } }>
     }
     const content = data.choices?.[0]?.message?.content
-    if (!content) return null
-    return { text: content, provider: `api:${model || 'custom'}` }
-  } catch {
-    return null
+    if (!content) return { ok: false, error: 'api: empty answer' }
+    return { ok: true, text: content, provider: `api:${model || 'custom'}` }
+  } catch (err) {
+    return { ok: false, error: `api: ${briefly(err instanceof Error ? err.message : String(err))}` }
   } finally {
     clearTimeout(timer)
   }
@@ -167,7 +195,7 @@ async function callOpenAiCompatible(
 async function runLocalCli(
   cli: Exclude<CliToolChoice, 'auto'>,
   prompt: string
-): Promise<{ text: string; provider: string } | null> {
+): Promise<ModelResult> {
   const commands: Record<Exclude<CliToolChoice, 'auto'>, { bin: string; args: string[] }> = {
     claude: { bin: 'claude', args: ['-p', prompt, '--output-format', 'text'] },
     gemini: { bin: 'gemini', args: ['-p', prompt] },
@@ -176,50 +204,60 @@ async function runLocalCli(
   const spec = commands[cli]
   try {
     const { stdout } = await execFileAsync(spec.bin, spec.args, {
-      timeout: 35000,
+      timeout: CLI_TIMEOUT_MS,
       maxBuffer: 1024 * 1024,
       env: { ...process.env, NO_COLOR: '1' }
     })
     const out = stdout.trim()
-    if (!out) return null
-    return { text: out, provider: `cli:${cli}` }
-  } catch {
-    return null
+    if (!out) return { ok: false, error: `${cli}: empty answer` }
+    return { ok: true, text: out, provider: `cli:${cli}` }
+  } catch (err) {
+    return { ok: false, error: describeCliFailure(cli, err) }
   }
 }
 
-async function callCliCascade(
-  choice: CliToolChoice,
-  prompt: string
-): Promise<{ text: string; provider: string } | null> {
+async function callCliCascade(choice: CliToolChoice, prompt: string): Promise<ModelResult> {
   const order: Array<Exclude<CliToolChoice, 'auto'>> =
     choice === 'auto' ? ['claude', 'gemini', 'codex'] : [choice]
+  const failures: string[] = []
   for (const cli of order) {
     const result = await runLocalCli(cli, prompt)
-    if (result) return result
+    if (result.ok) return result
+    failures.push(result.error)
   }
-  return null
+  // A tool that is not installed says little; prefer the first one that actually ran and failed.
+  const real = failures.find((f) => !f.endsWith('command not found'))
+  return {
+    ok: false,
+    error: real ?? `no CLI found (tried ${order.join(', ')})`
+  }
 }
 
-export type ModelAnswer = { text: string; provider: string }
-
-/** Tries the configured API, then the local CLIs. Null when summarizing is off or nothing answered. */
+/** Tries the configured API, then the local CLIs. */
 export async function callModel(
   prompt: string,
   settings: ResurfaceSettings,
   apiKey: string | null | undefined
-): Promise<ModelAnswer | null> {
+): Promise<ModelResult> {
   const mode = settings.summarizerMode
-  if (mode === 'off') return null
-  let answer: ModelAnswer | null = null
+  if (mode === 'off') return { ok: false, error: 'summarizer is off' }
+  const errors: string[] = []
   const hasApi = Boolean(settings.apiBaseUrl.trim() && apiKey)
-  if (hasApi && (mode === 'api' || mode === 'auto')) {
-    answer = await callOpenAiCompatible(prompt, settings.apiBaseUrl, settings.apiModel, apiKey as string)
+  if (mode === 'api' || (mode === 'auto' && hasApi)) {
+    if (!hasApi) {
+      errors.push('api: not configured (set the API base URL and key)')
+    } else {
+      const result = await callOpenAiCompatible(prompt, settings.apiBaseUrl, settings.apiModel, apiKey as string)
+      if (result.ok) return result
+      errors.push(result.error)
+    }
   }
-  if (!answer && (mode === 'cli' || mode === 'auto')) {
-    answer = await callCliCascade(settings.cliTool, prompt)
+  if (mode === 'cli' || mode === 'auto') {
+    const result = await callCliCascade(settings.cliTool, prompt)
+    if (result.ok) return result
+    errors.push(result.error)
   }
-  return answer
+  return { ok: false, error: errors.join('; ') }
 }
 
 /** Last readable terminal line, used when no AI summarizer is wanted (mode `off`). */
@@ -238,16 +276,20 @@ function localRound(input: RoundInput): RoundResult {
 
 /**
  * Summarizes the turn that just finished into a round.
- * Returns null when the AI was wanted but unavailable or unparseable, so the caller can keep the
- * turn pending and let the person retry; mode `off` always yields a local round.
+ * When the AI was wanted but failed, returns why, so the caller can keep the turn pending and show
+ * the reason; mode `off` always yields a local round.
  */
-export async function summarizeRound(input: RoundInput): Promise<RoundResult | null> {
-  if (input.settings.summarizerMode === 'off') return localRound(input)
+export async function summarizeRound(
+  input: RoundInput
+): Promise<({ ok: true } & RoundResult) | { ok: false; error: string }> {
+  if (input.settings.summarizerMode === 'off') return { ok: true, ...localRound(input) }
   const answer = await callModel(buildRoundPrompt(input), input.settings, input.apiKey)
-  if (!answer) return null
+  if (!answer.ok) return answer
   const parsed = parseRoundJson(answer.text, input.topic)
-  if (!parsed) return null
-  return { ...parsed, provider: answer.provider }
+  if (!parsed) {
+    return { ok: false, error: `${answer.provider}: unreadable answer: ${briefly(answer.text)}` }
+  }
+  return { ok: true, ...parsed, provider: answer.provider }
 }
 
 /** One line for rounds that just got folded; falls back to the first and last titles. */
@@ -264,6 +306,6 @@ export async function summarizeFold(
     ...titles.map((t, i) => `${i + 1}. ${t}`)
   ].join('\n')
   const answer = await callModel(prompt, settings, apiKey)
-  const line = answer ? clip(answer.text.split('\n')[0], MAX_TITLE + 20) : ''
+  const line = answer.ok ? clip(answer.text.split('\n')[0], MAX_TITLE + 20) : ''
   return line || fallback
 }

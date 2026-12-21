@@ -1,5 +1,12 @@
 import { assert, test } from 'orca/testing'
-import { buildRoundPrompt, parseRoundJson, summarizeFold, summarizeRound } from './summarizer'
+import {
+  briefly,
+  buildRoundPrompt,
+  describeCliFailure,
+  parseRoundJson,
+  summarizeFold,
+  summarizeRound
+} from './summarizer'
 import type { ResurfaceSettings } from './types'
 
 const OFF: ResurfaceSettings = {
@@ -62,12 +69,51 @@ test('mode off records a local round from the last terminal line; nothing else i
     terminalLines: ['', 'Running payment retry tests...', '32 passed'],
     settings: OFF
   })
-  assert.equal(result?.provider, 'local')
-  assert.equal(result?.draft.title, '32 passed')
-  assert.equal(result?.topic, 'deck')
+  assert.equal(result.ok, true)
+  assert.equal(result.ok && result.provider, 'local')
+  assert.equal(result.ok && result.draft.title, '32 passed')
+  assert.equal(result.ok && result.topic, 'deck')
 })
 
 test('fold summary falls back to first and last titles when no AI answers', async () => {
   assert.equal(await summarizeFold(['A', 'B', 'C'], OFF, null), 'A … C')
   assert.equal(await summarizeFold(['Only'], OFF, null), 'Only')
+})
+
+test('CLI failures are described by what happened, not just "unavailable"', () => {
+  assert.equal(describeCliFailure('claude', Object.assign(new Error('x'), { code: 'ENOENT' })), 'claude: command not found')
+  assert.equal(
+    describeCliFailure('claude', Object.assign(new Error('x'), { killed: true })),
+    'claude: timed out after 35s'
+  )
+  // claude -p prints its API error on stdout and exits 1.
+  const blocked = Object.assign(new Error('Command failed'), {
+    code: 1,
+    stdout: "API Error: Request blocked before it reached Anthropic's API (HTTP 403)\n\nsupported regions: https://anthropic.com\nextra line"
+  })
+  assert.equal(
+    describeCliFailure('claude', blocked),
+    "claude: API Error: Request blocked before it reached Anthropic's API (HTTP 403) supported regions: https://anthropic.com"
+  )
+  assert.equal(describeCliFailure('codex', new Error('')), 'codex: failed without output')
+})
+
+test('briefly keeps two lines and at most 200 characters', () => {
+  assert.equal(briefly('\n a \n\n b \n c'), 'a b')
+  assert.equal(briefly('x'.repeat(500)), `${'x'.repeat(199)}…`)
+  assert.equal(briefly('x'.repeat(200)), 'x'.repeat(200))
+})
+
+test('an API-only mode without configuration says so instead of trying a CLI', async () => {
+  const result = await summarizeRound({
+    envKind: 'folder',
+    workspaceName: 'deck',
+    gitSnapshot: null,
+    topic: '',
+    previous: [],
+    foldedSummary: null,
+    terminalLines: ['hello there'],
+    settings: { ...OFF, summarizerMode: 'api' }
+  })
+  assert.deepEqual(result, { ok: false, error: 'api: not configured (set the API base URL and key)' })
 })

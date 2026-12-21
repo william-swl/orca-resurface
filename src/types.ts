@@ -92,7 +92,7 @@ export type SessionRecord = {
   gitSnapshot: GitSnapshot | null
   recentFiles: ArtifactItem[]
   summarizing: boolean
-  /** Machine code, translated by the panel: `summarizer-unavailable` or a raw message. */
+  /** Why the last recording failed, in the summarizer's own words (shortened). */
   lastError: string | null
   updatedAt: number
 }

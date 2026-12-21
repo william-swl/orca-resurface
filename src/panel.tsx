@@ -240,9 +240,19 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
 
       {/* 4. Timeline */}
       <Stack gap="none">
-        <Text size="xs" weight="semibold" muted>
-          {t(lang, 'timelineTitle')}
-        </Text>
+        <Row gap="xs" align="center">
+          <Text size="xs" weight="semibold" muted>
+            {t(lang, 'timelineTitle')}
+          </Text>
+          {record.summarizing ? (
+            <Row gap="xs" align="center">
+              <Spinner label={t(lang, 'recording')} labelHidden />
+              <Text size="xs" muted>
+                {t(lang, 'recording')}
+              </Text>
+            </Row>
+          ) : null}
+        </Row>
         {rows.length === 0 ? (
           <Box border background="card" padding="sm" radius="md" gap="xs">
             <Text weight="semibold">{t(lang, 'emptyTitle')}</Text>
@@ -326,10 +336,9 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
       {record.lastError ? (
         <Callout tone="danger" title={t(lang, 'errorTitle')}>
           <Stack gap="xs">
-            <Text size="xs">
-              {record.lastError === 'summarizer-unavailable'
-                ? t(lang, 'errorUnavailable')
-                : record.lastError}
+            <Text size="xs">{record.lastError}</Text>
+            <Text size="xs" muted>
+              {t(lang, 'errorHint')}
             </Text>
             <Button size="xs" variant="outline" disabled={record.summarizing} onPress={() => void recordNow()}>
               {t(lang, 'retry')}

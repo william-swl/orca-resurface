@@ -262,7 +262,14 @@ export default function activate(orca: OrcaWorkerApi): void {
       const activeKey = active.key
       record = await serialized(activeKey, async () => {
         const existing = await loadRecord(orca, activeKey)
-        if (existing) return existing
+        if (existing) {
+          // A worker restart can leave the flag set with nothing recording.
+          if (existing.summarizing && !inFlight.has(activeKey)) {
+            existing.summarizing = false
+            await saveRecord(orca, existing)
+          }
+          return existing
+        }
         const created = await ensureRecordNow(activeKey, {
           workspaceId: active.workspaceId,
           workspaceName: active.workspaceName,
@@ -357,10 +364,10 @@ export default function activate(orca: OrcaWorkerApi): void {
         apiKey
       })
 
-      if (!result) {
+      if (!result.ok) {
         await mutate(key, (r) => {
           r.summarizing = false
-          r.lastError = 'summarizer-unavailable'
+          r.lastError = result.error
         })
         return (await loadRecord(orca, key)) ?? record
       }
@@ -516,8 +523,11 @@ export default function activate(orca: OrcaWorkerApi): void {
     return { record }
   })
 
+  // Returns at once: recording can take longer than a panel request may wait. Progress and the
+  // result reach the panel through `resurface.updated`.
   orca.panels.handle('resurface.record', async ({ key }) => {
-    const record = await recordRound(key)
+    const record = await ensureRecord(key)
+    void recordRound(key).catch((err) => orca.log(`Recording failed for ${key}: ${String(err)}`))
     return { record }
   })
 }

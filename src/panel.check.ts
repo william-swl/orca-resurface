@@ -32,5 +32,5 @@ export default defineCheck({
   forkedSession: withRecord(sampleRecord()),
   working: withRecord(sampleRecord({ working: true })),
   longSession: withRecord(sampleRecord({ folded: { upTo: 2, summary: 'reproduced and located the bug' } })),
-  failed: withRecord(sampleRecord({ lastError: 'summarizer-unavailable' }))
+  failed: withRecord(sampleRecord({ lastError: 'claude: API Error: Request blocked (HTTP 403) · check your VPN or network' }))
 })
