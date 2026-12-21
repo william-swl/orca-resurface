@@ -59,7 +59,7 @@ export stringsEn = tokens : base.strings {
   lm12: "Round 12 · yesterday · now",
   l12: "Added a definitions slide",
   envGit: "fix/notes · 2 uncommitted files",
-  envFolder: "3 inputs · 1 output",
+  envFolder: "3 files changed recently",
   emptyTitle: "Nothing recorded yet",
   emptyBody: "Resurface records each round here after the first turn ends.",
   generate: "Record now",

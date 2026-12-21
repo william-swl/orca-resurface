@@ -1,108 +1,149 @@
 import { assert, mockHost, mount, test } from 'orca/testing'
 import * as panel from './panel'
-import type { ResurfaceStatePayload, SessionRecord } from './types'
+import { SAMPLE_SETTINGS, sampleRecord } from './sample'
+import type { Language, SessionRecord } from './types'
 
-function makeSampleRecord(overrides: Partial<SessionRecord> = {}): SessionRecord {
-  return {
-    key: 's:demo-1',
-    workspaceId: 'ws-1',
-    workspaceName: 'orca-resurface',
-    workspacePath: '/Users/william/projects/orca-resurface',
-    terminalId: 'term-1',
-    terminalTitle: 'claude',
-    sessionId: 'demo-1',
-    agent: 'claude',
-    envKind: 'git',
-    status: 'ready',
-    statusManual: false,
-    humanNotes: [{ id: 'n1', text: '留着核对灰度配置', done: false, createdAt: 1000 }],
-    aiBrief: {
-      goal: '重构支付回调重试逻辑，消除竞态',
-      lastProgress: '全量 32 个集成测试已通过，改动尚未提交。',
-      gitNote: '最近提交：refactor: extract lock guard',
-      artifacts: [],
-      nextSteps: [{ label: '查看 diff 并提交', prompt: '请先总结当前 git diff' }],
-      milestones: [{ round: 1, summary: '测试全绿', at: 2000 }],
-      roundCount: 1,
-      lastDurationSec: 45,
-      updatedAt: 2000,
-      provider: 'cli:claude'
-    },
-    gitSnapshot: {
-      branch: 'feat/pay-retry',
-      dirtyCount: 3,
-      dirtyFiles: ['src/pay.ts'],
-      ahead: 1,
-      behind: 0,
-      hasUpstream: true,
-      lastCommit: 'abc1234 refactor: extract lock guard',
-      capturedAt: 2000
-    },
-    recentFiles: [],
-    summarizing: false,
-    lastError: null,
-    updatedAt: 2000,
-    ...overrides
-  }
-}
-
-test('renders brief, adds human note, and fills next step prompt', async () => {
-  let record = makeSampleRecord()
-  const filledPrompts: string[] = []
-
-  const payload = (): ResurfaceStatePayload => ({
-    activeKey: record.key,
-    record,
-    workspaceSessions: [
-      {
-        key: record.key,
-        label: 'claude',
-        status: record.status,
-        noteCount: record.humanNotes.filter((n) => !n.done).length,
-        hasGoal: true,
-        updatedAt: record.updatedAt
-      }
-    ],
-    settings: {
-      summarizerMode: 'auto',
-      cliTool: 'auto',
-      apiBaseUrl: '',
-      apiModel: 'gpt-4o-mini',
-      minDurationSec: 10
-    }
-  })
-
+function makeHost(initial: SessionRecord, language: Language = 'en') {
+  let record = initial
+  const calls: Array<[string, unknown]> = []
   const host = mockHost({
     requests: {
-      'resurface.getState': () => payload(),
-      'resurface.addNote': ({ text }) => {
+      'resurface.getState': () => ({
+        activeKey: record.key,
+        record,
+        settings: { ...SAMPLE_SETTINGS, language }
+      }),
+      'resurface.addNote': (input) => {
+        calls.push(['addNote', input])
         record = {
           ...record,
-          humanNotes: [
-            { id: 'n2', text, done: false, createdAt: 3000 },
-            ...record.humanNotes
-          ]
+          humanNotes: [{ id: 'n2', text: input.text, done: false, createdAt: 3000 }, ...record.humanNotes]
         }
         return { record }
       },
-      'resurface.fillPrompt': ({ prompt }) => {
-        filledPrompts.push(prompt)
-        return { sent: true, message: '已填入当前会话输入框' }
+      'resurface.setMark': (input) => {
+        calls.push(['setMark', input])
+        record = { ...record, mark: input.mark }
+        return { record }
+      },
+      'resurface.setRoundNote': (input) => {
+        calls.push(['setRoundNote', input])
+        record = {
+          ...record,
+          rounds: record.rounds.map((r) => (r.n === input.n ? { ...r, note: input.note } : r))
+        }
+        return { record }
+      },
+      'resurface.setParent': (input) => {
+        calls.push(['setParent', input])
+        record = {
+          ...record,
+          rounds: record.rounds.map((r) =>
+            r.n === input.n ? { ...r, parent: input.parent, parentManual: true } : r
+          )
+        }
+        return { record }
+      },
+      'resurface.record': (input) => {
+        calls.push(['record', input])
+        return { record }
       }
     }
   })
+  return { host, calls }
+}
 
+test('shows the topic, every round and the fork, with no next-step actions', async () => {
+  const { host } = makeHost(sampleRecord())
   const view = await mount(panel, { host })
-  assert.ok(view.find({ text: /重构支付回调重试逻辑/ }))
-  assert.ok(view.find({ text: /feat\/pay-retry/ }))
-  assert.ok(view.find({ label: '留着核对灰度配置' }))
-
-  await view.type({ label: '添加备注' }, '周三前发 PR', { submit: true })
-  assert.ok(view.find({ label: '周三前发 PR' }))
-
-  await view.press({ text: '填入' })
-  assert.deepEqual(filledPrompts, ['请先总结当前 git diff'])
+  assert.ok(view.find({ text: /Fix duplicate notes/ }))
+  assert.ok(view.find({ text: /6 rounds · 2 threads/ }))
+  assert.ok(view.find({ text: /Repro: rapid Save makes two notes/ }))
+  assert.ok(view.find({ text: /Round 5 · .* · from round 2/ }))
+  assert.ok(view.find({ text: /Round 6 · .* · now/ }))
+  assert.ok(view.find({ text: /fix\/notes · 2 uncommitted files/ }))
+  assert.equal(view.findAll({ text: /Fill into input|填入/ }).length, 0)
   assert.deepEqual(view.errors, [])
   assert.deepEqual(view.refusals, [])
   await view.unmount()
+})
+
+test('renders in Chinese when the language setting is zh', async () => {
+  const { host } = makeHost(sampleRecord(), 'zh')
+  const view = await mount(panel, { host })
+  assert.ok(view.find({ text: /共 6 轮 · 2 条线/ }))
+  assert.ok(view.find({ text: /第 5 轮 · .* · 接在第 2 轮后/ }))
+  assert.ok(view.find({ text: /fix\/notes · 2 个文件未提交/ }))
+  await view.unmount()
+})
+
+test('a round expands to show what was asked and the result, and takes a note', async () => {
+  const { host, calls } = makeHost(sampleRecord())
+  const view = await mount(panel, { host })
+  await view.press({ text: /Back to: why was the edit flow missed/ })
+  assert.ok(view.find({ text: /Why did round 2 miss duplicate submits/ }))
+  assert.ok(view.find({ text: /only create was tested/ }))
+
+  await view.type({ label: 'Add note' }, 'add tests for edit path', { submit: true })
+  assert.deepEqual(calls.at(-1), ['setRoundNote', { key: 's:demo-1', n: 5, note: 'add tests for edit path' }])
+  await view.unmount()
+})
+
+test('a round can be re-parented from the expanded detail', async () => {
+  const { host, calls } = makeHost(sampleRecord())
+  const view = await mount(panel, { host })
+  await view.press({ text: /Added the guard to the edit flow/ })
+  await view.press({ text: 'Re-parent…' })
+  assert.ok(view.find({ text: /Fix it here when the AI got it wrong/ }))
+  await view.select({ label: 'Which round does this continue from?' }, '3')
+  assert.deepEqual(calls.at(-1), ['setParent', { key: 's:demo-1', n: 6, parent: 3 }])
+  await view.unmount()
+})
+
+test('session notes and manual marks go to the worker', async () => {
+  const { host, calls } = makeHost(sampleRecord())
+  const view = await mount(panel, { host })
+  await view.type({ label: 'Add' }, 'ship Friday', { submit: true })
+  assert.deepEqual(calls.at(-1), ['addNote', { key: 's:demo-1', text: 'ship Friday' }])
+  assert.ok(view.find({ label: 'ship Friday' }))
+
+  await view.select({ label: 'Mark this session' }, 'snoozed')
+  assert.deepEqual(calls.at(-1), ['setMark', { key: 's:demo-1', mark: 'snoozed' }])
+  await view.unmount()
+})
+
+test('a working session shows the round in progress', async () => {
+  const { host } = makeHost(sampleRecord({ working: true }))
+  const view = await mount(panel, { host })
+  assert.ok(view.find({ text: 'Working' }))
+  assert.ok(view.find({ text: /Round 7 · in progress/ }))
+  assert.equal(view.findAll({ text: /· now/ }).length, 0)
+  await view.unmount()
+})
+
+test('a long session shows one folded line that opens to the earlier rounds', async () => {
+  const rounds = sampleRecord().rounds
+  const { host } = makeHost(
+    sampleRecord({ folded: { upTo: 2, summary: 'reproduced and located the bug' } })
+  )
+  const view = await mount(panel, { host })
+  assert.ok(view.find({ text: /Earlier 2 rounds · reproduced and located the bug/ }))
+  assert.equal(rounds.length, 6)
+  await view.unmount()
+})
+
+test('an empty session offers to record, and a failure offers a retry', async () => {
+  const empty = makeHost(sampleRecord({ rounds: [], topic: '' }))
+  const view = await mount(panel, { host: empty.host })
+  assert.ok(view.find({ text: 'Nothing recorded yet' }))
+  await view.press({ text: 'Record now' })
+  assert.deepEqual(empty.calls.at(-1), ['record', { key: 's:demo-1' }])
+  await view.unmount()
+
+  const failed = makeHost(sampleRecord({ lastError: 'summarizer-unavailable' }))
+  const view2 = await mount(panel, { host: failed.host })
+  assert.ok(view2.find({ text: /No summarizer is available/ }))
+  await view2.press({ text: 'Retry' })
+  assert.deepEqual(failed.calls.at(-1), ['record', { key: 's:demo-1' }])
+  await view2.unmount()
 })

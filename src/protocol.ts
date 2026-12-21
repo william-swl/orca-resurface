@@ -1,16 +1,12 @@
 // Shared panel <-> worker contract for Resurface.
-import type {
-  ResurfaceStatePayload,
-  SessionRecord,
-  SessionStatus
-} from './types'
+import type { ResurfaceStatePayload, SessionMark, SessionRecord } from './types'
 
 export {}
 
 declare module 'orca' {
   interface PluginRequests {
     'resurface.getState': {
-      input?: { selectedKey?: string }
+      input?: undefined
       output: ResurfaceStatePayload
     }
     'resurface.addNote': {
@@ -25,21 +21,24 @@ declare module 'orca' {
       input: { key: string; noteId: string }
       output: { record: SessionRecord }
     }
-    'resurface.setStatus': {
-      input: { key: string; status: SessionStatus }
+    /** `null` clears the mark. */
+    'resurface.setMark': {
+      input: { key: string; mark: SessionMark | null }
       output: { record: SessionRecord }
     }
-    'resurface.refresh': {
-      input: { key: string; forceAi?: boolean }
+    /** An empty `note` clears it. */
+    'resurface.setRoundNote': {
+      input: { key: string; n: number; note: string }
       output: { record: SessionRecord }
     }
-    'resurface.fillPrompt': {
-      input: { key: string; prompt: string }
-      output: { sent: boolean; message: string }
+    'resurface.setParent': {
+      input: { key: string; n: number; parent: number }
+      output: { record: SessionRecord }
     }
-    'resurface.openArtifact': {
-      input: { key: string; path: string }
-      output: { opened: boolean }
+    /** Records the finished turn that is still pending (or the first round of a session). */
+    'resurface.record': {
+      input: { key: string }
+      output: { record: SessionRecord }
     }
   }
 

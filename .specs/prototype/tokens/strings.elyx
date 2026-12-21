@@ -57,7 +57,7 @@ export strings = tokens {
   lm12: "第 12 轮 · 昨天 · 现在",
   l12: "补了口径说明页",
   envGit: "fix/notes · 2 个文件未提交",
-  envFolder: "3 个材料 · 1 个产出",
+  envFolder: "最近改动 3 个文件",
   emptyTitle: "还没有记录",
   emptyBody: "第一轮对话结束后，Resurface 会在这里记下这一轮。",
   generate: "立即记录",

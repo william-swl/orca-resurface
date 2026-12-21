@@ -1,109 +1,123 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { stripAnsi } from './context-probe'
-import type {
-  AiBrief,
-  ArtifactItem,
-  CliToolChoice,
-  EnvKind,
-  GitSnapshot,
-  NextStep,
-  ResurfaceSettings
-} from './types'
+import type { RoundDraft } from './timeline'
+import type { CliToolChoice, EnvKind, GitSnapshot, ResurfaceSettings } from './types'
 
 const execFileAsync = promisify(execFile)
 
-export type SummarizeInput = {
+export type RoundInput = {
   envKind: EnvKind
   workspaceName: string
-  previousBrief: AiBrief | null
-  terminalLines: string[]
   gitSnapshot: GitSnapshot | null
-  recentFiles: ArtifactItem[]
+  topic: string
+  /** Visible earlier rounds, oldest first. The AI picks the parent from these numbers. */
+  previous: Array<{ n: number; title: string }>
+  foldedSummary: string | null
+  terminalLines: string[]
   durationSec?: number
   settings: ResurfaceSettings
   apiKey?: string | null
 }
 
-type RawSummaryJson = {
-  goal?: string
-  lastProgress?: string
-  gitNote?: string
-  artifacts?: Array<{ path?: string; name?: string; role?: 'input' | 'output'; kind?: string }>
-  nextSteps?: Array<{ label?: string; prompt?: string }>
-  milestoneSummary?: string
+export type RoundResult = {
+  draft: RoundDraft
+  topic: string
+  provider: string
 }
 
-function buildPrompt(input: SummarizeInput): string {
-  const cleanedTail = stripAnsi(input.terminalLines.slice(-160).join('\n')).slice(-7000)
+const MAX_TITLE = 40
+const MAX_ASK = 120
+const MAX_RESULT = 160
+const MAX_TOPIC = 60
 
-  const envContext =
+function clip(value: unknown, max: number): string {
+  return typeof value === 'string' ? value.trim().slice(0, max) : ''
+}
+
+export function buildRoundPrompt(input: RoundInput): string {
+  const tail = stripAnsi(input.terminalLines.slice(-200).join('\n')).slice(-8000)
+  const env =
     input.envKind === 'git'
-      ? `环境类型：Git 代码仓（重点关注版本、分支、未提交改动、commit/push、测试与 PR 状态）。\n当前 Git 快照：${JSON.stringify(input.gitSnapshot)}`
-      : `环境类型：日常任务文件夹（重点关注输入材料、生成的图片/PPT/代码/交付报告及其路径）。\n最近变动文件：${JSON.stringify(input.recentFiles.map((f) => ({ path: f.path, kind: f.kind })))}`
-
-  const prevContext = input.previousBrief
-    ? `上一次的速览状态（请在其基础上做增量更新，保持 goal 稳定，除非任务方向发生明显变化）：\n${JSON.stringify({
-        goal: input.previousBrief.goal,
-        lastProgress: input.previousBrief.lastProgress,
-        roundCount: input.previousBrief.roundCount
-      })}`
-    : '这是该会话的首次速览总结。'
-
-  const durationHint =
-    typeof input.durationSec === 'number' && input.durationSec > 0
-      ? `本轮任务耗时约 ${input.durationSec} 秒。`
-      : ''
-
-  return [
-    '你是 Orca 插件 Resurface 的后台速览生成器。',
-    '你的目标是让一个完全忘记当前会话的人，切回这个标签页时能在 2 秒内看懂现状并知道下一步该干什么。',
-    '要求：极度克制、高层抽象、说人话、不要写长文或堆砌细节。使用简洁中文（除非对话全是英文）。',
-    '',
-    `工作区：${input.workspaceName}`,
-    envContext,
-    durationHint,
-    prevContext,
-    '',
-    '最近终端对话片段：',
-    '```',
-    cleanedTail || '(暂无终端输出)',
-    '```',
-    '',
-    '请严格只输出一个 JSON 对象，不要包含任何解释或多余文字，字段如下：',
-    '{',
-    '  "goal": "1句话概括整个会话的目标（不超过35字）",',
-    '  "lastProgress": "1~2句话说明上一轮干了什么、停在哪里或得出什么结论（不超过70字）",',
-    input.envKind === 'git'
-      ? '  "gitNote": "1句话补充版本/提交/测试/推送状态（不超过45字）",'
-      : '  "artifacts": [{"path": "相对路径或文件名", "name": "显示名", "role": "input 或 output", "kind": "PPT/图片/报告/脚本/原始材料"}],',
-    '  "nextSteps": [',
-    '    {"label": "简短的下一步动作（不超过25字）", "prompt": "可直接发给当前 Agent 的具体指令"}',
-    '  ],',
-    '  "milestoneSummary": "1句极短的本轮里程碑记录（不超过30字）"',
-    '}',
-    '注意：nextSteps 只给 1 到 2 条最具体可执行的建议。'
+      ? `环境：Git 仓库，当前快照 ${JSON.stringify(input.gitSnapshot)}`
+      : '环境：日常任务文件夹'
+  const earlier = [
+    input.foldedSummary ? `（更早的轮次已折叠：${input.foldedSummary}）` : '',
+    ...input.previous.map((r) => `第 ${r.n} 轮：${r.title}`)
   ]
     .filter(Boolean)
     .join('\n')
+  const last = input.previous.at(-1)?.n
+
+  return [
+    '你是 Orca 插件 Resurface 的后台记录器。用户同时开着多个 Agent 会话，隔一段时间回来，需要靠你的记录想起这个会话一路做了什么。',
+    '你要记录的是用户的心智：这一轮问了什么、得到什么，以及它是接着哪一轮在聊。极度克制，说人话；语言跟随对话（中文对话用中文）。',
+    '',
+    `工作区：${input.workspaceName}`,
+    env,
+    typeof input.durationSec === 'number' ? `本轮耗时约 ${input.durationSec} 秒。` : '',
+    input.topic ? `当前会话主题：${input.topic}` : '这是该会话第一次记录。',
+    '',
+    '此前各轮的一句话记录：',
+    earlier || '（无）',
+    '',
+    '终端最近内容（最后一轮在末尾；用户的提问通常是以提示符开头的行）：',
+    '```',
+    tail || '(暂无终端输出)',
+    '```',
+    '',
+    '只输出一个 JSON 对象，不要任何解释：',
+    '{',
+    '  "topic": "整个会话在做什么，1 句话（不超过30字）；方向没变就保持原样",',
+    '  "title": "这一轮的一句话标题（不超过20字），像时间线上的路标",',
+    '  "ask": "用户这一轮问了什么，转述其意图（不超过50字）",',
+    '  "result": "这一轮得出什么结论或做了什么（不超过70字）",',
+    last === undefined
+      ? '  "parent": null'
+      : `  "parent": 本轮接着哪一轮的编号（整数）。绝大多数情况是上一轮（${last}）；只有用户明显回头追问更早的某一轮的问题时，才填那一轮的编号`,
+    '}'
+  ]
+    .filter((line) => line !== '')
+    .join('\n')
 }
 
-function extractJsonObject(raw: string): RawSummaryJson | null {
+function extractJsonObject(raw: string): Record<string, unknown> | null {
   const trimmed = raw.trim()
   if (!trimmed) return null
-  try {
-    return JSON.parse(trimmed) as RawSummaryJson
-  } catch {
-    const start = trimmed.indexOf('{')
-    const end = trimmed.lastIndexOf('}')
-    if (start >= 0 && end > start) {
-      try {
-        return JSON.parse(trimmed.slice(start, end + 1)) as RawSummaryJson
-      } catch {
-        return null
-      }
+  const tryParse = (text: string): Record<string, unknown> | null => {
+    try {
+      const value = JSON.parse(text) as unknown
+      return value && typeof value === 'object' && !Array.isArray(value)
+        ? (value as Record<string, unknown>)
+        : null
+    } catch {
+      return null
     }
-    return null
+  }
+  const direct = tryParse(trimmed)
+  if (direct) return direct
+  const start = trimmed.indexOf('{')
+  const end = trimmed.lastIndexOf('}')
+  return start >= 0 && end > start ? tryParse(trimmed.slice(start, end + 1)) : null
+}
+
+/** Parses the model's answer. Returns null unless it has a usable title. */
+export function parseRoundJson(
+  text: string,
+  fallbackTopic: string
+): { draft: RoundDraft; topic: string } | null {
+  const obj = extractJsonObject(text)
+  if (!obj) return null
+  const title = clip(obj.title, MAX_TITLE)
+  if (!title) return null
+  return {
+    topic: clip(obj.topic, MAX_TOPIC) || fallbackTopic,
+    draft: {
+      title,
+      ask: clip(obj.ask, MAX_ASK),
+      result: clip(obj.result, MAX_RESULT),
+      parent: obj.parent
+    }
   }
 }
 
@@ -187,150 +201,69 @@ async function callCliCascade(
   return null
 }
 
-function buildFallbackBrief(input: SummarizeInput, provider = 'local-fallback'): AiBrief {
-  const prev = input.previousBrief
-  const now = Date.now()
-  const roundCount = (prev?.roundCount ?? 0) + 1
+export type ModelAnswer = { text: string; provider: string }
 
-  const tailLines = stripAnsi(input.terminalLines.slice(-20).join('\n'))
+/** Tries the configured API, then the local CLIs. Null when summarizing is off or nothing answered. */
+export async function callModel(
+  prompt: string,
+  settings: ResurfaceSettings,
+  apiKey: string | null | undefined
+): Promise<ModelAnswer | null> {
+  const mode = settings.summarizerMode
+  if (mode === 'off') return null
+  let answer: ModelAnswer | null = null
+  const hasApi = Boolean(settings.apiBaseUrl.trim() && apiKey)
+  if (hasApi && (mode === 'api' || mode === 'auto')) {
+    answer = await callOpenAiCompatible(prompt, settings.apiBaseUrl, settings.apiModel, apiKey as string)
+  }
+  if (!answer && (mode === 'cli' || mode === 'auto')) {
+    answer = await callCliCascade(settings.cliTool, prompt)
+  }
+  return answer
+}
+
+/** Last readable terminal line, used when no AI summarizer is wanted (mode `off`). */
+function localRound(input: RoundInput): RoundResult {
+  const lines = stripAnsi(input.terminalLines.slice(-30).join('\n'))
     .split('\n')
     .map((l) => l.trim())
     .filter((l) => l.length > 4)
-  const lastMeaningful = tailLines.at(-1)?.slice(0, 80)
-
-  const goal =
-    prev?.goal ||
-    (input.envKind === 'git'
-      ? `在 ${input.workspaceName}（${input.gitSnapshot?.branch || '当前分支'}）推进开发任务`
-      : `在 ${input.workspaceName} 处理日常任务与交付物`)
-
-  const lastProgress =
-    lastMeaningful ||
-    (input.envKind === 'git' && input.gitSnapshot
-      ? `当前分支 ${input.gitSnapshot.branch}，有 ${input.gitSnapshot.dirtyCount} 个未提交改动。`
-      : `已扫描到 ${input.recentFiles.length} 个近期变动文件。`)
-
-  const nextSteps: NextStep[] =
-    input.envKind === 'git'
-      ? [
-          {
-            label: '查看当前未提交改动并整理 commit',
-            prompt: '请总结当前工作区的 git diff，确认无误后帮我准备 commit message。'
-          }
-        ]
-      : [
-          {
-            label: '核对最新产出物并确认下一步',
-            prompt: '请帮我总结目前已经产出的文件清单，并列出还缺哪些内容需要补充。'
-          }
-        ]
-
-  const milestones = [
-    {
-      round: roundCount,
-      summary: lastProgress.slice(0, 40),
-      at: now,
-      ...(typeof input.durationSec === 'number' ? { durationSec: input.durationSec } : {})
-    },
-    ...(prev?.milestones ?? [])
-  ].slice(0, 8)
-
+  const last = lines.at(-1) ?? input.workspaceName
   return {
-    goal,
-    lastProgress,
-    ...(input.envKind === 'git' && input.gitSnapshot
-      ? { gitNote: `最近提交：${input.gitSnapshot.lastCommit}` }
-      : {}),
-    artifacts: input.recentFiles,
-    nextSteps,
-    milestones,
-    roundCount,
-    ...(typeof input.durationSec === 'number' ? { lastDurationSec: input.durationSec } : {}),
-    updatedAt: now,
-    provider
+    topic: input.topic || input.workspaceName,
+    provider: 'local',
+    draft: { title: last.slice(0, MAX_TITLE), ask: '', result: last.slice(0, MAX_RESULT) }
   }
 }
 
-export async function generateRollingBrief(input: SummarizeInput): Promise<AiBrief> {
-  const mode = input.settings.summarizerMode
-  if (mode === 'off') {
-    return buildFallbackBrief(input, 'local-only')
-  }
+/**
+ * Summarizes the turn that just finished into a round.
+ * Returns null when the AI was wanted but unavailable or unparseable, so the caller can keep the
+ * turn pending and let the person retry; mode `off` always yields a local round.
+ */
+export async function summarizeRound(input: RoundInput): Promise<RoundResult | null> {
+  if (input.settings.summarizerMode === 'off') return localRound(input)
+  const answer = await callModel(buildRoundPrompt(input), input.settings, input.apiKey)
+  if (!answer) return null
+  const parsed = parseRoundJson(answer.text, input.topic)
+  if (!parsed) return null
+  return { ...parsed, provider: answer.provider }
+}
 
-  const prompt = buildPrompt(input)
-  let rawResult: { text: string; provider: string } | null = null
-
-  const hasApiConfig = Boolean(input.settings.apiBaseUrl.trim() && input.apiKey)
-
-  if (mode === 'api' || (mode === 'auto' && hasApiConfig)) {
-    if (hasApiConfig) {
-      rawResult = await callOpenAiCompatible(
-        prompt,
-        input.settings.apiBaseUrl,
-        input.settings.apiModel,
-        input.apiKey!
-      )
-    }
-  }
-
-  if (!rawResult && (mode === 'cli' || mode === 'auto')) {
-    rawResult = await callCliCascade(input.settings.cliTool, prompt)
-  }
-
-  if (!rawResult) {
-    return buildFallbackBrief(input, 'local-fallback')
-  }
-
-  const parsed = extractJsonObject(rawResult.text)
-  if (!parsed || (!parsed.goal && !parsed.lastProgress)) {
-    return buildFallbackBrief(input, `${rawResult.provider}:fallback`)
-  }
-
-  const prev = input.previousBrief
-  const now = Date.now()
-  const roundCount = (prev?.roundCount ?? 0) + 1
-
-  const nextSteps: NextStep[] = Array.isArray(parsed.nextSteps)
-    ? parsed.nextSteps
-        .filter((s): s is { label: string; prompt: string } =>
-          Boolean(s && typeof s.label === 'string' && typeof s.prompt === 'string')
-        )
-        .slice(0, 3)
-    : prev?.nextSteps ?? []
-
-  const aiArtifacts: ArtifactItem[] = Array.isArray(parsed.artifacts)
-    ? parsed.artifacts
-        .filter((a) => Boolean(a && (a.path || a.name)))
-        .slice(0, 6)
-        .map((a) => ({
-          path: a.path || a.name || '',
-          name: a.name || a.path || '',
-          role: a.role === 'input' ? 'input' : 'output',
-          kind: a.kind || '文件'
-        }))
-    : []
-
-  const milestones = [
-    {
-      round: roundCount,
-      summary: (parsed.milestoneSummary || parsed.lastProgress || '').slice(0, 50),
-      at: now,
-      ...(typeof input.durationSec === 'number' ? { durationSec: input.durationSec } : {})
-    },
-    ...(prev?.milestones ?? [])
-  ].slice(0, 8)
-
-  const gitNote = parsed.gitNote?.trim() || prev?.gitNote
-  return {
-    goal: (parsed.goal || prev?.goal || '').trim(),
-    lastProgress: (parsed.lastProgress || prev?.lastProgress || '').trim(),
-    ...(gitNote ? { gitNote } : {}),
-    artifacts: aiArtifacts.length > 0 ? aiArtifacts : input.recentFiles,
-    nextSteps,
-    milestones,
-    roundCount,
-    ...(typeof input.durationSec === 'number' ? { lastDurationSec: input.durationSec } : {}),
-    updatedAt: now,
-    provider: rawResult.provider
-  }
+/** One line for rounds that just got folded; falls back to the first and last titles. */
+export async function summarizeFold(
+  titles: string[],
+  settings: ResurfaceSettings,
+  apiKey: string | null | undefined
+): Promise<string> {
+  const fallback =
+    titles.length <= 1 ? (titles[0] ?? '') : `${titles[0]} … ${titles[titles.length - 1]}`
+  const prompt = [
+    '下面是一个 Agent 会话中较早几轮的一句话记录。请用一句话（不超过30字）概括这一段做了什么，语言与记录一致。',
+    '只输出这句话本身，不要引号和解释。',
+    ...titles.map((t, i) => `${i + 1}. ${t}`)
+  ].join('\n')
+  const answer = await callModel(prompt, settings, apiKey)
+  const line = answer ? clip(answer.text.split('\n')[0], MAX_TITLE + 20) : ''
+  return line || fallback
 }

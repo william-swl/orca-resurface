@@ -1,4 +1,5 @@
-// Resurface sidebar panel: 2-second context recovery for Orca sessions.
+// Resurface sidebar panel: a forked timeline of one session, built to jog the user's memory.
+// Layout follows .specs/prototype/screens/SessionCard.elyx.
 import {
   atom,
   Badge,
@@ -6,6 +7,7 @@ import {
   Button,
   Callout,
   Checkbox,
+  Code,
   Collapsible,
   EmptyState,
   Heading,
@@ -25,92 +27,36 @@ import {
   type PanelContext,
   type Tone
 } from 'orca'
-import type { ResurfaceStatePayload, SessionRecord, SessionStatus } from './types'
+import { t } from './i18n'
+import { countThreads, deriveStatus, isFork, layoutTimeline } from './timeline'
+import type { Language, ResurfaceStatePayload, Round, SessionRecord, SessionStatus } from './types'
 import './protocol'
 
 const stateAtom = atom<ResurfaceStatePayload | null>(null)
-const noteDraftAtom = atom<string>('')
-const feedbackAtom = atom<string | null>(null)
 const loadingAtom = atom<boolean>(true)
+const noteDraftAtom = atom<string>('')
+const roundNoteDraftAtom = atom<string>('')
+const expandedAtom = atom<number | null>(null)
+const reparentAtom = atom<number | null>(null)
 
-const STATUS_META: Record<SessionStatus, { label: string; tone: Tone; next: SessionStatus }> = {
-  ready: { label: '等你确认', tone: 'success', next: 'paused' },
-  paused: { label: '已挂起待看', tone: 'warning', next: 'done' },
-  working: { label: '执行中', tone: 'accent', next: 'paused' },
-  done: { label: '已交付可关', tone: 'neutral', next: 'ready' }
+const STATUS_TONE: Record<SessionStatus, Tone> = {
+  working: 'accent',
+  ready: 'success',
+  snoozed: 'warning',
+  closable: 'neutral'
 }
 
-function flashFeedback(msg: string): void {
-  set(feedbackAtom, msg)
-}
-
-async function loadState(selectedKey?: string): Promise<void> {
+async function loadState(): Promise<void> {
   try {
-    const next = await plugin.request('resurface.getState', selectedKey ? { selectedKey } : undefined)
-    set(stateAtom, next)
+    set(stateAtom, await plugin.request('resurface.getState'))
   } finally {
     set(loadingAtom, false)
   }
 }
 
-async function handleAddNote(record: SessionRecord): Promise<void> {
-  const text = read(noteDraftAtom).trim()
-  if (!text) return
-  set(noteDraftAtom, '')
-  const res = await plugin.request('resurface.addNote', { key: record.key, text })
+function applyRecord(record: SessionRecord): void {
   const current = read(stateAtom)
-  if (current) {
-    set(stateAtom, { ...current, record: res.record })
-  }
-  flashFeedback('备注已保存（AI 不会覆盖）')
-}
-
-async function handleToggleNote(record: SessionRecord, noteId: string): Promise<void> {
-  const res = await plugin.request('resurface.toggleNote', { key: record.key, noteId })
-  const current = read(stateAtom)
-  if (current) {
-    set(stateAtom, { ...current, record: res.record })
-  }
-}
-
-async function handleDeleteNote(record: SessionRecord, noteId: string): Promise<void> {
-  const res = await plugin.request('resurface.deleteNote', { key: record.key, noteId })
-  const current = read(stateAtom)
-  if (current) {
-    set(stateAtom, { ...current, record: res.record })
-  }
-}
-
-async function handleCycleStatus(record: SessionRecord): Promise<void> {
-  const nextStatus = STATUS_META[record.status].next
-  const res = await plugin.request('resurface.setStatus', {
-    key: record.key,
-    status: nextStatus
-  })
-  const current = read(stateAtom)
-  if (current) {
-    set(stateAtom, { ...current, record: res.record })
-  }
-}
-
-async function handleRefresh(record: SessionRecord): Promise<void> {
-  flashFeedback('正在刷新会话态势…')
-  const res = await plugin.request('resurface.refresh', { key: record.key, forceAi: true })
-  const current = read(stateAtom)
-  if (current) {
-    set(stateAtom, { ...current, record: res.record })
-  }
-  flashFeedback('速览已更新')
-}
-
-async function handleFillPrompt(record: SessionRecord, prompt: string): Promise<void> {
-  const res = await plugin.request('resurface.fillPrompt', { key: record.key, prompt })
-  flashFeedback(res.message)
-}
-
-async function handleOpenArtifact(record: SessionRecord, path: string): Promise<void> {
-  const res = await plugin.request('resurface.openArtifact', { key: record.key, path })
-  flashFeedback(res.opened ? `已打开 ${path}` : `无法打开 ${path}`)
+  if (current) set(stateAtom, { ...current, record })
 }
 
 export function setup(ctx: PanelContext): void {
@@ -123,24 +69,30 @@ export function setup(ctx: PanelContext): void {
   void loadState()
 }
 
-function formatDuration(sec?: number): string {
-  if (!sec || sec < 5) return ''
-  if (sec < 60) return ` · 耗时 ${sec}s`
-  const mins = Math.floor(sec / 60)
-  const rem = sec % 60
-  return ` · 耗时 ${mins}m${rem > 0 ? `${rem}s` : ''}`
+function clock(at: number, lang: Language): string {
+  return new Date(at).toLocaleTimeString(lang === 'zh' ? 'zh-CN' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  })
+}
+
+function roundMeta(round: Round, isCurrent: boolean, lang: Language): string {
+  const parts = [`${t(lang, 'round', { n: round.n })} · ${clock(round.at, lang)}`]
+  if (isFork(round) && round.parent !== null) parts.push(t(lang, 'fork', { parent: round.parent }))
+  if (isCurrent) parts.push(t(lang, 'now'))
+  return parts.join(' · ')
 }
 
 export default function Panel() {
   const loading = read(loadingAtom)
   const payload = read(stateAtom)
-  const draft = read(noteDraftAtom)
-  const feedback = read(feedbackAtom)
+  const lang: Language = payload?.settings.language ?? 'en'
 
   if (loading) {
     return (
       <Stack gap="sm" align="center">
-        <Spinner label="正在加载会话速览" />
+        <Spinner label={t(lang, 'loading')} />
       </Stack>
     )
   }
@@ -148,270 +100,374 @@ export default function Panel() {
   const record = payload?.record ?? null
   if (!record) {
     return (
-      <EmptyState
-        icon="layers"
-        title="尚无活跃会话"
-        description="切到任意工作区或启动一个 Agent 会话，Resurface 会自动在此生成 2 秒速览卡片。"
-      >
+      <EmptyState icon="layers" title={t(lang, 'noSession')} description={t(lang, 'noSessionBody')}>
         <Button size="sm" variant="outline" icon="refresh" onPress={() => void loadState()}>
-          重新检测
+          {t(lang, 'recheck')}
         </Button>
       </EmptyState>
     )
   }
 
-  const statusMeta = STATUS_META[record.status]
-  const sessions = payload?.workspaceSessions ?? []
-  const artifacts =
-    record.aiBrief && record.aiBrief.artifacts.length > 0
-      ? record.aiBrief.artifacts
-      : record.recentFiles
+  return <Session record={record} lang={lang} />
+}
+
+function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
+  const status = deriveStatus(record)
+  const draft = read(noteDraftAtom)
+  const expanded = read(expandedAtom)
+  const rounds = record.rounds
+  const last = rounds.length > 0 ? rounds[rounds.length - 1] : null
+  const rows = layoutTimeline(rounds, record.folded, { workingRound: record.working })
+  const threads = countThreads(rows)
+  const foldedRounds = record.folded ? rounds.filter((r) => r.n <= (record.folded?.upTo ?? 0)) : []
+
+  const recordNow = async (): Promise<void> => {
+    const res = await plugin.request('resurface.record', { key: record.key })
+    applyRecord(res.record)
+  }
+  const addNote = async (): Promise<void> => {
+    const text = read(noteDraftAtom).trim()
+    if (!text) return
+    set(noteDraftAtom, '')
+    applyRecord((await plugin.request('resurface.addNote', { key: record.key, text })).record)
+  }
 
   return (
     <Stack gap="md">
-      {/* 1. Header: Environment + Status + Refresh */}
-      <Stack gap="xs">
-        <Row justify="between" align="center" gap="xs">
-          <Row gap="xs" align="center" wrap>
-            <Badge tone="neutral">{record.envKind === 'git' ? 'Git 仓' : '日常目录'}</Badge>
-            <Button
-              size="xs"
-              variant="outline"
-              tone={statusMeta.tone}
-              tooltip="点击切换会话状态（等你确认 / 已挂起待看 / 已交付可关）"
-              onPress={() => void handleCycleStatus(record)}
-            >
-              {statusMeta.label}
-            </Button>
-          </Row>
+      {/* 1. Header: where, status (auto + two manual marks), record now */}
+      <Row justify="between" align="center" gap="xs">
+        <Stack gap="none">
+          <Text size="xs" weight="semibold">
+            Resurface
+          </Text>
+          <Text size="xs" muted truncate>
+            {record.gitSnapshot
+              ? `${record.workspaceName} / ${record.gitSnapshot.branch}`
+              : record.workspaceName}
+          </Text>
+        </Stack>
+        <Row gap="xs" align="center" wrap>
+          <Badge tone={STATUS_TONE[status]}>{t(lang, `status.${status}`)}</Badge>
+          <Select
+            label={t(lang, 'markLabel')}
+            labelHidden
+            placeholder={t(lang, 'markPlaceholder')}
+            value={record.mark ?? undefined}
+            disabled={record.working}
+            options={[
+              { value: 'snoozed', label: t(lang, 'menuSnooze') },
+              { value: 'closable', label: t(lang, 'menuClosable') },
+              { value: 'clear', label: t(lang, 'menuClear') }
+            ]}
+            onChange={(value) =>
+              void plugin
+                .request('resurface.setMark', {
+                  key: record.key,
+                  mark: value === 'snoozed' || value === 'closable' ? value : null
+                })
+                .then((res) => applyRecord(res.record))
+            }
+          />
           <IconButton
             icon="refresh"
-            label="刷新速览"
+            label={t(lang, 'recordNow')}
             size="xs"
             variant="ghost"
             disabled={record.summarizing}
-            onPress={() => void handleRefresh(record)}
+            onPress={() => void recordNow()}
           />
         </Row>
+      </Row>
 
-        {sessions.length > 1 ? (
-          <Select
-            label="切换本工作区会话"
-            labelHidden
-            value={record.key}
-            options={sessions.map((s) => ({
-              value: s.key,
-              label: `${s.noteCount > 0 ? '📌 ' : ''}${s.label}`
-            }))}
-            onChange={(nextKey) => void loadState(nextKey)}
-          />
+      {/* 2. Topic */}
+      <Stack gap="xs">
+        <Text size="xs" weight="semibold" muted>
+          {t(lang, 'topicLabel')}
+        </Text>
+        <Heading level={2}>{record.topic || record.workspaceName}</Heading>
+        {last ? (
+          <Text size="xs" muted>
+            {`${t(lang, 'sessionMeta', { count: rounds.length, rounds: rounds.length, threads })} · `}
+            <RelativeTime at={last.at} format="short" muted />
+          </Text>
         ) : null}
       </Stack>
 
-      {/* 2. Human Notes Zone (Strictly separate & never overwritten by AI) */}
+      {/* 3. Session-level pinned notes (human only) */}
       <Box border="warning" background="warning" padding="sm" radius="md" gap="xs">
         <Row justify="between" align="center">
           <Text size="xs" weight="semibold" tone="warning">
-            我的备注
+            {t(lang, 'notesTitle')}
           </Text>
-          <Badge tone="warning">人工 · AI 不覆盖</Badge>
+          <Badge tone="warning">{t(lang, 'notesBadge')}</Badge>
         </Row>
-
-        {record.humanNotes.length > 0 ? (
-          <Stack gap="xs">
-            {record.humanNotes.map((note) => (
-              <Row key={note.id} justify="between" align="center" gap="xs">
-                <Checkbox
-                  label={note.text}
-                  checked={note.done}
-                  onChange={() => void handleToggleNote(record, note.id)}
-                />
-                <IconButton
-                  icon="close"
-                  label="删除备注"
-                  size="xs"
-                  variant="ghost"
-                  onPress={() => void handleDeleteNote(record, note.id)}
-                />
-              </Row>
-            ))}
-          </Stack>
-        ) : null}
-
+        {record.humanNotes.map((note) => (
+          <Row key={note.id} justify="between" align="center" gap="xs">
+            <Checkbox
+              label={note.text}
+              checked={note.done}
+              onChange={() =>
+                void plugin
+                  .request('resurface.toggleNote', { key: record.key, noteId: note.id })
+                  .then((res) => applyRecord(res.record))
+              }
+            />
+            <IconButton
+              icon="close"
+              label={t(lang, 'deleteNote')}
+              size="xs"
+              variant="ghost"
+              onPress={() =>
+                void plugin
+                  .request('resurface.deleteNote', { key: record.key, noteId: note.id })
+                  .then((res) => applyRecord(res.record))
+              }
+            />
+          </Row>
+        ))}
         <Row gap="xs" align="center">
           <Input
-            label="添加备注"
+            label={t(lang, 'addNote')}
             labelHidden
             value={draft}
-            placeholder="记一句：为什么保留这个会话？回车保存"
+            placeholder={t(lang, 'notePlaceholder')}
             onChange={(val) => set(noteDraftAtom, val)}
-            onSubmit={() => void handleAddNote(record)}
+            onSubmit={() => void addNote()}
           />
-          <Button size="xs" variant="outline" onPress={() => void handleAddNote(record)}>
-            记一笔
+          <Button size="xs" variant="outline" onPress={() => void addNote()}>
+            {t(lang, 'addNote')}
           </Button>
         </Row>
       </Box>
 
-      {/* 3. AI Rolling Brief */}
-      <Box border background="muted" padding="sm" radius="md" gap="xs">
-        <Row justify="between" align="center">
-          <Text size="xs" weight="semibold">
-            AI 态势速览
-          </Text>
-          {record.summarizing ? (
-            <Row gap="xs" align="center">
-              <Spinner label="总结中" labelHidden />
-              <Text size="xs" muted>
-                更新中…
-              </Text>
-            </Row>
-          ) : record.aiBrief ? (
+      {/* 4. Timeline */}
+      <Stack gap="xs">
+        <Text size="xs" weight="semibold" muted>
+          {t(lang, 'timelineTitle')}
+        </Text>
+        {rows.length === 0 ? (
+          <Box border background="card" padding="sm" radius="md" gap="xs">
+            <Text weight="semibold">{t(lang, 'emptyTitle')}</Text>
             <Text size="xs" muted>
-              <RelativeTime at={record.aiBrief.updatedAt} format="short" muted />
-              {` · 第 ${record.aiBrief.roundCount} 轮${formatDuration(record.aiBrief.lastDurationSec)}`}
+              {t(lang, 'emptyBody')}
             </Text>
-          ) : (
-            <Badge tone="neutral">待生成</Badge>
-          )}
-        </Row>
-
-        {record.aiBrief ? (
-          <Stack gap="xs">
-            <Heading level={3}>{record.aiBrief.goal}</Heading>
-            <Text size="xs" muted>
-              {record.aiBrief.lastProgress}
-            </Text>
-          </Stack>
+            <Button size="xs" variant="solid" disabled={record.summarizing} onPress={() => void recordNow()}>
+              {t(lang, 'recordNow')}
+            </Button>
+          </Box>
         ) : (
-          <Stack gap="xs">
-            <Text size="xs" muted>
-              本轮对话结束后会自动生成速览，也可以点击右上角刷新按钮立即生成。
-            </Text>
-          </Stack>
-        )}
-      </Box>
-
-      {/* 4. Context-Aware Block: Git Repo vs Daily Folder */}
-      {record.envKind === 'git' ? (
-        <Box border background="card" padding="sm" radius="md" gap="xs">
-          <Row justify="between" align="center">
-            <Text size="xs" weight="semibold">
-              版本与提交态势
-            </Text>
-            <Badge tone="neutral">Git 自动采集</Badge>
-          </Row>
-          {record.gitSnapshot ? (
-            <Stack gap="xs">
-              <Row gap="xs" wrap>
-                <Badge tone="accent">{record.gitSnapshot.branch}</Badge>
-                <Badge tone={record.gitSnapshot.dirtyCount > 0 ? 'warning' : 'success'}>
-                  {record.gitSnapshot.dirtyCount > 0
-                    ? `${record.gitSnapshot.dirtyCount} 个文件未提交`
-                    : '工作区干净'}
-                </Badge>
-                {record.gitSnapshot.hasUpstream && record.gitSnapshot.ahead > 0 ? (
-                  <Badge tone="warning">{`领先远端 ${record.gitSnapshot.ahead} commits`}</Badge>
-                ) : null}
-                {record.gitSnapshot.hasUpstream && record.gitSnapshot.behind > 0 ? (
-                  <Badge tone="danger">{`落后远端 ${record.gitSnapshot.behind} commits`}</Badge>
-                ) : null}
-              </Row>
-              <Text size="xs" muted truncate>
-                {record.aiBrief?.gitNote || `最近提交：${record.gitSnapshot.lastCommit}`}
-              </Text>
-            </Stack>
-          ) : (
-            <Text size="xs" muted>
-              尚未采集到 Git 信息，点击刷新重试。
-            </Text>
-          )}
-        </Box>
-      ) : (
-        <Box border background="card" padding="sm" radius="md" gap="xs">
-          <Row justify="between" align="center">
-            <Text size="xs" weight="semibold">
-              材料与产出物
-            </Text>
-            <Badge tone="neutral">点击打开</Badge>
-          </Row>
-          {artifacts.length > 0 ? (
-            <List label="材料与产出物列表">
-              {artifacts.map((item) => (
-                <ListItem
-                  key={item.path}
-                  icon={item.role === 'input' ? 'file-text' : 'file'}
-                  title={item.name}
-                  description={`${item.role === 'input' ? '输入' : '产出'} · ${item.kind}`}
-                  onPress={() => void handleOpenArtifact(record, item.path)}
-                />
-              ))}
-            </List>
-          ) : (
-            <Text size="xs" muted>
-              暂未检测到近期输入材料或产出文件。
-            </Text>
-          )}
-        </Box>
-      )}
-
-      {/* 5. Suggested Next Steps (1-3 actionable items with 1-click fill) */}
-      {record.aiBrief && record.aiBrief.nextSteps.length > 0 ? (
-        <Stack gap="xs">
-          <Row justify="between" align="center">
-            <Text size="xs" weight="semibold">
-              下一步建议
-            </Text>
-            <Text size="xs" muted>
-              填入当前会话输入框
-            </Text>
-          </Row>
-          <Stack gap="xs">
-            {record.aiBrief.nextSteps.map((step, idx) => (
-              <Box key={`${idx}-${step.label}`} border background="card" padding="xs" radius="sm">
-                <Row justify="between" align="center" gap="xs">
-                  <Text size="xs">{step.label}</Text>
-                  <Button
-                    size="xs"
-                    variant="solid"
-                    onPress={() => void handleFillPrompt(record, step.prompt)}
+          rows.map((row, idx) => {
+            const gutter = <Code>{row.gutter.join('\n')}</Code>
+            if (row.kind === 'folded') {
+              return (
+                <Row key="folded" gap="xs" align="start">
+                  {gutter}
+                  <Collapsible
+                    title={t(lang, 'foldedSummary', {
+                      count: record.folded?.upTo ?? 0,
+                      summary: record.folded?.summary ?? ''
+                    })}
                   >
-                    填入
-                  </Button>
+                    <Stack gap="xs">
+                      {foldedRounds.map((r) => (
+                        <Text key={r.n} size="xs" muted>
+                          {`${t(lang, 'round', { n: r.n })} · ${r.title}`}
+                        </Text>
+                      ))}
+                    </Stack>
+                  </Collapsible>
                 </Row>
-              </Box>
-            ))}
-          </Stack>
-        </Stack>
-      ) : null}
+              )
+            }
+            const round = rounds.find((r) => r.n === row.n)
+            const isLast = idx === rows.length - 1
+            if (!round) {
+              // The round in progress: no content yet.
+              return (
+                <Row key="working" gap="xs" align="start">
+                  {gutter}
+                  <List label={t(lang, 'timelineTitle')}>
+                    <ListItem
+                      title={t(lang, 'workingTitle')}
+                      description={t(lang, 'roundWorking', { n: row.n })}
+                    />
+                  </List>
+                </Row>
+              )
+            }
+            const isCurrent = isLast && !record.working
+            return (
+              <Row key={round.n} gap="xs" align="start">
+                {gutter}
+                <Stack gap="xs">
+                  <List label={t(lang, 'timelineTitle')}>
+                    <ListItem
+                      title={round.title}
+                      description={roundMeta(round, isCurrent, lang)}
+                      current={isCurrent}
+                      onPress={() => {
+                        set(expandedAtom, expanded === round.n ? null : round.n)
+                        set(reparentAtom, null)
+                        set(roundNoteDraftAtom, '')
+                      }}
+                    >
+                      {round.note ? <Badge tone="warning">{t(lang, 'noteTag')}</Badge> : null}
+                    </ListItem>
+                  </List>
+                  {expanded === round.n ? (
+                    <RoundDetail record={record} round={round} lang={lang} />
+                  ) : null}
+                </Stack>
+              </Row>
+            )
+          })
+        )}
+      </Stack>
 
-      {/* 6. Collapsed Milestone History */}
-      {record.aiBrief && record.aiBrief.milestones.length > 0 ? (
-        <Collapsible
-          title={`历史里程碑（最近 ${record.aiBrief.milestones.length} 轮）`}
-          defaultOpen={false}
-        >
-          <Stack gap="xs">
-            {record.aiBrief.milestones.map((m) => (
-              <Text key={`${m.round}-${m.at}`} size="xs" muted>
-                {`第 ${m.round} 轮：${m.summary}`}
-              </Text>
-            ))}
-          </Stack>
-        </Collapsible>
-      ) : null}
+      {/* 5. Environment, one line */}
+      <EnvLine record={record} lang={lang} />
 
       {record.lastError ? (
-        <Callout tone="danger" title="上次总结遇到问题">
-          <Text size="xs">{record.lastError}</Text>
+        <Callout tone="danger" title={t(lang, 'errorTitle')}>
+          <Stack gap="xs">
+            <Text size="xs">
+              {record.lastError === 'summarizer-unavailable'
+                ? t(lang, 'errorUnavailable')
+                : record.lastError}
+            </Text>
+            <Button size="xs" variant="outline" disabled={record.summarizing} onPress={() => void recordNow()}>
+              {t(lang, 'retry')}
+            </Button>
+          </Stack>
         </Callout>
-      ) : null}
-
-      {feedback ? (
-        <Text size="xs" muted>
-          {feedback}
-        </Text>
       ) : null}
     </Stack>
   )
+}
+
+function RoundDetail({ record, round, lang }: { record: SessionRecord; round: Round; lang: Language }) {
+  const noteDraft = read(roundNoteDraftAtom)
+  const reparenting = read(reparentAtom) === round.n
+  const earlier = record.rounds.filter((r) => r.n < round.n)
+
+  const saveNote = async (note: string): Promise<void> => {
+    set(roundNoteDraftAtom, '')
+    const res = await plugin.request('resurface.setRoundNote', { key: record.key, n: round.n, note })
+    applyRecord(res.record)
+  }
+
+  return (
+    <Box border background="card" padding="sm" radius="md" gap="xs">
+      {round.ask ? (
+        <Stack gap="none">
+          <Text size="xs" weight="semibold" muted>
+            {t(lang, 'askLabel')}
+          </Text>
+          <Text size="sm">{round.ask}</Text>
+        </Stack>
+      ) : null}
+      {round.result ? (
+        <Stack gap="none">
+          <Text size="xs" weight="semibold" muted>
+            {t(lang, 'resultLabel')}
+          </Text>
+          <Text size="sm">{round.result}</Text>
+        </Stack>
+      ) : null}
+
+      {round.note ? (
+        <Box border="warning" background="warning" padding="xs" radius="sm" gap="none">
+          <Row justify="between" align="center" gap="xs">
+            <Text size="xs" weight="semibold" tone="warning">
+              {t(lang, 'nodeNoteLabel')}
+            </Text>
+            <IconButton
+              icon="close"
+              label={t(lang, 'deleteNote')}
+              size="xs"
+              variant="ghost"
+              onPress={() => void saveNote('')}
+            />
+          </Row>
+          <Text size="sm">{round.note}</Text>
+        </Box>
+      ) : (
+        <Row gap="xs" align="center">
+          <Input
+            label={t(lang, 'addNodeNote')}
+            labelHidden
+            value={noteDraft}
+            placeholder={t(lang, 'nodeNotePlaceholder')}
+            onChange={(val) => set(roundNoteDraftAtom, val)}
+            onSubmit={() => void saveNote(read(roundNoteDraftAtom))}
+          />
+          <Button size="xs" variant="outline" onPress={() => void saveNote(noteDraft)}>
+            {t(lang, 'addNodeNote')}
+          </Button>
+        </Row>
+      )}
+
+      {earlier.length > 0 ? (
+        <Stack gap="xs">
+          <Row>
+            <Button
+              size="xs"
+              variant="outline"
+              onPress={() => set(reparentAtom, reparenting ? null : round.n)}
+            >
+              {t(lang, 'reparent')}
+            </Button>
+          </Row>
+          {reparenting ? (
+            <Stack gap="xs">
+              <Select
+                label={t(lang, 'reparentTitle')}
+                value={String(round.parent ?? earlier[earlier.length - 1].n)}
+                options={earlier.map((r) => ({
+                  value: String(r.n),
+                  label: `${t(lang, 'round', { n: r.n })} · ${r.title}`
+                }))}
+                onChange={(value) =>
+                  void plugin
+                    .request('resurface.setParent', {
+                      key: record.key,
+                      n: round.n,
+                      parent: Number(value)
+                    })
+                    .then((res) => {
+                      applyRecord(res.record)
+                      set(reparentAtom, null)
+                    })
+                }
+              />
+              <Text size="xs" muted>
+                {t(lang, 'reparentHint')}
+              </Text>
+            </Stack>
+          ) : null}
+        </Stack>
+      ) : null}
+    </Box>
+  )
+}
+
+function EnvLine({ record, lang }: { record: SessionRecord; lang: Language }) {
+  if (record.envKind === 'git' && record.gitSnapshot) {
+    const { branch, dirtyCount } = record.gitSnapshot
+    return (
+      <Text size="xs" muted truncate>
+        {dirtyCount === 0
+          ? t(lang, 'envGit_clean', { branch })
+          : t(lang, 'envGit', { branch, count: dirtyCount })}
+      </Text>
+    )
+  }
+  if (record.envKind === 'folder' && record.recentFiles.length > 0) {
+    return (
+      <Text size="xs" muted>
+        {t(lang, 'envFolder', { count: record.recentFiles.length })}
+      </Text>
+    )
+  }
+  return null
 }

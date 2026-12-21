@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "resurface",
   "name": "Resurface",
-  "version": "0.1.0",
-  "description": "2-second context recovery for Orca sessions: AI rolling brief, Git/artifact awareness, and pinned human notes.",
+  "version": "0.2.0",
+  "description": "Session memory for Orca: a forked timeline of every round, pinned human notes, and a one-line environment status.",
   "engines": {
     "orca": ">=1.4.248"
   },
@@ -29,7 +29,7 @@
         "key": "summarizerMode",
         "type": "string",
         "title": "Summarizer Mode",
-        "description": "How Resurface generates rolling session briefs: auto (API if configured, else local CLI), cli, api, or off.",
+        "description": "How Resurface summarizes each round: auto (API if configured, else local CLI), cli, api, or off (records the last terminal line only).",
         "default": "auto",
         "enum": ["auto", "cli", "api", "off"]
       },
@@ -58,9 +58,17 @@
       {
         "key": "minDurationSec",
         "type": "number",
-        "title": "Auto-Summary Minimum Duration (seconds)",
-        "description": "Skip automatic AI re-summarization for trivial turns shorter than this threshold (first summary always runs).",
+        "title": "Minimum Turn Duration (seconds)",
+        "description": "Turns shorter than this are not recorded as a round (the first round is always recorded).",
         "default": 10
+      },
+      {
+        "key": "language",
+        "type": "string",
+        "title": "Language",
+        "description": "Language of the Resurface panel.",
+        "default": "en",
+        "enum": ["en", "zh"]
       }
     ]
   },
@@ -69,9 +77,7 @@
     { "kind": "settings:own" },
     { "kind": "secrets:own" },
     { "kind": "workspace:read" },
-    { "kind": "workspace:write" },
     { "kind": "agent:read" },
-    { "kind": "terminal:read" },
-    { "kind": "terminal:send" }
+    { "kind": "terminal:read" }
   ]
 }

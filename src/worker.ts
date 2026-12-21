@@ -1,23 +1,17 @@
 import type { JsonValue, OrcaWorkerApi } from 'orca/worker'
 import { collectGitSnapshot, collectRecentFiles, detectEnvKind } from './context-probe'
-import { generateRollingBrief } from './summarizer'
-import type {
-  ResurfaceSettings,
-  ResurfaceStatePayload,
-  SessionRecord,
-  SessionStatus,
-  SessionSummaryItem
-} from './types'
+import { summarizeFold, summarizeRound } from './summarizer'
+import { appendRound, foldCandidate, reparent, setRoundNote } from './timeline'
+import type { ResurfaceSettings, ResurfaceStatePayload, SessionRecord } from './types'
 import './protocol'
-
-const INDEX_KEY = 'sessions:index'
 
 const DEFAULT_SETTINGS: ResurfaceSettings = {
   summarizerMode: 'auto',
   cliTool: 'auto',
   apiBaseUrl: '',
   apiModel: 'gpt-4o-mini',
-  minDurationSec: 10
+  minDurationSec: 10,
+  language: 'en'
 }
 
 function storageKeyFor(sessionKey: string): string {
@@ -57,30 +51,19 @@ async function readSettings(orca: OrcaWorkerApi): Promise<ResurfaceSettings> {
       minDurationSec:
         typeof raw.minDurationSec === 'number' && raw.minDurationSec >= 0
           ? raw.minDurationSec
-          : DEFAULT_SETTINGS.minDurationSec
+          : DEFAULT_SETTINGS.minDurationSec,
+      language: raw.language === 'zh' ? 'zh' : 'en'
     }
   } catch {
     return DEFAULT_SETTINGS
   }
 }
 
-async function readIndex(orca: OrcaWorkerApi): Promise<string[]> {
-  const raw = await orca.storage.get(INDEX_KEY)
-  if (!Array.isArray(raw)) return []
-  return raw.filter((v): v is string => typeof v === 'string')
-}
-
-async function ensureIndexed(orca: OrcaWorkerApi, key: string): Promise<void> {
-  const keys = await readIndex(orca)
-  if (!keys.includes(key)) {
-    const next = [key, ...keys].slice(0, 100)
-    await orca.storage.set(INDEX_KEY, next)
-  }
-}
-
 async function loadRecord(orca: OrcaWorkerApi, key: string): Promise<SessionRecord | null> {
   const raw = await orca.storage.get(storageKeyFor(key))
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  // Anything not shaped like a timeline record (an older layout) counts as no record.
+  if (!Array.isArray((raw as { rounds?: unknown }).rounds)) return null
   return raw as unknown as SessionRecord
 }
 
@@ -88,13 +71,11 @@ async function saveRecord(orca: OrcaWorkerApi, record: SessionRecord): Promise<v
   record.updatedAt = Date.now()
   const clean = JSON.parse(JSON.stringify(record)) as JsonValue
   await orca.storage.set(storageKeyFor(record.key), clean)
-  await ensureIndexed(orca, record.key)
 }
 
 export default function activate(orca: OrcaWorkerApi): void {
   const workingStartedAt = new Map<string, number>()
-  const inFlightSummaries = new Set<string>()
-  let lastSelectedKey: string | null = null
+  const inFlight = new Map<string, Promise<SessionRecord>>()
 
   async function resolveWorkspacePath(workspaceId: string | null): Promise<{
     path: string | null
@@ -194,62 +175,44 @@ export default function activate(orca: OrcaWorkerApi): void {
     }
   }
 
-  async function ensureRecord(
-    key: string,
-    seed?: Partial<SessionRecord>
-  ): Promise<SessionRecord> {
+  async function ensureRecord(key: string, seed?: Partial<SessionRecord>): Promise<SessionRecord> {
     const existing = await loadRecord(orca, key)
     if (existing) {
       let changed = false
-      if (seed?.workspaceId && existing.workspaceId !== seed.workspaceId) {
-        existing.workspaceId = seed.workspaceId
-        changed = true
+      const sync = <K extends keyof SessionRecord>(field: K, value: SessionRecord[K] | undefined) => {
+        if (value && existing[field] !== value) {
+          existing[field] = value
+          changed = true
+        }
       }
-      if (seed?.workspaceName && existing.workspaceName !== seed.workspaceName) {
-        existing.workspaceName = seed.workspaceName
-        changed = true
-      }
-      if (seed?.workspacePath && existing.workspacePath !== seed.workspacePath) {
-        existing.workspacePath = seed.workspacePath
-        changed = true
-      }
-      if (seed?.terminalId && existing.terminalId !== seed.terminalId) {
-        existing.terminalId = seed.terminalId
-        changed = true
-      }
-      if (seed?.terminalTitle && existing.terminalTitle !== seed.terminalTitle) {
-        existing.terminalTitle = seed.terminalTitle
-        changed = true
-      }
-      if (seed?.sessionId && existing.sessionId !== seed.sessionId) {
-        existing.sessionId = seed.sessionId
-        changed = true
-      }
-      if (seed?.agent && existing.agent !== seed.agent) {
-        existing.agent = seed.agent
-        changed = true
-      }
-      if (changed) {
-        await saveRecord(orca, existing)
-      }
+      sync('workspaceId', seed?.workspaceId)
+      sync('workspaceName', seed?.workspaceName)
+      sync('workspacePath', seed?.workspacePath)
+      sync('terminalId', seed?.terminalId)
+      sync('terminalTitle', seed?.terminalTitle)
+      sync('sessionId', seed?.sessionId)
+      sync('agent', seed?.agent)
+      if (changed) await saveRecord(orca, existing)
       return existing
     }
 
-    const envKind = await detectEnvKind(seed?.workspacePath ?? null)
     const fresh: SessionRecord = {
       key,
       workspaceId: seed?.workspaceId ?? null,
-      workspaceName: seed?.workspaceName ?? '当前工作区',
+      workspaceName: seed?.workspaceName ?? 'Workspace',
       workspacePath: seed?.workspacePath ?? null,
       terminalId: seed?.terminalId ?? null,
       terminalTitle: seed?.terminalTitle ?? null,
       sessionId: seed?.sessionId ?? null,
       agent: seed?.agent ?? null,
-      envKind,
-      status: 'ready',
-      statusManual: false,
+      envKind: await detectEnvKind(seed?.workspacePath ?? null),
+      working: false,
+      mark: null,
+      pendingRound: false,
+      topic: '',
+      rounds: [],
+      folded: null,
       humanNotes: [],
-      aiBrief: null,
       gitSnapshot: null,
       recentFiles: [],
       summarizing: false,
@@ -260,36 +223,26 @@ export default function activate(orca: OrcaWorkerApi): void {
     return fresh
   }
 
-  async function listWorkspaceSessions(workspaceId: string | null): Promise<SessionSummaryItem[]> {
-    const keys = await readIndex(orca)
-    const items: SessionSummaryItem[] = []
-    for (const key of keys) {
-      const rec = await loadRecord(orca, key)
-      if (!rec) continue
-      if (workspaceId && rec.workspaceId && rec.workspaceId !== workspaceId) continue
-      items.push({
-        key: rec.key,
-        label: rec.terminalTitle || rec.agent || rec.workspaceName,
-        status: rec.status,
-        noteCount: rec.humanNotes.filter((n) => !n.done).length,
-        hasGoal: Boolean(rec.aiBrief?.goal),
-        updatedAt: rec.updatedAt
-      })
-    }
-    items.sort((a, b) => b.updatedAt - a.updatedAt)
-    return items.slice(0, 15)
+  /** Loads the latest record, applies `change`, saves. Always re-reads so human edits are never lost. */
+  async function mutate(
+    key: string,
+    change: (record: SessionRecord) => void | Promise<void>
+  ): Promise<SessionRecord> {
+    const record = await ensureRecord(key)
+    await change(record)
+    await saveRecord(orca, record)
+    await broadcastState()
+    return record
   }
 
-  async function buildStatePayload(selectedKey?: string | null): Promise<ResurfaceStatePayload> {
+  async function buildStatePayload(): Promise<ResurfaceStatePayload> {
     const settings = await readSettings(orca)
     const active = await resolveActiveContext()
-    const targetKey = selectedKey ?? lastSelectedKey ?? active.key
-
     let record: SessionRecord | null = null
-    if (targetKey) {
-      record = await loadRecord(orca, targetKey)
-      if (!record && targetKey === active.key) {
-        record = await ensureRecord(targetKey, {
+    if (active.key) {
+      record = await loadRecord(orca, active.key)
+      if (!record) {
+        record = await ensureRecord(active.key, {
           workspaceId: active.workspaceId,
           workspaceName: active.workspaceName,
           workspacePath: active.workspacePath,
@@ -298,79 +251,61 @@ export default function activate(orca: OrcaWorkerApi): void {
           sessionId: active.sessionId,
           agent: active.agent
         })
-        await refreshDeterministicProbe(record)
+        await refreshEnvironment(record)
+        await saveRecord(orca, record)
       }
     }
-
-    const workspaceSessions = await listWorkspaceSessions(
-      record?.workspaceId ?? active.workspaceId
-    )
-
-    return {
-      activeKey: record?.key ?? active.key,
-      record,
-      workspaceSessions,
-      settings
-    }
+    return { activeKey: active.key, record, settings }
   }
 
-  async function broadcastState(selectedKey?: string | null): Promise<void> {
-    const payload = await buildStatePayload(selectedKey)
-    orca.panels.post('resurface.updated', payload)
+  async function broadcastState(): Promise<void> {
+    orca.panels.post('resurface.updated', await buildStatePayload())
   }
 
-  async function refreshDeterministicProbe(record: SessionRecord): Promise<void> {
-    const envKind = await detectEnvKind(record.workspacePath)
-    record.envKind = envKind
-    if (envKind === 'git') {
+  async function refreshEnvironment(record: SessionRecord): Promise<void> {
+    record.envKind = await detectEnvKind(record.workspacePath)
+    if (record.envKind === 'git') {
       record.gitSnapshot = await collectGitSnapshot(record.workspacePath)
       record.recentFiles = []
     } else {
       record.gitSnapshot = null
       record.recentFiles = await collectRecentFiles(record.workspacePath, 6)
     }
-    await saveRecord(orca, record)
   }
 
-  async function runSummary(
-    key: string,
-    options: { forceAi?: boolean; durationSec?: number } = {}
-  ): Promise<SessionRecord> {
+  /** Records the pending turn as a round. A first round can also be requested by hand. */
+  function recordRound(key: string): Promise<SessionRecord> {
+    // One recording per session at a time; a second caller waits for the same result.
+    const running = inFlight.get(key)
+    if (running) return running
+    const task = doRecordRound(key).finally(() => inFlight.delete(key))
+    inFlight.set(key, task)
+    return task
+  }
+
+  async function doRecordRound(key: string): Promise<SessionRecord> {
     const record = await ensureRecord(key)
-    await refreshDeterministicProbe(record)
-
-    const settings = await readSettings(orca)
-    const shouldRunAi =
-      options.forceAi ||
-      !record.aiBrief ||
-      typeof options.durationSec !== 'number' ||
-      options.durationSec >= settings.minDurationSec
-
-    if (!shouldRunAi || inFlightSummaries.has(key)) {
-      await broadcastState(key)
-      return record
+    if (!record.pendingRound && record.rounds.length > 0) {
+      await mutate(key, refreshEnvironment)
+      return (await loadRecord(orca, key)) ?? record
     }
 
-    inFlightSummaries.add(key)
-    record.summarizing = true
-    record.lastError = null
-    await saveRecord(orca, record)
-    await broadcastState(key)
-
+    await mutate(key, (r) => {
+      r.summarizing = true
+      r.lastError = null
+    })
     try {
+      const settings = await readSettings(orca)
       let terminalLines: string[] = []
       if (record.terminalId) {
         try {
-          const readRes = await orca.host.call('terminal.read', {
-            terminalId: record.terminalId,
-            maxLines: 200
-          })
-          terminalLines = readRes.lines
+          terminalLines = (
+            await orca.host.call('terminal.read', { terminalId: record.terminalId, maxLines: 200 })
+          ).lines
         } catch {
           terminalLines = []
         }
       }
-
       let apiKey: string | null = null
       try {
         apiKey = await orca.secrets.get('apiKey')
@@ -378,46 +313,65 @@ export default function activate(orca: OrcaWorkerApi): void {
         apiKey = null
       }
 
-      const brief = await generateRollingBrief({
-        envKind: record.envKind,
-        workspaceName: record.workspaceName,
-        previousBrief: record.aiBrief,
+      const before = (await loadRecord(orca, key)) ?? record
+      const result = await summarizeRound({
+        envKind: before.envKind,
+        workspaceName: before.workspaceName,
+        gitSnapshot: before.gitSnapshot,
+        topic: before.topic,
+        previous: before.rounds.map((r) => ({ n: r.n, title: r.title })),
+        foldedSummary: before.folded?.summary ?? null,
         terminalLines,
-        gitSnapshot: record.gitSnapshot,
-        recentFiles: record.recentFiles,
-        durationSec: options.durationSec,
+        durationSec: before.pendingDurationSec,
         settings,
         apiKey
       })
 
-      // Re-load latest record right before saving so we NEVER clobber concurrent humanNotes edits!
-      const latest = (await loadRecord(orca, key)) ?? record
-      latest.aiBrief = brief
-      latest.gitSnapshot = record.gitSnapshot
-      latest.recentFiles = record.recentFiles
-      latest.envKind = record.envKind
-      latest.summarizing = false
-      latest.lastError = null
-      await saveRecord(orca, latest)
-      await broadcastState(key)
-      return latest
+      if (!result) {
+        await mutate(key, (r) => {
+          r.summarizing = false
+          r.lastError = 'summarizer-unavailable'
+        })
+        return (await loadRecord(orca, key)) ?? record
+      }
+
+      const latest = await mutate(key, async (r) => {
+        await refreshEnvironment(r)
+        r.rounds = appendRound(
+          r.rounds,
+          { ...result.draft, durationSec: r.pendingDurationSec },
+          Date.now()
+        )
+        r.topic = result.topic
+        r.pendingRound = false
+        r.pendingDurationSec = undefined
+        r.summarizing = false
+        r.lastError = null
+      })
+
+      // Rounds stay stored in full; folding only adds a display summary for the old prefix.
+      const upTo = foldCandidate(latest.rounds, latest.folded)
+      if (upTo !== null) {
+        const titles = latest.rounds.filter((x) => x.n <= upTo).map((x) => x.title)
+        const summary = await summarizeFold(titles, settings, apiKey)
+        await mutate(key, (r) => {
+          r.folded = { upTo, summary }
+        })
+      }
+      return (await loadRecord(orca, key)) ?? latest
     } catch (err) {
-      const latest = (await loadRecord(orca, key)) ?? record
-      latest.summarizing = false
-      latest.lastError = err instanceof Error ? err.message : 'Summary failed'
-      await saveRecord(orca, latest)
-      await broadcastState(key)
-      return latest
-    } finally {
-      inFlightSummaries.delete(key)
+      await mutate(key, (r) => {
+        r.summarizing = false
+        r.lastError = err instanceof Error ? err.message : 'Recording failed'
+      })
+      return (await loadRecord(orca, key)) ?? record
     }
   }
 
   // --- Orca Events ---
 
   orca.events.on('workspace.changed', async () => {
-    lastSelectedKey = null
-    await broadcastState(null)
+    await broadcastState()
   })
 
   orca.events.on('agent.status.changed', async (event) => {
@@ -430,9 +384,9 @@ export default function activate(orca: OrcaWorkerApi): void {
     if (!key) return
 
     const wsInfo = await resolveWorkspacePath(workspaceId)
-    const record = await ensureRecord(key, {
+    await ensureRecord(key, {
       workspaceId,
-      workspaceName: wsInfo.name ?? event.title ?? '当前工作区',
+      workspaceName: wsInfo.name ?? event.title ?? 'Workspace',
       workspacePath: wsInfo.path,
       terminalId: event.terminalId ?? null,
       terminalTitle: event.title ?? null,
@@ -440,126 +394,99 @@ export default function activate(orca: OrcaWorkerApi): void {
     })
 
     if (event.state === 'working') {
-      if (!workingStartedAt.has(key)) {
-        workingStartedAt.set(key, event.receivedAt || Date.now())
-      }
-      record.status = 'working'
-      record.statusManual = false
-      await saveRecord(orca, record)
-      await broadcastState(key)
+      if (!workingStartedAt.has(key)) workingStartedAt.set(key, event.receivedAt || Date.now())
+      // A new turn starts: manual marks no longer apply.
+      await mutate(key, (r) => {
+        r.working = true
+        r.mark = null
+      })
       return
     }
 
-    // Transitioned to waiting / blocked / done: a turn just finished!
+    // waiting / blocked / done: a turn just finished.
     const started = workingStartedAt.get(key)
     workingStartedAt.delete(key)
     const durationSec = started
       ? Math.max(0, Math.round(((event.receivedAt || Date.now()) - started) / 1000))
       : undefined
+    const settings = await readSettings(orca)
+    const trivial =
+      typeof durationSec === 'number' && durationSec < settings.minDurationSec
+    const current = await ensureRecord(key)
+    // waiting -> done and the like are the same turn: only a working -> idle change ends one.
+    const turnEnded = started !== undefined || current.working
+    const skip = (trivial || !turnEnded) && current.rounds.length > 0
 
-    if (!record.statusManual) {
-      record.status = event.state === 'done' ? 'ready' : 'ready'
-      await saveRecord(orca, record)
-    }
-
-    orca.log(`Turn finished for ${key} (duration=${durationSec ?? 'unknown'}s), updating brief.`)
-    void runSummary(key, { durationSec })
+    await mutate(key, (r) => {
+      r.working = false
+      if (!skip) {
+        r.pendingRound = true
+        r.pendingDurationSec = durationSec
+      }
+    })
+    if (skip) return
+    orca.log(`Turn finished for ${key} (duration=${durationSec ?? 'unknown'}s), recording round.`)
+    void recordRound(key)
   })
 
   // --- Panel Requests ---
 
-  orca.panels.handle('resurface.getState', async (input) => {
-    if (input?.selectedKey) {
-      lastSelectedKey = input.selectedKey
-    }
-    return buildStatePayload(input?.selectedKey ?? null)
-  })
+  orca.panels.handle('resurface.getState', async () => buildStatePayload())
 
   orca.panels.handle('resurface.addNote', async ({ key, text }) => {
     const cleaned = text.trim()
-    const record = await ensureRecord(key)
-    if (cleaned) {
-      record.humanNotes = [
+    const record = await mutate(key, (r) => {
+      if (!cleaned) return
+      r.humanNotes = [
         {
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           text: cleaned,
           done: false,
           createdAt: Date.now()
         },
-        ...record.humanNotes
+        ...r.humanNotes
       ]
-      await saveRecord(orca, record)
-      await broadcastState(key)
-    }
+    })
     return { record }
   })
 
   orca.panels.handle('resurface.toggleNote', async ({ key, noteId }) => {
-    const record = await ensureRecord(key)
-    record.humanNotes = record.humanNotes.map((n) =>
-      n.id === noteId ? { ...n, done: !n.done } : n
-    )
-    await saveRecord(orca, record)
-    await broadcastState(key)
+    const record = await mutate(key, (r) => {
+      r.humanNotes = r.humanNotes.map((n) => (n.id === noteId ? { ...n, done: !n.done } : n))
+    })
     return { record }
   })
 
   orca.panels.handle('resurface.deleteNote', async ({ key, noteId }) => {
-    const record = await ensureRecord(key)
-    record.humanNotes = record.humanNotes.filter((n) => n.id !== noteId)
-    await saveRecord(orca, record)
-    await broadcastState(key)
+    const record = await mutate(key, (r) => {
+      r.humanNotes = r.humanNotes.filter((n) => n.id !== noteId)
+    })
     return { record }
   })
 
-  orca.panels.handle('resurface.setStatus', async ({ key, status }) => {
-    const record = await ensureRecord(key)
-    record.status = status
-    record.statusManual = status === 'paused' || status === 'done'
-    await saveRecord(orca, record)
-    await broadcastState(key)
+  orca.panels.handle('resurface.setMark', async ({ key, mark }) => {
+    const record = await mutate(key, (r) => {
+      r.mark = mark
+    })
     return { record }
   })
 
-  orca.panels.handle('resurface.refresh', async ({ key, forceAi }) => {
-    const record = await runSummary(key, { forceAi: forceAi ?? true })
+  orca.panels.handle('resurface.setRoundNote', async ({ key, n, note }) => {
+    const record = await mutate(key, (r) => {
+      r.rounds = setRoundNote(r.rounds, n, note)
+    })
     return { record }
   })
 
-  orca.panels.handle('resurface.fillPrompt', async ({ key, prompt }) => {
-    const record = await loadRecord(orca, key)
-    let terminalId = record?.terminalId ?? null
-    if (!terminalId) {
-      const active = await resolveActiveContext()
-      terminalId = active.terminalId
-    }
-    if (!terminalId) {
-      return { sent: false, message: '未找到可填入的终端会话' }
-    }
-    try {
-      const res = await orca.host.call('terminal.sendText', {
-        terminalId,
-        text: prompt,
-        enter: false
-      })
-      return {
-        sent: res.accepted,
-        message: res.accepted ? '已填入当前会话输入框' : '终端未接收文本'
-      }
-    } catch {
-      return { sent: false, message: '无法发送到终端（请确认已授权 terminal:send）' }
-    }
+  orca.panels.handle('resurface.setParent', async ({ key, n, parent }) => {
+    const record = await mutate(key, (r) => {
+      r.rounds = reparent(r.rounds, n, parent) ?? r.rounds
+    })
+    return { record }
   })
 
-  orca.panels.handle('resurface.openArtifact', async ({ key, path }) => {
-    const record = await loadRecord(orca, key)
-    const workspaceId = record?.workspaceId ?? (await resolveActiveContext()).workspaceId
-    if (!workspaceId || !path) return { opened: false }
-    try {
-      const res = await orca.host.call('editor.open', { workspaceId, path })
-      return { opened: res.opened }
-    } catch {
-      return { opened: false }
-    }
+  orca.panels.handle('resurface.record', async ({ key }) => {
+    const record = await recordRound(key)
+    return { record }
   })
 }

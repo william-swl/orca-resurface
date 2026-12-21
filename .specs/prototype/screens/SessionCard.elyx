@@ -1,7 +1,7 @@
 import "../tokens/theme.elyx" as T
 import "../tokens/strings.elyx" as S
 
-// 状态：待确认（原型尚未经用户确认）
+// 状态：已确认
 // 默认中文；上排浅色、下排深色（顶层 @with-context）。英文：--context lang=en
 // 配色对齐 Orca 本体：主色=前景色（单色），边框/侧栏为前景色混合。
 // 面板建模的是用户对“整段会话”的心智：每轮一个节点，追问旧问题时从旧节点分叉。

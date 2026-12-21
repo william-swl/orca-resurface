@@ -1,6 +1,11 @@
-export type SessionStatus = 'ready' | 'paused' | 'working' | 'done'
+export type SessionStatus = 'working' | 'ready' | 'snoozed' | 'closable'
+
+/** The only states a person sets by hand; the rest is derived from agent events. */
+export type SessionMark = 'snoozed' | 'closable'
 
 export type EnvKind = 'git' | 'folder'
+
+export type Language = 'en' | 'zh'
 
 export type SummarizerMode = 'auto' | 'cli' | 'api' | 'off'
 
@@ -12,8 +17,10 @@ export type ResurfaceSettings = {
   apiBaseUrl: string
   apiModel: string
   minDurationSec: number
+  language: Language
 }
 
+/** Session-level pinned note. Strictly human-owned: AI never writes to it. */
 export type HumanNote = {
   id: string
   text: string
@@ -40,29 +47,25 @@ export type ArtifactItem = {
   modifiedAt?: number
 }
 
-export type NextStep = {
-  label: string
-  prompt: string
-}
-
-export type Milestone = {
-  round: number
-  summary: string
+/** One finished turn. `parent` is the round it continues; a parent other than `n - 1` is a fork. */
+export type Round = {
+  n: number
+  title: string
+  ask: string
+  result: string
+  parent: number | null
+  /** Set when a person re-parented this round; the AI never overrides it. */
+  parentManual: boolean
+  /** Human-owned note on this round. Empty string when none. */
+  note: string
   at: number
   durationSec?: number
 }
 
-export type AiBrief = {
-  goal: string
-  lastProgress: string
-  gitNote?: string
-  artifacts: ArtifactItem[]
-  nextSteps: NextStep[]
-  milestones: Milestone[]
-  roundCount: number
-  lastDurationSec?: number
-  updatedAt: number
-  provider: string
+/** Rounds 1..upTo merged into one line once the session gets long. */
+export type FoldedSegment = {
+  upTo: number
+  summary: string
 }
 
 export type SessionRecord = {
@@ -75,30 +78,25 @@ export type SessionRecord = {
   sessionId: string | null
   agent: string | null
   envKind: EnvKind
-  status: SessionStatus
-  statusManual: boolean
-  /** Strictly human-owned notes. AI summarization must NEVER modify or overwrite this array. */
+  working: boolean
+  mark: SessionMark | null
+  /** A turn finished and is waiting to be recorded as a round. */
+  pendingRound: boolean
+  pendingDurationSec?: number
+  topic: string
+  rounds: Round[]
+  folded: FoldedSegment | null
   humanNotes: HumanNote[]
-  aiBrief: AiBrief | null
   gitSnapshot: GitSnapshot | null
   recentFiles: ArtifactItem[]
   summarizing: boolean
+  /** Machine code, translated by the panel: `summarizer-unavailable` or a raw message. */
   lastError: string | null
-  updatedAt: number
-}
-
-export type SessionSummaryItem = {
-  key: string
-  label: string
-  status: SessionStatus
-  noteCount: number
-  hasGoal: boolean
   updatedAt: number
 }
 
 export type ResurfaceStatePayload = {
   activeKey: string | null
   record: SessionRecord | null
-  workspaceSessions: SessionSummaryItem[]
   settings: ResurfaceSettings
 }

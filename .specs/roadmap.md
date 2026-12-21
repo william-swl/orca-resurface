@@ -28,7 +28,7 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - **折叠**：轮数超过阈值时，最早一段由 AI 合并成“前面 N 轮 · 一句话概括”，点开可看全部。
 - **人工内容**：会话级置顶备注 + 任意节点备注，AI 永不改写。
 
-## 交互规格（原型 v3，待确认）
+## 交互规格（原型 v3，已确认并已实现）
 
 原型：`.specs/prototype/screens/SessionCard.elyx`，9 个屏：就绪、节点展开、改挂到、进行中、长会话（日常目录）、无记录、出错、无会话、状态菜单。画布默认中文，上排浅色、下排深色（`*Dark`）；英文用 `--context lang=en`。
 
@@ -69,14 +69,21 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 
 语言：原型默认中文；产品运行时默认语言按 AGENTS.md 为英文、可切换并持久化，实现阶段再定。
 
-## 已知风险
+## 实现结论与偏差
 
-- worker 目前只读终端最后约 160 行，没有按轮切分的对话。需要先确认 `agent:read` / `terminal:read` 能否拿到每轮的“用户提问”和“结论”，否则节点的“你问”只能由 AI 从终端片段还原。
-- AI 判定父节点依赖前面各轮的一句话标题；标题质量差会带偏分叉，需要“改挂到…”兜底。
+- Orca 没有按轮对话接口；`agent.prompt.before` 钩子不会触发于人手输入的提问（文档明确）。因此“你问 / 结论”由 AI 从终端尾部（最近 200 行）还原，父节点判错由「改挂到…」兜底。
+- AI 不可用（且模式不是 off）时，这一轮保持待记录并提示重试；模式为 off 时只记终端最后一行。
+- 轮次始终完整存储，折叠只是给最早一段加一行显示摘要（超过 12 轮时，保留最近 8 轮展开）。
+- 一个“结束的回合”只在“执行中 → 空闲”时产生，避免 waiting 再变 done 记成两轮。
+- 状态：彩色徽标显示当前状态；标记走下拉菜单（占位“标记…”，含“清除标记”），与原型的芯片菜单等价，徽标颜色仍表达状态。
+- 日常目录的环境行显示“最近改动 N 个文件”（无法确定性区分材料与产出，原型据此同步）。
+- 不再请求 `terminal:send`、`workspace:write`；已删会话列表索引，旧版布局的记录视为无记录。
+- 未验证：Orca 真机渲染（`orca plugin shot` 要求先隐藏 Orca 窗口），尤其是字符轨道（`Code` 两行）与两行节点是否垂直对齐。
 
 ## 里程碑
 
-- [x] 原型 v3：分叉时间线、节点展开、改挂、折叠、各状态，深浅色 + 中英文
-- [ ] 用户确认原型（确认后把 `SessionCard.elyx` 顶部标记改为「已确认」）
-- [ ] 实现：见 `.specs/plans/session-timeline.md`
-- [ ] CI（GitHub Actions：lint、类型检查、测试、构建）
+- [x] 原型 v3：分叉时间线、节点展开、改挂、折叠、各状态，深浅色 + 中英文（已确认）
+- [x] 实现：数据模型、分叉/折叠/状态规则（`src/timeline.ts`，有单元测试）、按轮摘要、worker、面板、i18n、测试
+- [ ] 真机渲染验证：隐藏 Orca 窗口后 `orca plugin shot . --scenario forkedSession`（浅/深），对照原型调整轨道对齐
+- [ ] CI（GitHub Actions）：测试依赖 Orca 自带的 `orca plugin test`/`check`/`types`，Linux runner 上没有；需要 Orca 提供可安装的类型包或 CLI 后再接入
+- [ ] 产品语言与主题：语言走插件设置 `language`（默认 en）；主题由 Orca 组件跟随 Orca，无需额外实现
