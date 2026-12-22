@@ -19,10 +19,10 @@ export type FakeOrca = {
  *  `folder` makes it a folder workspace, whose path Orca keeps apart from its id. */
 export async function fakeOrca(
   worktreePath = '/work/sinter',
-  dir?: string,
+  at?: string,
   folder = false
 ): Promise<FakeOrca> {
-  dir ??= await mkdtemp(join(tmpdir(), 'resurface-orca-'))
+  const dir = at ?? (await mkdtemp(join(tmpdir(), 'resurface-orca-')))
   const WT = folder ? 'folder:f-1' : `repo-1::${worktreePath}`
   await mkdir(join(dir, 'profiles', 'p1'), { recursive: true })
   await writeFile(join(dir, 'orca-profile-index.json'), JSON.stringify({ activeProfileId: 'p1' }))

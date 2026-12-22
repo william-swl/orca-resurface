@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { JsonValue } from 'orca'
 import { assert, mockHost, mountWorker, test } from 'orca/testing'
 import { fakeOrca } from './fake-orca'
 import { orcaDataDir } from './orca-focus'
@@ -9,7 +10,7 @@ import * as main from './worker'
 
 const KEY = 's:sess-1'
 
-function makeHost(overrides: { settings?: Record<string, string | number>; storage?: Record<string, never> } = {}) {
+function makeHost(overrides: { settings?: Record<string, string | number>; storage?: Record<string, JsonValue> } = {}) {
   return mockHost({
     settings: { summarizerMode: 'off', ...overrides.settings },
     storage: overrides.storage,
@@ -298,7 +299,7 @@ test('a branching-timeline record (rounds with parents and notes) is ignored', a
     turnsSeen: 1,
     rounds: [{ n: 1, title: 'old', ask: '', result: '', parent: null, parentManual: false, note: 'x', at: 1 }]
   }
-  const host = makeHost({ storage: { [`session:${KEY}`]: old as never } })
+  const host = makeHost({ storage: { [`session:${KEY}`]: old } })
   const worker = await mountWorker(main, { host })
   const state = await worker.request('resurface.getState')
   assert.deepEqual(state.record?.rounds, [])
@@ -483,7 +484,7 @@ test('a record first created by an agent event still learns the agent kind', asy
 })
 
 /** A host whose workspace is a real git repo on `main`; `name` is what workspace.list reports ('' = workspace not listed). */
-async function gitHost(name: string, storage?: (repo: string) => Record<string, unknown>) {
+async function gitHost(name: string, storage?: (repo: string) => Record<string, JsonValue>) {
   const repo = await mkdtemp(join(tmpdir(), 'resurface-repo-'))
   execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: repo })
   execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '--allow-empty', '-m', 'init'], { cwd: repo })
