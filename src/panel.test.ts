@@ -194,6 +194,12 @@ test('the summary card lets the pointer through; the button and the column catch
   const style = (sel: string) => view.root.ownerDocument.defaultView!.getComputedStyle(view.$(sel)!)
   assert.equal(style('.hover-card').pointerEvents, 'none')
   assert.equal(style('.emoji-button').pointerEvents, 'auto')
+  // A closed column is really gone, not just marked hidden under a class that sets display.
+  assert.equal(style('.hover-emoji').display, 'none')
+  await view.click(view.$('.emoji-button'))
+  assert.equal(style('.hover-emoji').display, 'flex')
+  await view.click(view.$('.emoji-button'))
+  assert.equal(style('.hover-emoji').display, 'none')
   // The row beneath the card takes over when the pointer reaches it.
   await view.fire(view.$('.round[data-row="6"]'), 'mouseenter', { bubbles: false })
   assert.ok(view.$('.round[data-row="6"]')!.classList.contains('hovered'))

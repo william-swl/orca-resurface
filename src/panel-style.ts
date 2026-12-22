@@ -33,6 +33,8 @@ body {
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.5; }
+/* Anything hidden stays hidden, whatever display its class sets. */
+[hidden] { display: none !important; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--orca-ring); outline-offset: 1px; }
 .muted { color: var(--orca-muted-foreground); }
 h2 { margin: 0; }
@@ -52,7 +54,6 @@ p { margin: 0; }
 .error { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 10px;
   background: var(--rs-danger-bg); color: var(--rs-danger-text); overflow-wrap: anywhere; }
 .error .muted { color: inherit; opacity: 0.85; }
-.error[hidden] { display: none; }
 
 .notes { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px;
   background: var(--rs-note-bg); border: 1px solid var(--rs-note-border); }
@@ -111,7 +112,6 @@ p { margin: 0; }
 
 /* Hover overlay: the summary card from the left; the emoji button and its column at the right edge. */
 .overlay { position: absolute; inset: 0; pointer-events: none; }
-.overlay[hidden] { display: none; }
 .hover-card, .emoji-button, .hover-emoji { position: absolute; background: var(--orca-card);
   border: 1px solid var(--orca-border); border-radius: 10px; box-shadow: 0 6px 18px rgb(0 0 0 / 16%); }
 /* The card lets the pointer through, so the wheel scrolls the list and the row beneath takes over. */

@@ -355,7 +355,7 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
     const rect = row.getBoundingClientRect()
     const rowTop = rect.top - box.top
     const viewHeight = timelineBox.clientHeight
-    const card = placeOverlay({ anchorTop: rowTop, anchorBottom: rect.bottom - box.top, viewHeight, height: hoverCard.offsetHeight, gap: OVERLAY_GAP })
+    const card = placeOverlay({ anchorTop: rowTop, anchorBottom: rect.bottom - box.top, viewHeight, height: hoverCard.offsetHeight, gap: OVERLAY_GAP, prefer: 'up' })
     overlay.dataset.side = card.side
     hoverCard.style.top = `${card.top}px`
     // The button sits level with the row's first line, over its "how long ago".
@@ -367,7 +367,8 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
         anchorBottom: buttonTop + emojiButton.offsetHeight,
         viewHeight,
         height: hoverEmoji.offsetHeight,
-        gap: OVERLAY_GAP
+        gap: OVERLAY_GAP,
+        prefer: 'down'
       })
       hoverEmoji.style.top = `${column.top}px`
     }
