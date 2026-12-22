@@ -171,6 +171,10 @@ Ready = frame {
           reactQ {
             display: .visible
           }
+
+          reactStar {
+            display: .visible
+          }
         }
       }
     }
@@ -383,6 +387,10 @@ ReadyDark = frame {
           reactQ {
             display: .visible
           }
+
+          reactStar {
+            display: .visible
+          }
         }
       }
     }
@@ -431,7 +439,7 @@ ReadyDark = frame {
 }
 
 RoundExpanded = frame {
-  doc: "点开第 5 轮：你问 / 结论 + 一排表情开关（❓❗✅❌❤️🎉，可多选，再点取消）。不再有改挂。",
+  doc: "点开第 5 轮：你问 / 结论 + 一排表情开关（❓❗✅❌❤️🎉⭐，Twemoji 图片，可多选，再点取消）。不再有改挂。",
   left: 700px,
   top: 0px,
   width: 360px,
@@ -963,6 +971,10 @@ Working = frame {
           reactQ {
             display: .visible
           }
+
+          reactStar {
+            display: .visible
+          }
         }
       }
     }
@@ -1162,6 +1174,10 @@ WorkingDark = frame {
           display: .visible,
 
           reactQ {
+            display: .visible
+          }
+
+          reactStar {
             display: .visible
           }
         }
@@ -1989,6 +2005,10 @@ Failed = frame {
           reactQ {
             display: .visible
           }
+
+          reactStar {
+            display: .visible
+          }
         }
       }
     }
@@ -2195,6 +2215,10 @@ FailedDark = frame {
           display: .visible,
 
           reactQ {
+            display: .visible
+          }
+
+          reactStar {
             display: .visible
           }
         }

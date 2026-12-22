@@ -1,5 +1,12 @@
 import "../tokens/theme.elyx" as T
 import "../tokens/strings.elyx" as S
+import "../resources/assets/emoji/2753.svg" as emQ
+import "../resources/assets/emoji/2757.svg" as emBang
+import "../resources/assets/emoji/2705.svg" as emOk
+import "../resources/assets/emoji/274c.svg" as emNo
+import "../resources/assets/emoji/2764.svg" as emHeart
+import "../resources/assets/emoji/1f389.svg" as emParty
+import "../resources/assets/emoji/2b50.svg" as emStar
 
 // 面板各段的组件；screens/SessionCard.elyx 的每个屏都由它们拼成。
 export panelHead = frame {
@@ -227,112 +234,129 @@ export round = frame {
     }
 
     roundReacts = frame {
-      doc: "选中的表情徽标，固定按 ❓❗✅❌❤️🎉 顺序排列；一个都没选时整行不显示。",
+      doc: "选中的表情徽标（Twemoji 图片，各系统一致），固定按 ❓❗✅❌❤️🎉⭐ 顺序排列；一个都没选时整行不显示。",
       display: .none,
       layout: {stack: {item-gap: 4px}},
       padding-left: 32px,
-      children: [reactQ, reactBang, reactOk, reactNo, reactHeart, reactParty],
+      children: [
+        reactQ,
+        reactBang,
+        reactOk,
+        reactNo,
+        reactHeart,
+        reactParty,
+        reactStar
+      ],
 
       reactQ = frame {
         display: .none,
         layout: {stack: {align-items: .center}},
-        fill: T.theme.accent-soft,
+        border: T.theme.border,
         corner-radius: 9px,
-        padding: [1px, 6px],
+        padding: [2px, 6px],
         children: reactQEmoji,
 
-        reactQEmoji = text {
-          fill: T.theme.text,
-          contents: "❓",
-          font-size: 11,
-          font-family: "Apple Color Emoji"
+        reactQEmoji = asset {
+          width: 14px,
+          height: 14px,
+          contents: emQ
         }
       }
 
       reactBang = frame {
         display: .none,
         layout: {stack: {align-items: .center}},
-        fill: T.theme.accent-soft,
+        border: T.theme.border,
         corner-radius: 9px,
-        padding: [1px, 6px],
+        padding: [2px, 6px],
         children: reactBangEmoji,
 
-        reactBangEmoji = text {
-          fill: T.theme.text,
-          contents: "❗",
-          font-size: 11,
-          font-family: "Apple Color Emoji"
+        reactBangEmoji = asset {
+          width: 14px,
+          height: 14px,
+          contents: emBang
         }
       }
 
       reactOk = frame {
         display: .none,
         layout: {stack: {align-items: .center}},
-        fill: T.theme.accent-soft,
+        border: T.theme.border,
         corner-radius: 9px,
-        padding: [1px, 6px],
+        padding: [2px, 6px],
         children: reactOkEmoji,
 
-        reactOkEmoji = text {
-          fill: T.theme.text,
-          contents: "✅",
-          font-size: 11,
-          font-family: "Apple Color Emoji"
+        reactOkEmoji = asset {
+          width: 14px,
+          height: 14px,
+          contents: emOk
         }
       }
 
       reactNo = frame {
         display: .none,
         layout: {stack: {align-items: .center}},
-        fill: T.theme.accent-soft,
+        border: T.theme.border,
         corner-radius: 9px,
-        padding: [1px, 6px],
+        padding: [2px, 6px],
         children: reactNoEmoji,
 
-        reactNoEmoji = text {
-          fill: T.theme.text,
-          contents: "❌",
-          font-size: 11,
-          font-family: "Apple Color Emoji"
+        reactNoEmoji = asset {
+          width: 14px,
+          height: 14px,
+          contents: emNo
         }
       }
 
       reactHeart = frame {
         display: .none,
         layout: {stack: {align-items: .center}},
-        fill: T.theme.accent-soft,
+        border: T.theme.border,
         corner-radius: 9px,
-        padding: [1px, 6px],
+        padding: [2px, 6px],
         children: reactHeartEmoji,
 
-        reactHeartEmoji = text {
-          fill: T.theme.text,
-          contents: "❤️",
-          font-size: 11,
-          font-family: "Apple Color Emoji"
+        reactHeartEmoji = asset {
+          width: 14px,
+          height: 14px,
+          contents: emHeart
         }
       }
 
       reactParty = frame {
         display: .none,
         layout: {stack: {align-items: .center}},
-        fill: T.theme.accent-soft,
+        border: T.theme.border,
         corner-radius: 9px,
-        padding: [1px, 6px],
+        padding: [2px, 6px],
         children: reactPartyEmoji,
 
-        reactPartyEmoji = text {
-          fill: T.theme.text,
-          contents: "🎉",
-          font-size: 11,
-          font-family: "Apple Color Emoji"
+        reactPartyEmoji = asset {
+          width: 14px,
+          height: 14px,
+          contents: emParty
+        }
+      }
+
+      reactStar = frame {
+        display: .none,
+        layout: {stack: {align-items: .center}},
+        border: T.theme.border,
+        corner-radius: 9px,
+        padding: [2px, 6px],
+        children: reactStarEmoji,
+
+        reactStarEmoji = asset {
+          width: 14px,
+          height: 14px,
+          contents: emStar
         }
       }
     }
   }
 }
 
-// 展开的一轮：你问 / 结论 + 一排表情开关。同一时刻只展开一轮；左侧时间线照常连续。
+// 展开的一轮：你问 / 结论 + 一排表情开关；时间移到标题行右侧。同一时刻只展开一轮；左侧时间线照常连续。
 export roundExpanded = frame {
   left: 0px,
   top: 480px,
@@ -383,7 +407,7 @@ export roundExpanded = frame {
     exLine = frame {
       width: 100%,
       layout: {stack: {align-items: .center, item-gap: 8px}},
-      children: [exNum, exTitle],
+      children: [exNum, exTitle, exAgo],
 
       exNum = frame {
         width: 24px,
@@ -403,11 +427,22 @@ export roundExpanded = frame {
       }
 
       exTitle = text {
+        width: 186px,
         fill: T.theme.text,
         contents: S.strings.t5,
         font-size: 14,
         font-family: "Inter",
         font-style: "Bold"
+      }
+
+      exAgo = text {
+        width: 52px,
+        fill: T.theme.muted,
+        contents: S.strings.ago5,
+        font-size: 11,
+        font-family: "Inter",
+        font-style: "Regular",
+        align: .right
       }
     }
 
@@ -458,114 +493,116 @@ export roundExpanded = frame {
     }
 
     exActions = frame {
-      doc: "点一下选中、再点取消，可多选；选中的带底色和深色边框，悬停提示为表情含义（问题 / 重要 / 完成 / 否决 / 喜欢 / 庆祝）。",
+      doc: "点一下选中、再点取消，可多选；选中的带底色。悬停提示为含义（问题、重要、完成、否决、喜欢、庆祝、收藏）。",
       width: 100%,
-      layout: {stack: {align-items: .center, item-gap: 8px}},
-      children: [pickQ, pickBang, pickOk, pickNo, pickHeart, pickParty, exAgo],
+      layout: {stack: {align-items: .center, item-gap: 6px}},
+      children: [
+        pickQ,
+        pickBang,
+        pickOk,
+        pickNo,
+        pickHeart,
+        pickParty,
+        pickStar
+      ],
 
       pickQ = frame {
-        width: 28px,
-        height: 28px,
+        width: 32px,
+        height: 32px,
         layout: {stack: {justify-content: .center, align-items: .center}},
         fill: T.theme.accent-soft,
-        border: T.theme.text,
         corner-radius: 6px,
         children: pickQEmoji,
 
-        pickQEmoji = text {
-          fill: T.theme.text,
-          contents: "❓",
-          font-size: 14,
-          font-family: "Apple Color Emoji"
+        pickQEmoji = asset {
+          width: 18px,
+          height: 18px,
+          contents: emQ
         }
       }
 
       pickBang = frame {
-        width: 28px,
-        height: 28px,
+        width: 32px,
+        height: 32px,
         layout: {stack: {justify-content: .center, align-items: .center}},
-        border: T.theme.border,
         corner-radius: 6px,
         children: pickBangEmoji,
 
-        pickBangEmoji = text {
-          fill: T.theme.text,
-          contents: "❗",
-          font-size: 14,
-          font-family: "Apple Color Emoji"
+        pickBangEmoji = asset {
+          width: 18px,
+          height: 18px,
+          contents: emBang
         }
       }
 
       pickOk = frame {
-        width: 28px,
-        height: 28px,
+        width: 32px,
+        height: 32px,
         layout: {stack: {justify-content: .center, align-items: .center}},
-        border: T.theme.border,
         corner-radius: 6px,
         children: pickOkEmoji,
 
-        pickOkEmoji = text {
-          fill: T.theme.text,
-          contents: "✅",
-          font-size: 14,
-          font-family: "Apple Color Emoji"
+        pickOkEmoji = asset {
+          width: 18px,
+          height: 18px,
+          contents: emOk
         }
       }
 
       pickNo = frame {
-        width: 28px,
-        height: 28px,
+        width: 32px,
+        height: 32px,
         layout: {stack: {justify-content: .center, align-items: .center}},
-        border: T.theme.border,
         corner-radius: 6px,
         children: pickNoEmoji,
 
-        pickNoEmoji = text {
-          fill: T.theme.text,
-          contents: "❌",
-          font-size: 14,
-          font-family: "Apple Color Emoji"
+        pickNoEmoji = asset {
+          width: 18px,
+          height: 18px,
+          contents: emNo
         }
       }
 
       pickHeart = frame {
-        width: 28px,
-        height: 28px,
+        width: 32px,
+        height: 32px,
         layout: {stack: {justify-content: .center, align-items: .center}},
-        border: T.theme.border,
         corner-radius: 6px,
         children: pickHeartEmoji,
 
-        pickHeartEmoji = text {
-          fill: T.theme.text,
-          contents: "❤️",
-          font-size: 14,
-          font-family: "Apple Color Emoji"
+        pickHeartEmoji = asset {
+          width: 18px,
+          height: 18px,
+          contents: emHeart
         }
       }
 
       pickParty = frame {
-        width: 28px,
-        height: 28px,
+        width: 32px,
+        height: 32px,
         layout: {stack: {justify-content: .center, align-items: .center}},
-        border: T.theme.border,
         corner-radius: 6px,
         children: pickPartyEmoji,
 
-        pickPartyEmoji = text {
-          fill: T.theme.text,
-          contents: "🎉",
-          font-size: 14,
-          font-family: "Apple Color Emoji"
+        pickPartyEmoji = asset {
+          width: 18px,
+          height: 18px,
+          contents: emParty
         }
       }
 
-      exAgo = text {
-        fill: T.theme.muted,
-        contents: S.strings.ago5,
-        font-size: 11,
-        font-family: "Inter",
-        font-style: "Regular"
+      pickStar = frame {
+        width: 32px,
+        height: 32px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        corner-radius: 6px,
+        children: pickStarEmoji,
+
+        pickStarEmoji = asset {
+          width: 18px,
+          height: 18px,
+          contents: emStar
+        }
       }
     }
   }
