@@ -7,7 +7,7 @@ import "../blocks/Panel.elyx" as P
 // 配色对齐 Orca 本体：主色=前景色（单色），边框/侧栏为前景色混合。
 // 会话历程是纯线性的：每轮一行，按时间顺序；没有自动分叉与改挂。
 Ready = frame {
-  doc: "就绪：纯线性时间线。每轮一行：轮次数字 + 一句话概括 + 多久以前；有备注的轮次在第二行以小字显示备注。",
+  doc: "就绪：纯线性时间线。保留圆点与竖线；轮次数字放在圆点和概括之间的小方框里；右侧是多久以前；有备注的轮次在第二行以小字显示备注。",
   left: 0px,
   top: 0px,
   width: 360px,
@@ -35,20 +35,29 @@ Ready = frame {
   }
 
   rTl = frame {
-    doc: "当前一轮：数字和标题加粗。",
     width: 100%,
     layout: {stack: {direction: .column}},
     children: [r1, r2, r3, r4, r5, r6],
 
     r1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -59,14 +68,18 @@ Ready = frame {
     }
 
     r2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -77,14 +90,18 @@ Ready = frame {
     }
 
     r3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -93,21 +110,28 @@ Ready = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     r4 = frame : P.round {
-      roundNum {
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "4"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t4
+            roundTitleText {
+              contents: S.strings.t4
+            }
           }
 
           roundAgo {
@@ -118,14 +142,18 @@ Ready = frame {
     }
 
     r5 = frame : P.round {
-      roundNum {
-        contents: "5"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "5"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t5
+            roundTitleText {
+              contents: S.strings.t5
+            }
           }
 
           roundAgo {
@@ -134,28 +162,52 @@ Ready = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.nodeNote5
+          roundNoteText {
+            contents: S.strings.nodeNote5
+          }
+
+          display: .visible
         }
       }
     }
 
     r6 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "6"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "6"
+            }
+          }
+
           roundAgo {
             contents: S.strings.ago6
           }
 
           roundTitle {
-            contents: S.strings.t6,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
@@ -191,20 +243,29 @@ ReadyDark = frame {
   }
 
   rTl = frame {
-    doc: "当前一轮：数字和标题加粗。",
     width: 100%,
     layout: {stack: {direction: .column}},
     children: [r1, r2, r3, r4, r5, r6],
 
     r1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -215,14 +276,18 @@ ReadyDark = frame {
     }
 
     r2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -233,14 +298,18 @@ ReadyDark = frame {
     }
 
     r3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -249,21 +318,28 @@ ReadyDark = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     r4 = frame : P.round {
-      roundNum {
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "4"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t4
+            roundTitleText {
+              contents: S.strings.t4
+            }
           }
 
           roundAgo {
@@ -274,14 +350,18 @@ ReadyDark = frame {
     }
 
     r5 = frame : P.round {
-      roundNum {
-        contents: "5"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "5"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t5
+            roundTitleText {
+              contents: S.strings.t5
+            }
           }
 
           roundAgo {
@@ -290,28 +370,52 @@ ReadyDark = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.nodeNote5
+          roundNoteText {
+            contents: S.strings.nodeNote5
+          }
+
+          display: .visible
         }
       }
     }
 
     r6 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "6"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "6"
+            }
+          }
+
           roundAgo {
             contents: S.strings.ago6
           }
 
           roundTitle {
-            contents: S.strings.t6,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
@@ -352,14 +456,24 @@ RoundExpanded = frame {
     children: [e1, e2, e3, e4, e5, e6],
 
     e1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -370,14 +484,18 @@ RoundExpanded = frame {
     }
 
     e2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -388,14 +506,18 @@ RoundExpanded = frame {
     }
 
     e3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -404,21 +526,28 @@ RoundExpanded = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     e4 = frame : P.round {
-      roundNum {
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "4"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t4
+            roundTitleText {
+              contents: S.strings.t4
+            }
           }
 
           roundAgo {
@@ -431,21 +560,42 @@ RoundExpanded = frame {
     e5 = frame : P.roundExpanded {}
 
     e6 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "6"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "6"
+            }
+          }
+
           roundAgo {
             contents: S.strings.ago6
           }
 
           roundTitle {
-            contents: S.strings.t6,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
@@ -486,14 +636,24 @@ RoundExpandedDark = frame {
     children: [e1, e2, e3, e4, e5, e6],
 
     e1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -504,14 +664,18 @@ RoundExpandedDark = frame {
     }
 
     e2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -522,14 +686,18 @@ RoundExpandedDark = frame {
     }
 
     e3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -538,21 +706,28 @@ RoundExpandedDark = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     e4 = frame : P.round {
-      roundNum {
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "4"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t4
+            roundTitleText {
+              contents: S.strings.t4
+            }
           }
 
           roundAgo {
@@ -565,21 +740,42 @@ RoundExpandedDark = frame {
     e5 = frame : P.roundExpanded {}
 
     e6 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "6"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "6"
+            }
+          }
+
           roundAgo {
             contents: S.strings.ago6
           }
 
           roundTitle {
-            contents: S.strings.t6,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
@@ -587,7 +783,7 @@ RoundExpandedDark = frame {
 }
 
 Working = frame {
-  doc: "执行中：末尾一行换成宿主 Spinner 与“进行中…”。",
+  doc: "执行中：末尾一行的圆点换成宿主 Spinner，文字“进行中…”。",
   left: 1400px,
   top: 0px,
   width: 360px,
@@ -620,14 +816,24 @@ Working = frame {
     children: [w1, w2, w3, w4, w5, w6, w7],
 
     w1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -638,14 +844,18 @@ Working = frame {
     }
 
     w2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -656,14 +866,18 @@ Working = frame {
     }
 
     w3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -672,21 +886,28 @@ Working = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     w4 = frame : P.round {
-      roundNum {
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "4"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t4
+            roundTitleText {
+              contents: S.strings.t4
+            }
           }
 
           roundAgo {
@@ -697,14 +918,18 @@ Working = frame {
     }
 
     w5 = frame : P.round {
-      roundNum {
-        contents: "5"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "5"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t5
+            roundTitleText {
+              contents: S.strings.t5
+            }
           }
 
           roundAgo {
@@ -713,21 +938,28 @@ Working = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.nodeNote5
+          roundNoteText {
+            contents: S.strings.nodeNote5
+          }
+
+          display: .visible
         }
       }
     }
 
     w6 = frame : P.round {
-      roundNum {
-        contents: "6"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "6"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t6
+            roundTitleText {
+              contents: S.strings.t6
+            }
           }
 
           roundAgo {
@@ -737,7 +969,13 @@ Working = frame {
       }
     }
 
-    w7 = frame : P.workingRow {}
+    w7 = frame : P.workingRow {
+      workRail {
+        workDown {
+          display: .none
+        }
+      }
+    }
   }
 }
 
@@ -775,14 +1013,24 @@ WorkingDark = frame {
     children: [w1, w2, w3, w4, w5, w6, w7],
 
     w1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -793,14 +1041,18 @@ WorkingDark = frame {
     }
 
     w2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -811,14 +1063,18 @@ WorkingDark = frame {
     }
 
     w3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -827,21 +1083,28 @@ WorkingDark = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     w4 = frame : P.round {
-      roundNum {
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "4"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t4
+            roundTitleText {
+              contents: S.strings.t4
+            }
           }
 
           roundAgo {
@@ -852,14 +1115,18 @@ WorkingDark = frame {
     }
 
     w5 = frame : P.round {
-      roundNum {
-        contents: "5"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "5"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t5
+            roundTitleText {
+              contents: S.strings.t5
+            }
           }
 
           roundAgo {
@@ -868,21 +1135,28 @@ WorkingDark = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.nodeNote5
+          roundNoteText {
+            contents: S.strings.nodeNote5
+          }
+
+          display: .visible
         }
       }
     }
 
     w6 = frame : P.round {
-      roundNum {
-        contents: "6"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "6"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t6
+            roundTitleText {
+              contents: S.strings.t6
+            }
           }
 
           roundAgo {
@@ -892,12 +1166,18 @@ WorkingDark = frame {
       }
     }
 
-    w7 = frame : P.workingRow {}
+    w7 = frame : P.workingRow {
+      workRail {
+        workDown {
+          display: .none
+        }
+      }
+    }
   }
 }
 
 LongFolded = frame {
-  doc: "长会话：最早一段合并成一行，数字列写轮次范围，点开可看全部。",
+  doc: "长会话：最早一段合并成一行（空心圆点），方框里写轮次范围，点开可看全部。",
   left: 2100px,
   top: 0px,
   width: 360px,
@@ -933,17 +1213,27 @@ LongFolded = frame {
     layout: {stack: {direction: .column}},
     children: [f0, f9, f10, f11, f12],
 
-    f0 = frame : P.foldRow {}
+    f0 = frame : P.foldRow {
+      foldRail {
+        foldUp {
+          display: .none
+        }
+      }
+    }
 
     f9 = frame : P.round {
-      roundNum {
-        contents: "9"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "9"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.l9
+            roundTitleText {
+              contents: S.strings.l9
+            }
           }
 
           roundAgo {
@@ -954,14 +1244,18 @@ LongFolded = frame {
     }
 
     f10 = frame : P.round {
-      roundNum {
-        contents: "10"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "10"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.l10
+            roundTitleText {
+              contents: S.strings.l10
+            }
           }
 
           roundAgo {
@@ -972,14 +1266,18 @@ LongFolded = frame {
     }
 
     f11 = frame : P.round {
-      roundNum {
-        contents: "11"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "11"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.l11
+            roundTitleText {
+              contents: S.strings.l11
+            }
           }
 
           roundAgo {
@@ -990,21 +1288,42 @@ LongFolded = frame {
     }
 
     f12 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "12"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "12"
+            }
+          }
+
           roundAgo {
             contents: S.strings.lago12
           }
 
           roundTitle {
-            contents: S.strings.l12,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.l12,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
@@ -1048,17 +1367,27 @@ LongFoldedDark = frame {
     layout: {stack: {direction: .column}},
     children: [f0, f9, f10, f11, f12],
 
-    f0 = frame : P.foldRow {}
+    f0 = frame : P.foldRow {
+      foldRail {
+        foldUp {
+          display: .none
+        }
+      }
+    }
 
     f9 = frame : P.round {
-      roundNum {
-        contents: "9"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "9"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.l9
+            roundTitleText {
+              contents: S.strings.l9
+            }
           }
 
           roundAgo {
@@ -1069,14 +1398,18 @@ LongFoldedDark = frame {
     }
 
     f10 = frame : P.round {
-      roundNum {
-        contents: "10"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "10"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.l10
+            roundTitleText {
+              contents: S.strings.l10
+            }
           }
 
           roundAgo {
@@ -1087,14 +1420,18 @@ LongFoldedDark = frame {
     }
 
     f11 = frame : P.round {
-      roundNum {
-        contents: "11"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "11"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.l11
+            roundTitleText {
+              contents: S.strings.l11
+            }
           }
 
           roundAgo {
@@ -1105,21 +1442,42 @@ LongFoldedDark = frame {
     }
 
     f12 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "12"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "12"
+            }
+          }
+
           roundAgo {
             contents: S.strings.lago12
           }
 
           roundTitle {
-            contents: S.strings.l12,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.l12,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
@@ -1160,14 +1518,24 @@ Branched = frame {
     children: [b1, b2, b3, b4],
 
     b1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -1178,14 +1546,18 @@ Branched = frame {
     }
 
     b2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -1196,14 +1568,18 @@ Branched = frame {
     }
 
     b3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -1212,28 +1588,52 @@ Branched = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     b4 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "4"
+            }
+          }
+
           roundAgo {
             contents: S.strings.agob4
           }
 
           roundTitle {
-            contents: S.strings.tb4,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.tb4,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
@@ -1274,14 +1674,24 @@ BranchedDark = frame {
     children: [b1, b2, b3, b4],
 
     b1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -1292,14 +1702,18 @@ BranchedDark = frame {
     }
 
     b2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -1310,14 +1724,18 @@ BranchedDark = frame {
     }
 
     b3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -1326,28 +1744,52 @@ BranchedDark = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     b4 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "4"
+            }
+          }
+
           roundAgo {
             contents: S.strings.agob4
           }
 
           roundTitle {
-            contents: S.strings.tb4,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.tb4,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
@@ -1384,14 +1826,24 @@ Failed = frame {
     children: [x1, x2, x3, x4, x5, x6],
 
     x1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -1402,14 +1854,18 @@ Failed = frame {
     }
 
     x2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -1420,14 +1876,18 @@ Failed = frame {
     }
 
     x3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -1436,21 +1896,28 @@ Failed = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     x4 = frame : P.round {
-      roundNum {
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "4"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t4
+            roundTitleText {
+              contents: S.strings.t4
+            }
           }
 
           roundAgo {
@@ -1461,14 +1928,18 @@ Failed = frame {
     }
 
     x5 = frame : P.round {
-      roundNum {
-        contents: "5"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "5"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t5
+            roundTitleText {
+              contents: S.strings.t5
+            }
           }
 
           roundAgo {
@@ -1477,28 +1948,52 @@ Failed = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.nodeNote5
+          roundNoteText {
+            contents: S.strings.nodeNote5
+          }
+
+          display: .visible
         }
       }
     }
 
     x6 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "6"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "6"
+            }
+          }
+
           roundAgo {
             contents: S.strings.ago6
           }
 
           roundTitle {
-            contents: S.strings.t6,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
@@ -1535,14 +2030,24 @@ FailedDark = frame {
     children: [x1, x2, x3, x4, x5, x6],
 
     x1 = frame : P.round {
-      roundNum {
-        contents: "1"
+      roundRail {
+        roundUp {
+          display: .none
+        }
       }
 
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "1"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t1
+            roundTitleText {
+              contents: S.strings.t1
+            }
           }
 
           roundAgo {
@@ -1553,14 +2058,18 @@ FailedDark = frame {
     }
 
     x2 = frame : P.round {
-      roundNum {
-        contents: "2"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "2"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t2
+            roundTitleText {
+              contents: S.strings.t2
+            }
           }
 
           roundAgo {
@@ -1571,14 +2080,18 @@ FailedDark = frame {
     }
 
     x3 = frame : P.round {
-      roundNum {
-        contents: "3"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "3"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t3
+            roundTitleText {
+              contents: S.strings.t3
+            }
           }
 
           roundAgo {
@@ -1587,21 +2100,28 @@ FailedDark = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.rowNote3
+          roundNoteText {
+            contents: S.strings.rowNote3
+          }
+
+          display: .visible
         }
       }
     }
 
     x4 = frame : P.round {
-      roundNum {
-        contents: "4"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "4"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t4
+            roundTitleText {
+              contents: S.strings.t4
+            }
           }
 
           roundAgo {
@@ -1612,14 +2132,18 @@ FailedDark = frame {
     }
 
     x5 = frame : P.round {
-      roundNum {
-        contents: "5"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              contents: "5"
+            }
+          }
+
           roundTitle {
-            contents: S.strings.t5
+            roundTitleText {
+              contents: S.strings.t5
+            }
           }
 
           roundAgo {
@@ -1628,28 +2152,52 @@ FailedDark = frame {
         }
 
         roundNote {
-          display: .visible,
-          contents: S.strings.nodeNote5
+          roundNoteText {
+            contents: S.strings.nodeNote5
+          }
+
+          display: .visible
         }
       }
     }
 
     x6 = frame : P.round {
-      roundNum {
-        fill[0].color: T.theme.text,
-        contents: "6"
-      }
-
       roundBody {
         roundLine {
+          roundNum {
+            roundNumLabel {
+              fill[0].color: T.theme.text,
+              contents: "6"
+            }
+          }
+
           roundAgo {
             contents: S.strings.ago6
           }
 
           roundTitle {
-            contents: S.strings.t6,
-            font-style: "Bold"
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
           }
+        }
+      }
+
+      roundRail {
+        roundDot {
+          border[0].color: T.theme.accent-soft,
+          fill[0].color: T.theme.text,
+          border[0].width: 3px,
+          left: 0px,
+          top: 8px,
+          width: 16px,
+          height: 16px,
+          corner-radius: 8px
+        }
+
+        roundDown {
+          display: .none
         }
       }
     }
