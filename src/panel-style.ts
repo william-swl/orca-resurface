@@ -1,10 +1,12 @@
 // Styles of the html panel, injected as a <style> (a panel page cannot import .css).
 // Sizes follow .specs/prototype/blocks/Panel.elyx; colours come from Orca's `--orca-*` theme
-// variables, plus the prototype's own tokens for what Orca has no variable for (rail, note, danger).
+// variables (the rail is mixed from them, so it sits in Orca's own greys), plus the prototype's
+// tokens for what Orca has no variable for (note, danger).
 export const STYLE = `
 :root {
-  --rs-rail: #a3a3a3;
-  --rs-ring: #e2e2e2;
+  --rs-line: var(--orca-border);
+  --rs-dot: color-mix(in srgb, var(--orca-muted-foreground) 55%, transparent);
+  --rs-ring: color-mix(in srgb, var(--orca-foreground) 12%, transparent);
   --rs-note-text: #7a4e00;
   --rs-note-bg: #fff4dc;
   --rs-note-border: #e8cd8a;
@@ -12,8 +14,6 @@ export const STYLE = `
   --rs-danger-bg: #fbe9e7;
 }
 :root.dark {
-  --rs-rail: #525252;
-  --rs-ring: #272727;
   --rs-note-text: #f4bf75;
   --rs-note-bg: #2e2616;
   --rs-note-border: #5a4720;
@@ -25,7 +25,8 @@ html, body { margin: 0; height: 100%; }
 body {
   font: 13px/1.4 var(--orca-font-sans, system-ui, sans-serif);
   color: var(--orca-foreground);
-  background: var(--orca-background);
+  /* No background of its own: the sidebar behind shows through, as behind Orca's own panels. */
+  background: transparent;
 }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -71,19 +72,21 @@ p { margin: 0; }
 .tl-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--orca-muted-foreground); }
 .recording { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; }
 /* The right padding of the page holds the scrollbar, as in the prototype. */
-.timeline { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-right: -8px; padding-right: 8px; }
+.timeline { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-right: -12px; padding-right: 12px; }
 /* Room below the last row; padding at the end of a scroller is not always scrollable. */
 .timeline::after { content: ""; display: block; height: 16px; }
 
 .row { display: flex; align-items: stretch; gap: 10px; }
 .rail { position: relative; flex: none; width: 16px; }
-.rail.up::before, .rail.down::after { content: ""; position: absolute; left: 7px; width: 2px; background: var(--rs-rail); }
+.rail.up::before, .rail.down::after { content: ""; position: absolute; left: 7px; width: 2px; background: var(--rs-line); }
 .rail.up::before { top: 0; height: 16px; }
 .rail.down::after { top: 16px; bottom: 0; }
-.dot { position: absolute; z-index: 1; left: 3px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: var(--rs-rail); }
-.dot.current { left: 0; top: 8px; width: 16px; height: 16px; background: var(--orca-foreground); border: 3px solid var(--rs-ring); }
-.dot.working { left: 1px; top: 9px; width: 14px; height: 14px; background: var(--orca-background);
-  border: 2px solid var(--rs-rail); border-top-color: var(--orca-foreground); animation: rs-spin 0.8s linear infinite; }
+.dot { position: absolute; z-index: 1; left: 3px; top: 11px; width: 10px; height: 10px; border-radius: 50%; background: var(--rs-dot); }
+.dot.current { background: var(--orca-foreground); box-shadow: 0 0 0 3px var(--rs-ring); }
+.dot.working { left: 1px; top: 9px; width: 14px; height: 14px; background: transparent;
+  border: 2px solid var(--rs-line); border-top-color: var(--orca-foreground); animation: rs-spin 0.8s linear infinite; }
+/* The spinner is see-through, so the line above stops at its edge. */
+.working .rail.up::before { height: 9px; }
 
 .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 0; }
 .line { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; border-radius: 4px; }
@@ -119,7 +122,7 @@ p { margin: 0; }
 .no-session h2 { font-size: 16px; }
 
 .spinner { display: inline-block; width: 12px; height: 12px; border-radius: 50%;
-  border: 2px solid var(--rs-rail); border-top-color: var(--orca-foreground); animation: rs-spin 0.8s linear infinite; }
+  border: 2px solid var(--rs-line); border-top-color: var(--orca-foreground); animation: rs-spin 0.8s linear infinite; }
 @keyframes rs-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner, .dot.working { animation: none; } }
 `
