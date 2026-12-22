@@ -2,7 +2,7 @@
 // Layout follows .specs/prototype/screens/SessionCard.elyx. Header, topic and notes stay put;
 // only the timeline scrolls, and it scrolls to the current round when a session comes up.
 // Hovering or focusing a round shows its summary, which lets the pointer through, and an emoji
-// button at the row's end; the button opens the emoji column.
+// button at the row's end; the button opens the emoji strip over the row's summary.
 import type { OrcaFrameApi } from 'orca/frame'
 import { ago, t } from './i18n'
 import { placeOverlay } from './overlay'
@@ -21,7 +21,7 @@ export type PanelOptions = {
 
 export const REPO_URL = 'https://github.com/william-swl/orca-resurface'
 
-/** Space between the hovered row and the summary card, and between the emoji button and its column. */
+/** Space between the hovered row and the summary card. */
 const OVERLAY_GAP = 4
 /** The emoji button's offset from the row's top, centring it on the first line. */
 const BUTTON_OFFSET = 2
@@ -57,7 +57,7 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
   let loading = true
   /** The round whose overlay is showing. */
   let hovered: number | null = null
-  /** Whether that round's emoji column is open. */
+  /** Whether that round's emoji strip is open. */
   let picking = false
   let hideTimer: ReturnType<typeof setTimeout> | null = null
   const hideDelay = options.hideDelay ?? 150
@@ -355,23 +355,14 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
     const rect = row.getBoundingClientRect()
     const rowTop = rect.top - box.top
     const viewHeight = timelineBox.clientHeight
-    const card = placeOverlay({ anchorTop: rowTop, anchorBottom: rect.bottom - box.top, viewHeight, height: hoverCard.offsetHeight, gap: OVERLAY_GAP, prefer: 'up' })
+    const card = placeOverlay({ anchorTop: rowTop, anchorBottom: rect.bottom - box.top, viewHeight, height: hoverCard.offsetHeight, gap: OVERLAY_GAP })
     overlay.dataset.side = card.side
     hoverCard.style.top = `${card.top}px`
-    // The button sits level with the row's first line, over its "how long ago".
+    // The button sits level with the row's first line, over its "how long ago"; the emoji
+    // strip opens beside it, over the summary.
     const buttonTop = rowTop + BUTTON_OFFSET
     emojiButton.style.top = `${buttonTop}px`
-    if (picking) {
-      const column = placeOverlay({
-        anchorTop: buttonTop,
-        anchorBottom: buttonTop + emojiButton.offsetHeight,
-        viewHeight,
-        height: hoverEmoji.offsetHeight,
-        gap: OVERLAY_GAP,
-        prefer: 'down'
-      })
-      hoverEmoji.style.top = `${column.top}px`
-    }
+    hoverEmoji.style.top = `${buttonTop}px`
   }
 
   function hideOverlay(): void {
@@ -409,7 +400,7 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
   overlay.addEventListener('mouseenter', cancelHide)
   overlay.addEventListener('mouseleave', scheduleHide)
   overlay.addEventListener('focusout', (event) => leaveFocus(event))
-  // The summary card lets the pointer through; the button and the column catch it, so pass
+  // The summary card lets the pointer through; the button and the strip catch it, so pass
   // their wheel on to the list.
   overlay.addEventListener('wheel', (event) => {
     timeline.scrollTop += event.deltaY

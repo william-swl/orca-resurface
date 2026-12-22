@@ -2,7 +2,7 @@ import "../tokens/theme.elyx" as T
 import "../tokens/strings.elyx" as S
 import "../blocks/Panel.elyx" as P
 
-// 状态：已确认（v0.1.5：摘要卡鼠标穿透、悬停只出表情按钮、点开选表情；悬停窗与面板同色；字号对齐 Orca 侧栏 12px）
+// 状态：已确认（v0.1.7：表情按钮点开后横向展开，占据该行摘要的位置；按钮与表情条融入悬停行配色）
 // 默认中文；上排浅色、下排深色（顶层 @with-context）。英文：--context lang=en
 // 配色对齐 Orca 本体：主色=前景色（单色），边框/侧栏为前景色混合。
 // 会话历程是纯线性的：每轮一行，按时间顺序；没有自动分叉与改挂。
@@ -893,7 +893,7 @@ HoverDownDark = frame {
 }
 
 HoverUp = frame {
-  doc: "悬停最后一行：摘要卡优先向上展开，盖住上面几行；表情按钮在该行右端，点开后表情列下方放不下，也向上展开。首行上方没有空间，只会向下。",
+  doc: "悬停最后一行：摘要卡优先向上展开，盖住上面几行；表情按钮在该行右端。首行上方没有空间，只会向下。",
   left: 1400px,
   top: 0px,
   width: 360px,
@@ -3895,8 +3895,8 @@ LongSessionDark = frame {
   }
 }
 
-PickDown = frame {
-  doc: "点了第 3 轮的表情按钮：按钮带底色，7 个表情在它下方竖排展开（下方放不下时在上方），已选的带底色，点一下切换；指针离开按钮和表情列后收起。",
+PickRow = frame {
+  doc: "点了第 3 轮的表情按钮：按钮变成面板底色，7 个表情从按钮向左横排展开，盖住这一行的摘要；已选的带底色，点一下切换。",
   left: 6300px,
   top: 0px,
   width: 360px,
@@ -4121,20 +4121,20 @@ PickDown = frame {
       top: 66px,
       right: 0px,
       ignore-stack: .true,
-      fill[0].color: T.theme.accent-soft
+      fill[0].color: T.theme.surface
     }
 
-    kEmoji = frame : P.emojiColumn {
-      top: 98px,
-      right: 0px,
+    kEmoji = frame : P.emojiStrip {
+      top: 66px,
+      right: 32px,
       ignore-stack: .true,
 
       pickParty {
-        fill[0].color: T.theme.accent-soft
+        fill[0].color: T.theme.surface
       }
 
       pickOk {
-        fill[0].color: T.theme.accent-soft
+        fill[0].color: T.theme.surface
       }
 
       pickQ {
@@ -4145,7 +4145,7 @@ PickDown = frame {
 }
 
 @with-context(appearance="dark")
-PickDownDark = frame {
+PickRowDark = frame {
   left: 6300px,
   top: 1300px,
   width: 360px,
@@ -4370,20 +4370,20 @@ PickDownDark = frame {
       top: 66px,
       right: 0px,
       ignore-stack: .true,
-      fill[0].color: T.theme.accent-soft
+      fill[0].color: T.theme.surface
     }
 
-    kEmoji = frame : P.emojiColumn {
-      top: 98px,
-      right: 0px,
+    kEmoji = frame : P.emojiStrip {
+      top: 66px,
+      right: 32px,
       ignore-stack: .true,
 
       pickParty {
-        fill[0].color: T.theme.accent-soft
+        fill[0].color: T.theme.surface
       }
 
       pickOk {
-        fill[0].color: T.theme.accent-soft
+        fill[0].color: T.theme.surface
       }
 
       pickQ {

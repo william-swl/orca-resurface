@@ -171,7 +171,7 @@ test('hovering a round shows its summary and an emoji button; leaving hides them
   assert.ok(card.textContent!.includes('Why did round 2 miss duplicate submits'))
   assert.ok(card.textContent!.includes('only create was tested'))
   assert.ok(view.$('.round[data-row="5"]')!.classList.contains('hovered'))
-  // Only the button shows; the column waits for a click.
+  // Only the button shows; the strip waits for a click.
   const btn = view.$('.emoji-button')!
   assert.equal(btn.getAttribute('aria-label'), 'Reactions')
   assert.equal(btn.getAttribute('aria-expanded'), 'false')
@@ -188,13 +188,13 @@ test('hovering a round shows its summary and an emoji button; leaving hides them
   await view.close()
 })
 
-test('the summary card lets the pointer through; the button and the column catch it', async () => {
+test('the summary card lets the pointer through; the button and the strip catch it', async () => {
   const view = await mount(sampleRecord())
   await view.fire(view.$('.round[data-row="5"]'), 'mouseenter', { bubbles: false })
   const style = (sel: string) => view.root.ownerDocument.defaultView!.getComputedStyle(view.$(sel)!)
   assert.equal(style('.hover-card').pointerEvents, 'none')
   assert.equal(style('.emoji-button').pointerEvents, 'auto')
-  // A closed column is really gone, not just marked hidden under a class that sets display.
+  // A closed strip is really gone, not just marked hidden under a class that sets display.
   assert.equal(style('.hover-emoji').display, 'none')
   await view.click(view.$('.emoji-button'))
   assert.equal(style('.hover-emoji').display, 'flex')
@@ -207,13 +207,15 @@ test('the summary card lets the pointer through; the button and the column catch
   await view.close()
 })
 
-test('the emoji button opens the column; an emoji toggles the reaction and the column stays open', async () => {
+test('the emoji button opens the strip beside it; an emoji toggles the reaction and the strip stays open', async () => {
   const view = await mount(sampleRecord())
   await view.fire(view.$('.round[data-row="5"]'), 'mouseenter', { bubbles: false })
   await view.click(view.$('.emoji-button'))
   assert.equal(view.$('.emoji-button')!.getAttribute('aria-expanded'), 'true')
   assert.equal(view.$('.hover-emoji')!.hidden, false)
-  // All seven toggles, top to bottom; the two already on say so.
+  // Level with the button, over the row's summary.
+  assert.equal(view.$('.hover-emoji')!.style.top, view.$('.emoji-button')!.style.top)
+  // All seven toggles, left to right; the two already on say so.
   const picks = view.$$('.hover-emoji .pick')
   assert.deepEqual(picks.map((p) => [p.dataset.reaction, p.getAttribute('aria-pressed')]), [
     ['question', 'true'], ['important', 'false'], ['done', 'false'], ['rejected', 'false'],

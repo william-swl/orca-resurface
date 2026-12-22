@@ -76,7 +76,7 @@ p { margin: 0; }
 .tl-head { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: var(--orca-muted-foreground); }
 .recording { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; }
 /* The timeline box holds the scrolling list and the hover overlay above it. Its right side
-   reaches into the page padding, which holds the scrollbar and the emoji column. */
+   reaches into the page padding, which holds the scrollbar. */
 .timeline-box { position: relative; flex: 1 1 auto; min-height: 0; margin-right: -12px; }
 .timeline { height: 100%; overflow-y: auto; padding-right: 12px; }
 /* Room below the last row; padding at the end of a scroller is not always scrollable. */
@@ -110,25 +110,29 @@ p { margin: 0; }
 .badge { display: inline-flex; padding: 2px 6px; border: 1px solid var(--orca-border); border-radius: 999px; }
 .badge img { width: 14px; height: 14px; display: block; }
 
-/* Hover overlay: the summary card from the left; the emoji button and its column at the right edge. */
+/* Hover overlay: the summary card from the left; the emoji button at the row's right end, and the
+   emoji strip beside it over the row's summary. Button and strip wear the hovered row's colour
+   (the ring over the panel, opaque so the summary underneath stays covered); what is on, the
+   pressed button and the chosen emoji, wears the panel's own colour. */
 .overlay { position: absolute; inset: 0; pointer-events: none; }
-.hover-card, .emoji-button, .hover-emoji { position: absolute; background: var(--orca-card);
-  border: 1px solid var(--orca-border); border-radius: 10px; box-shadow: 0 6px 18px rgb(0 0 0 / 16%); }
 /* The card lets the pointer through, so the wheel scrolls the list and the row beneath takes over. */
-.hover-card { pointer-events: none; left: 0; right: 56px; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.hover-card { position: absolute; pointer-events: none; left: 0; right: 56px; display: flex; flex-direction: column;
+  gap: 8px; padding: 12px; background: var(--orca-card); border: 1px solid var(--orca-border); border-radius: 10px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 16%); }
 .hc-title { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
 .field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; overflow-wrap: anywhere; }
 .field .label { font-size: 11px; font-weight: 600; color: var(--orca-muted-foreground); }
-.emoji-button, .hover-emoji { pointer-events: auto; right: 12px; }
-.emoji-button { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border-radius: 6px;
-  color: var(--orca-muted-foreground); box-shadow: 0 2px 8px rgb(0 0 0 / 16%); }
-.emoji-button[aria-expanded="true"] { background: var(--rs-ring); color: var(--orca-foreground); }
+.emoji-button, .hover-emoji { position: absolute; pointer-events: auto; height: 28px; border: 0; border-radius: 6px;
+  background: linear-gradient(var(--rs-ring), var(--rs-ring)), var(--orca-card); }
+.emoji-button { right: 12px; width: 28px; display: grid; place-items: center; padding: 0; color: var(--orca-muted-foreground); }
+.emoji-button[aria-expanded="true"] { background: var(--orca-card); color: var(--orca-foreground); }
 .round.hovered .ago { visibility: hidden; }
-.hover-emoji { width: 40px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; }
-.pick { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; }
-.pick:hover { background: var(--orca-accent); }
-.pick[aria-pressed="true"] { background: var(--rs-ring); box-shadow: inset 0 0 0 1px var(--orca-border); }
-.pick img { width: 18px; height: 18px; display: block; }
+/* From the row's body (after the 20px rail and its 10px gap) to 4px short of the button. */
+.hover-emoji { left: 30px; right: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; }
+.pick { width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: none; }
+.pick:hover { background: color-mix(in srgb, var(--orca-card) 50%, transparent); }
+.pick[aria-pressed="true"] { background: var(--orca-card); }
+.pick img { width: 16px; height: 16px; display: block; }
 
 .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border-radius: 10px;
   background: var(--orca-background); border: 1px solid var(--orca-border); }

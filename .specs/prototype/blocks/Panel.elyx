@@ -147,7 +147,7 @@ export pinNote = frame {
 // 一句话概括压成一行，右侧是“多久以前”。打过表情时，表情徽标在第二行。
 // 第一行去掉 roundUp、最后一行去掉 roundDown，竖线就只连在圆之间。
 export round = frame {
-  doc: "悬停或键盘聚焦时显示摘要卡和表情列（见 HoverDown、HoverUp），没有点击展开。当前一轮：实心圆、反色数字、标题加粗。",
+  doc: "悬停或键盘聚焦时显示摘要卡和表情按钮（见 HoverDown、HoverUp），没有点击展开。当前一轮：实心圆、反色数字、标题加粗。",
   left: 0px,
   top: 400px,
   width: 328px,
@@ -559,121 +559,114 @@ export hoverCard = frame {
   }
 }
 
-// 点表情按钮后展开的表情列：7 个开关竖排，贴在面板右边缘，点一下切换，选中的带底色。
-export emojiColumn = frame {
-  doc: "从表情按钮展开：默认在按钮下方，下方放不下就在上方。再点按钮、换到别的行或指针离开该行后收起。图片 alt 写含义（问题、重要、完成、否决、喜欢、庆祝、收藏）。",
+// 点表情按钮后展开的表情条：7 个开关横排，盖住该行的摘要那一条，底色与悬停行一致；选中的是面板底色的小块，点一下切换。
+export emojiStrip = frame {
+  doc: "从表情按钮向左横向展开，占据该行摘要（标题和时间）的位置，与按钮同高、并排。再点按钮、换到别的行或指针离开该行后收起。图片 alt 写含义（问题、重要、完成、否决、喜欢、庆祝、收藏）。",
   left: 0px,
   top: 1300px,
-  width: 40px,
-  layout: {stack: {direction: .column, align-items: .center, item-gap: 2px}},
-  fill: T.theme.surface,
-  border: T.theme.border,
-  shadow: {
-    drop-shadow: {
-      color: rgb(0%, 0%, 0%, 16.0784%),
-      offset: point(0px, 6px),
-      blur-radius: 18px
-    }
-  },
-  corner-radius: 10px,
-  padding: 4px,
+  width: 266px,
+  height: 28px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  fill: T.theme.accent-soft,
+  corner-radius: 6px,
+  padding: [1px, 6px],
   children: [pickQ, pickBang, pickOk, pickNo, pickHeart, pickParty, pickStar],
 
   pickQ = frame {
-    width: 32px,
-    height: 32px,
+    width: 24px,
+    height: 24px,
     layout: {stack: {justify-content: .center, align-items: .center}},
-    fill: T.theme.accent-soft,
-    corner-radius: 6px,
+    fill: T.theme.surface,
+    corner-radius: 4px,
     children: pickQEmoji,
 
     pickQEmoji = asset {
-      width: 18px,
-      height: 18px,
+      width: 16px,
+      height: 16px,
       contents: emQ
     }
   }
 
   pickBang = frame {
-    width: 32px,
-    height: 32px,
+    width: 24px,
+    height: 24px,
     layout: {stack: {justify-content: .center, align-items: .center}},
-    corner-radius: 6px,
+    corner-radius: 4px,
     children: pickBangEmoji,
 
     pickBangEmoji = asset {
-      width: 18px,
-      height: 18px,
+      width: 16px,
+      height: 16px,
       contents: emBang
     }
   }
 
   pickOk = frame {
-    width: 32px,
-    height: 32px,
+    width: 24px,
+    height: 24px,
     layout: {stack: {justify-content: .center, align-items: .center}},
-    corner-radius: 6px,
+    corner-radius: 4px,
     children: pickOkEmoji,
 
     pickOkEmoji = asset {
-      width: 18px,
-      height: 18px,
+      width: 16px,
+      height: 16px,
       contents: emOk
     }
   }
 
   pickNo = frame {
-    width: 32px,
-    height: 32px,
+    width: 24px,
+    height: 24px,
     layout: {stack: {justify-content: .center, align-items: .center}},
-    corner-radius: 6px,
+    corner-radius: 4px,
     children: pickNoEmoji,
 
     pickNoEmoji = asset {
-      width: 18px,
-      height: 18px,
+      width: 16px,
+      height: 16px,
       contents: emNo
     }
   }
 
   pickHeart = frame {
-    width: 32px,
-    height: 32px,
+    width: 24px,
+    height: 24px,
     layout: {stack: {justify-content: .center, align-items: .center}},
-    corner-radius: 6px,
+    corner-radius: 4px,
     children: pickHeartEmoji,
 
     pickHeartEmoji = asset {
-      width: 18px,
-      height: 18px,
+      width: 16px,
+      height: 16px,
       contents: emHeart
     }
   }
 
   pickParty = frame {
-    width: 32px,
-    height: 32px,
+    width: 24px,
+    height: 24px,
     layout: {stack: {justify-content: .center, align-items: .center}},
-    corner-radius: 6px,
+    corner-radius: 4px,
     children: pickPartyEmoji,
 
     pickPartyEmoji = asset {
-      width: 18px,
-      height: 18px,
+      width: 16px,
+      height: 16px,
       contents: emParty
     }
   }
 
   pickStar = frame {
-    width: 32px,
-    height: 32px,
+    width: 24px,
+    height: 24px,
     layout: {stack: {justify-content: .center, align-items: .center}},
-    corner-radius: 6px,
+    corner-radius: 4px,
     children: pickStarEmoji,
 
     pickStarEmoji = asset {
-      width: 18px,
-      height: 18px,
+      width: 16px,
+      height: 16px,
       contents: emStar
     }
   }
@@ -681,21 +674,13 @@ export emojiColumn = frame {
 
 // 悬停一行时出现在该行右端（盖住“多久以前”）的表情按钮。
 export emojiButton = frame {
-  doc: "点一下展开表情列（见 PickDown），再点收起；展开时按钮带底色。",
+  doc: "点一下向左横向展开表情条，占据该行摘要的位置（见 PickRow），再点收起。按钮与悬停行同色、无边框；展开时变成面板底色，与选中的表情一致。",
   left: 0px,
   top: 1600px,
   width: 28px,
   height: 28px,
   layout: {stack: {justify-content: .center, align-items: .center}},
-  fill: T.theme.surface,
-  border: T.theme.border,
-  shadow: {
-    drop-shadow: {
-      color: rgb(0%, 0%, 0%, 16.0784%),
-      offset: point(0px, 2px),
-      blur-radius: 8px
-    }
-  },
+  fill: T.theme.accent-soft,
   corner-radius: 6px,
   children: emojiButtonIcon,
 
