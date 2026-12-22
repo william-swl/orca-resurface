@@ -84,7 +84,8 @@ export function readFocusedSession(dataDir: string): FocusedSession | null {
 export function watchFocusedSession(
   dataDir: string,
   onChange: (focus: FocusedSession | null) => void,
-  delayMs = 100
+  // One SQLite write fires several events at once; a zero delay merges them without waiting.
+  delayMs = 0
 ): { current: () => FocusedSession | null; dispose: () => void } {
   let focus: FocusedSession | null = null
   let last = 'null'
