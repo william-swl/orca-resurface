@@ -4,9 +4,6 @@ import type { Language } from './types'
 
 const en = {
   loading: 'Loading session',
-  topicLabel: 'Topic',
-  sessionMeta_one: '{rounds} round',
-  sessionMeta_other: '{rounds} rounds',
   branchedFrom: 'Branched from “{title}” at round {n}',
   notesTitle: 'Pinned note',
   notesBadge: 'Yours · never overwritten by AI',
@@ -45,9 +42,6 @@ export type MessageKey = keyof typeof en
 
 const zh: Record<MessageKey, string> = {
   loading: '正在加载会话',
-  topicLabel: '会话主题',
-  sessionMeta_one: '共 {rounds} 轮',
-  sessionMeta_other: '共 {rounds} 轮',
   branchedFrom: '从「{title}」第 {n} 轮分出',
   notesTitle: '置顶备注',
   notesBadge: '手写 · AI 不会覆盖',

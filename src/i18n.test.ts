@@ -15,9 +15,9 @@ test('placeholders match between languages', () => {
 test('t fills params and picks singular or plural', () => {
   assert.equal(t('en', 'branchedFrom', { title: 'Fix', n: 3 }), 'Branched from “Fix” at round 3')
   assert.equal(t('zh', 'branchedFrom', { title: 'Fix', n: 3 }), '从「Fix」第 3 轮分出')
-  assert.equal(t('en', 'sessionMeta', { count: 1, rounds: 1 }), '1 round')
-  assert.equal(t('en', 'sessionMeta', { count: 6, rounds: 6 }), '6 rounds')
-  assert.equal(t('zh', 'sessionMeta', { count: 6, rounds: 6 }), '共 6 轮')
+  assert.equal(t('en', 'daysAgo', { count: 1, n: 1 }), '1 day ago')
+  assert.equal(t('en', 'daysAgo', { count: 6, n: 6 }), '6 days ago')
+  assert.equal(t('zh', 'daysAgo', { count: 6, n: 6 }), '6 天前')
 })
 
 test('ago rounds down to just now, minutes, hours, then days', () => {

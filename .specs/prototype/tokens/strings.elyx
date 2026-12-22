@@ -3,11 +3,8 @@ import "./strings-en.elyx" as en
 @variants(en.stringsEn)
 export strings = tokens {
   addBtn: "添加",
-  goalLabel: "会话主题",
   goalGit: "修复重复备注",
-  sessionMetaGit: "共 6 轮 · 2 分钟前",
-  sessionMetaWork: "共 7 轮 · 刚刚",
-  branchMeta: "从「修复重复备注」第 3 轮分出 · 共 4 轮",
+  branchMeta: "从「修复重复备注」第 3 轮分出",
   secNotes: "置顶备注",
   notesBadge: "手写 · AI 不会覆盖",
   note1: "ID 不同的两条备注都要保留。",
@@ -38,5 +35,12 @@ export strings = tokens {
   retry: "重试",
   noSession: "没有活跃会话",
   noSessionBody: "启动一个 Agent 会话，Resurface 会按轮记录历程。",
-  recheck: "重新检测"
+  recheck: "重新检测",
+  lt15: "把幂等写入抽成公共函数",
+  lt16: "补上并发保存的回归测试",
+  lt17: "清理迁移脚本里的重复逻辑",
+  lt18: "文档补充备注去重规则",
+  lt19: "复查：其它表单是否同样问题",
+  lt20: "设置页表单也改为幂等写入",
+  agoH: "1 小时前"
 }

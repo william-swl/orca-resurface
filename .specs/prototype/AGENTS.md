@@ -9,5 +9,5 @@ summaries and make the next action easy to find in a narrow sidebar.
 - Keep small UI elements in `controls/` and shared styles in `tokens/`.
 - Store images in `resources/assets/` and fonts in `resources/fonts/`.
 
-Check new layouts against the Orca components used in `../src/panel.tsx`.
+Check new layouts against the html panel in `../src/panel.ts` and `../src/panel-style.ts`.
 Render changed screens and run `elyx diagnostics` from this directory.

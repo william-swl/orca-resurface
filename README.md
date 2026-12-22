@@ -7,9 +7,9 @@
 - **Round timeline**: a straight line, one row per finished turn: its number, a one-line summary and how long ago. Press a row to see what you asked and the result.
 - **Reactions**: mark any round with ❓ ❗ ✅ ❌ ❤️ 🎉 ⭐ from its opened row; they show as small badges under the summary.
 - **Branches follow along**: after you branch from a reply in Orca, the new session starts with the rounds up to that reply (reactions included) and the pinned notes, then records on its own. The header says which session and round it came from (Claude sessions).
-- **Long sessions**: every round keeps its own row; nothing is merged.
+- **Long sessions**: every round keeps its own row; nothing is merged. Only the timeline scrolls (the header, topic and notes stay put), and it opens at the current round whenever you switch sessions.
 - **Human notes, never overwritten by AI**: a pinned note for the whole session.
-- **No status badge**: while the agent works, the last timeline node shows Orca's spinner. There are no manual marks; a pinned note is how you flag a session for later.
+- **No status badge**: while the agent works, the last timeline node shows a spinner. There are no manual marks; a pinned note is how you flag a session for later.
 - **Zero-config summarizer**: reuses your signed-in local CLI (`claude`, `gemini`, or `codex`) in headless mode, with optional OpenAI-compatible API settings. With the summarizer off, a round records your question and the agent's reply as they are.
 - **Summarizer settings (global)**: choose the CLI (`cliTool`), its model (`cliModel`, empty = CLI default) and effort (`cliEffort`, claude/codex only), and a proxy URL (`proxyUrl`) applied only to the CLI child process. Summarizer runs do not leave sessions behind (`claude --no-session-persistence`, `codex --ephemeral`).
 - **Language**: English by default; set `language` to `zh` in the plugin settings for Chinese.
@@ -22,21 +22,28 @@ Orca does not expose a per-turn transcript, so Resurface reads the agent's own s
 
 ## Local Development & Testing
 
+The panel is an `html` panel (`src/panel-main.ts`), tested in a real DOM with [happy-dom](https://github.com/capricorn86/happy-dom), a test-only dependency the plugin does not need at runtime.
+
 ```bash
-# Validate manifest and run tests
+# Once per clone: test dependency, and the hook that versions every commit
+npm install
+git config core.hooksPath .githooks
+
+# Validate manifest and run tests (Node 22)
 orca plugin validate .
 orca plugin test .
-orca plugin check .
 
 # Load directly into Orca for live use / development
 orca plugin dev load .
 orca plugin open resurface
 ```
 
+**Versions**: every commit raises the patch version (`0.1.4` → `0.1.5`) in `orca-plugin.json` and `src/version.ts`, shown at the top right of the panel. For a minor or major release, change the version in `orca-plugin.json` yourself; that commit keeps it. Amending a commit counts as another commit.
+
 ## Publishing to GitHub / Orca Directory
 
 1. Push this repo to GitHub and add the `orca-plugin` topic (`gh repo edit --add-topic orca-plugin`).
-2. Tag a release matching `orca-plugin.json`: `git tag v0.1.0 && git push origin v0.1.0`.
+2. Tag a release matching `orca-plugin.json`: `git tag v0.1.5 && git push origin v0.1.5`.
 3. Install anywhere via `orca plugin install <owner>/orca-resurface`.
 
 ## Credits

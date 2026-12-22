@@ -16,7 +16,7 @@
 
 ## 技术栈
 
-Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 OpenAI 兼容 API 做摘要；设计源为 `.specs/prototype/`（Elyx）。
+Orca trusted-worker 插件，TypeScript；面板是 `html` 面板（纯 DOM，无框架，`src/panel.ts` + `src/panel-style.ts`，入口 `src/panel-main.ts`），面板测试用 happy-dom（仅开发依赖）；本地 CLI 或 OpenAI 兼容 API 做摘要；设计源为 `.specs/prototype/`（Elyx）。
 
 ## 心智模型与数据
 
@@ -32,25 +32,27 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - **不合并**：长会话的每一轮都单独一行，按时间往下排；不再让 AI 把最早一段合并成一行（2026-12-22 删除）。
 - **人工内容**：会话级置顶备注 + 轮次表情，AI 永不改写。
 
-## 交互规格（原型 v0.1.0，已确认并已实现）
+## 交互规格（原型 v0.1.x，已确认并已实现）
 
-原型：`.specs/prototype/screens/SessionCard.elyx`，7 个屏：就绪、轮次展开、进行中、分支会话、出错、无记录、无会话。画布默认中文，上排浅色、下排深色（`*Dark`）；英文用 `--context lang=en`。
+原型：`.specs/prototype/screens/SessionCard.elyx`，8 个屏：就绪、轮次展开、进行中、分支会话、出错、无记录、无会话、长会话（滚动）。画布默认中文，上排浅色、下排深色（`*Dark`）；英文用 `--context lang=en`。
 
 ### 信息层级（自上而下）
 
-1. 头部：品牌 + 工作区/分支。
-2. 会话主题（大标题）+ 一行“共 N 轮 · 多久以前”；分支会话为“从「X」第 N 轮分出 · 共 M 轮”。
+1. 头部一行：左“工作区 / 分支”（过长截断），右小号灰字“Resurface v版本号”。
+2. 会话主题（大标题，只有标题，没有“会话主题”标签和轮数/时间）；分支会话在标题下加一行“从「X」第 N 轮分出”。
 3. 置顶备注（琥珀色）。
 4. **会话历程时间线**（主体）：左侧圆点和竖线贯穿各行；每轮一行：方框里的轮次数字 + 单行概括（超长截断）+ 右侧“多久以前”；打过表情的轮次在第二行显示表情徽标。当前轮的圆点和概括加重；进行中的一轮圆点换成转圈，文字“进行中…”。
 
 ### 时间线交互
 
 - 点一行：展开卡片，显示“你问 / 结论”和一排 7 个表情开关；再点卡片标题行收起。同一时刻只展开一轮。
-- 没有悬浮卡、定位按钮、改挂：组件面板没有悬浮事件和弹层；插件拿不到“滚动到某条消息”的能力。
+- 只有会话历程列表滚动，头部、主题、置顶备注、出错卡固定在上方；列表占满剩余高度。
+- 定位：面板打开或切换到另一个会话（`record.key` 变化）时，列表滚到底，也就是当前轮次（有进行中的一轮就是那一行）。渲染完立即滚一次，下一帧再滚一次（页面隐藏或布局未定时）。同一会话里的更新不动用户的滚动位置。
+- 没有悬浮提示、悬浮卡、定位按钮、改挂（用户决定不加）。
 
 ### “多久以前”
 
-插件自己按插件语言格式化（`ago`，`src/i18n.ts`，有单测），向下取整：不到 1 分钟“刚刚”，不到 1 小时“N 分钟前”，不到 1 天“N 小时前”，否则“N 天前”。每次渲染按当时时间计算，面板重新可见时（`ctx.visible`）重绘一次，不用定时器。不用 Orca 的 `RelativeTime`：它跟随 Orca 界面语言而非插件语言。
+插件自己按插件语言格式化（`ago`，`src/i18n.ts`，有单测），向下取整：不到 1 分钟“刚刚”，不到 1 小时“N 分钟前”，不到 1 天“N 小时前”，否则“N 天前”。每次渲染按当时时间计算；页面重新可见（`visibilitychange`）或鼠标移入面板时重绘一次，不用定时器。不用 Orca 的 `RelativeTime`：它跟随 Orca 界面语言而非插件语言。
 
 ### 其他状态
 
@@ -76,17 +78,20 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - 数据源：读 agent 自己的会话记录文件（Claude `~/.claude/projects/*/<sessionId>.jsonl`、Codex `~/.codex/sessions/**/rollout-*<sessionId>.jsonl`、Orca 里的 Antigravity `<userData>/agy-sessions/*/brain/<sessionId>/.system_generated/logs/transcript_full.jsonl`：`USER_INPUT`/`USER_EXPLICIT` 取 `<USER_REQUEST>` 内文为提问，最后一条有正文的 `PLANNER_RESPONSE` 为回复；`transcript.jsonl` 会截断正文，只作后备），只读当前会话；不再读终端（会话关联的终端常是普通 shell，不含对话）。每条提问一轮，不再有“短回合跳过”；仍在回答中的最后一条提问不记；首次接入的长会话只记最近 12 条；`blocked` 视为回合中途；启动时 Orca 上报的空闲会话不触发记录。其他 agent 暂不支持，面板显示原因。已去掉 `terminal:read` 能力。
 - 面板不再显示状态徽标和底部环境行（分支/未提交文件数）；置顶备注输入框占满一行、无占位文字，「添加」按钮在最右。
 - 不再请求 `terminal:send`、`workspace:write`；已删会话列表索引，旧版布局的记录视为无记录。v0.1.0 起轮次必须带 `reactions`，分叉版的记录（连同其置顶备注）也视为无记录，按记录文件重新记录（首次接入只记最近 12 条），不做迁移。
-- 时间线轨道：Orca 的 `Code` 会吞掉换行，字符轨道不可用；面板每行左侧用固定宽度 `Box` 画竖线（带色边框，`background` 只是淡色底），首行无上半段、末行无下半段，文字字符 `●`/`○` 画点。
-- 表情的组件限制（2026-12-22 实测）：`Badge`、`Button`、`Link` 只能放文字；`Image` 只认插件内的 PNG（SVG 判为无效）。所以 `assets/emoji/` 里放 72px PNG（由 Twemoji 官方 SVG 转换）；第二行徽标是带边框圆角的 `Box` 包 14px `Image`；展开卡里每个开关是 `List` > `ListItem`（`onPress`，选中用 `current`）包 18px `Image`。`ListItem` 没有悬停提示，含义写在图片 `alt`（选中时加“已选”）。
+- 面板从 components 改为 html（2026-12-22，用户决定）：components 面板没有“滚动到某一行”的能力，滚动区打开时总在顶部。两种面板的执行级别要求、权限、审核相同；代价是主题和对比度自己负责，`orca/testing` 的 `mount` 与 `orca plugin check` 只支持 components，所以面板测试改用 happy-dom，check 场景删除，真机用 `orca plugin shot` 对照。
+- html 面板实测（Orca 1.4.318）：`.ts` 入口和插件内相对 import 由 Orca 逐个转译加载（不能 import npm 包和 .css，样式写成字符串注入）；页面地址在 `src/` 下，资源写 `../assets/...`；`<html>` 带 `light`/`dark` class，共 22 个 `--orca-*` 变量（background、foreground、card、muted、border、primary、accent、ring、font-sans 等，没有 warning/success 色调）。轨道、备注琥珀、出错红用原型 token 自定义（`panel-style.ts`，深浅各一套）。`whenHidden: "keep"` 需要 `engines.orca >= 1.4.291`。滚动容器末尾的 padding 不一定算进可滚动高度，底部留白用 `::after` 占位。
+- 时间线轨道用 CSS 画：每行左侧 16px 栏，`up`/`down` 两段竖线（首行无上半段、末行无下半段），过去轮次灰点，当前轮实心带环，进行中转圈。表情用 `assets/emoji/` 里的 Twemoji PNG（72px）：徽标 14px，展开卡开关 18px，开关是 `button[aria-pressed]`，图片 `alt` 为表情名。
+- 版本号：每次提交由 `.githooks/pre-commit` 把 `orca-plugin.json` 的 patch 加 1，并同步 `src/version.ts`（面板右上角显示）；这次提交已经手动改过版本号就保留手动的版本，version.ts 照样同步。每个克隆执行一次 `git config core.hooksPath .githooks`。amend 也算一次提交。规则有测试（`src/version.test.ts`，在临时仓库里跑钩子）。
 - 面板跟随 Orca 原生 agent 会话标签页（`src/orca-focus.ts`）：插件 API 没有标签页焦点，`workspace.changed` 只在工作区或终端列表变化时发出，且不允许轮询。worker 只读打开 Orca 自己的状态库（`<userData>/profiles/<activeProfileId>/profile-state.db`：`activeWorktreeId` → `activeGroupIdByWorktree` → `tabGroups[].activeTabId` → `unifiedTabs[]`，`contentType: "agent-session"` 的 `entityId` 是 Orca 会话 id），再经 `<userData>/agent-session-domain.db` 的 `agent_session_records.adopted_native_id` 换成 agent 自己的会话 id（记录文件名），`provider` 为 agent 类型。焦点分三态：agent 会话、无会话（终端/浏览器/文件等标签页，或新会话的 agent 尚未启动，此时还没有 agent 会话 id）、读不到。只在同一工作区（文件夹相同，或 `agents.list` 里有它）时采用；文件夹工作区的 Orca id 是 `folder:<id>`，路径取自 `profile-state.db` 的 `folderWorkspaces` 文档。无会话时面板显示「没有活跃会话」，不再退到最近活动的会话；读不到（库缺失、结构不符）或焦点属于别的工作区（切工作区后 Orca 写盘前的约 1 秒）时沿用原逻辑（列表第一个终端，再退到最近有状态变化的 agent）。新会话的 agent 会话 id 写在 `agent-session-domain.db`，不在被监听的文件里，所以每次组装状态都重读焦点；agent 启动时的 `agent.status.changed` 会触发组装。按 Orca 1.4.316 的表结构实现。
 - 监听方式：切换标签页写进 `profile-state.db-wal`。macOS 上目录监听（FSEvents）收不到 WAL 追加，所以直接监听 `-wal` 文件（kqueue），目录监听只负责 `-wal` 被重建时重新挂上；忽略 `-shm`（读库会碰它，会自我触发）。同一轮事件合并（`setTimeout 0`），结果变了才推送 `resurface.updated`。面板不再定时请求。
 - 切换延迟实测（2026-12-22）：Orca 在点击约 1155ms 后才把标签页写盘（渲染进程去抖 150ms，主进程再延迟约 1s），插件侧（读库 + 组装 + 推送）约 4ms。剩下的延迟来自 Orca 写盘时机，插件无法消除。Orca 运行时的 `session.tabs.list` / `session.tabs.subscribe` 能拿到内存里的实时标签页，但订阅只开放给配对设备的流式通道，且需要 Orca 的主认证令牌（`orca-runtime.json`），会绕过插件权限体系，不采用。根治要靠 Orca 在插件 API 里提供聚焦标签页。
-- 测试需要 Node ≥ 22.13（`node:sqlite`）：`orca plugin test` 用 PATH 里的 `node`（在空目录里探测，项目内的 mise 配置不生效），本机默认 Node 20 时用 `MISE_NODE_VERSION=22 orca plugin test .`（`check` 同理）。Orca 自己的运行时是 Node 24。
+- 测试需要 Node ≥ 22.13（`node:sqlite`）和 `npm install`（happy-dom）：`orca plugin test` 用 PATH 里的 `node`（在空目录里探测，项目内的 mise 配置不生效），本机默认 Node 20 时用 `MISE_NODE_VERSION=22 orca plugin test .`。Orca 自己的运行时是 Node 24。
 
 ## 里程碑
 
 - [x] 原型 v3：分叉时间线、节点展开、改挂、折叠、各状态，深浅色 + 中英文（已被 v0.1.0 取代）
 - [x] v0.1.0：线性时间线、每轮一行（方框编号 + 单行概括 + 多久以前）、轮次表情（Twemoji）、分支同步；原型已确认；模型/面板/worker/i18n 有测试；真机深色截图对照原型（浅色需 Orca 窗口最小化才能截，未截）
+- [x] v0.1.x：html 面板，只有会话历程滚动、切换会话时定位到当前轮次；头部一行带版本号；主题区只留标题；每次提交自动加 patch 版本；原型 8 屏已确认；面板 DOM 测试与钩子测试；真机深色截图对照（浅色同样未截）
 - [ ] 真机验证分支同步：在 Orca 里「从此回复创建分支」，确认新会话带上分支点之前的轮次、表情和置顶备注
-- [ ] CI（GitHub Actions）：测试依赖 Orca 自带的 `orca plugin test`/`check`/`types`，Linux runner 上没有；需要 Orca 提供可安装的类型包或 CLI 后再接入
-- [ ] 产品语言与主题：语言走插件设置 `language`（默认 en）；主题由 Orca 组件跟随 Orca，无需额外实现
+- [ ] CI（GitHub Actions）：测试依赖 Orca 自带的 `orca plugin test`/`types`，Linux runner 上没有；需要 Orca 提供可安装的类型包或 CLI 后再接入
+- [ ] 产品语言与主题：语言走插件设置 `language`（默认 en）；主题由 html 面板经 `--orca-*` 变量和 `light`/`dark` class 跟随 Orca

@@ -2,10 +2,10 @@
   "manifestVersion": 2,
   "id": "resurface",
   "name": "Resurface",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Session memory for Orca: a timeline of every round with reactions, pinned human notes, and branches that carry their history along.",
   "engines": {
-    "orca": ">=1.4.248"
+    "orca": ">=1.4.291"
   },
   "execution": "trusted-worker",
   "pluginApi": 1,
@@ -16,8 +16,9 @@
         "id": "resurface",
         "title": "Resurface",
         "icon": "layers",
-        "entry": "src/panel.tsx",
-        "ui": "components"
+        "entry": "src/panel-main.ts",
+        "ui": "html",
+        "whenHidden": "keep"
       }
     ],
     "events": [

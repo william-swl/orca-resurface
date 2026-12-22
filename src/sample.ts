@@ -1,4 +1,4 @@
-// Shared fixture for panel tests and `orca plugin check` scenarios: the prototype's example session.
+// Shared fixture for panel tests: the prototype's example session.
 // Times are relative to when it is built, so "how long ago" reads the same on every run.
 import type { ResurfaceSettings, Round, SessionRecord } from './types'
 

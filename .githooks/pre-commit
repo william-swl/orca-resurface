@@ -1,0 +1,27 @@
+#!/bin/sh
+# Every commit raises the patch version (0.1.4 -> 0.1.5) in orca-plugin.json, and src/version.ts
+# follows it. A commit that already changes the version (a minor or major bump by hand) keeps
+# that version; src/version.ts still follows.
+# Set up once per clone: git config core.hooksPath .githooks
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+version_of() { sed -n 's/^  "version": "\([0-9]*\.[0-9]*\.[0-9]*\)",$/\1/p'; }
+
+staged=$(git show :orca-plugin.json | version_of)
+before=$(git show HEAD:orca-plugin.json 2>/dev/null | version_of || true)
+if [ -z "$staged" ]; then
+  echo 'pre-commit: no "version" line found in orca-plugin.json' >&2
+  exit 1
+fi
+
+tmp=$(mktemp)
+if [ -n "$before" ] && [ "$staged" != "$before" ]; then
+  next=$staged
+else
+  next=$(echo "$staged" | awk -F. '{ printf "%d.%d.%d", $1, $2, $3 + 1 }')
+  sed "s/^  \"version\": \"$staged\",\$/  \"version\": \"$next\",/" orca-plugin.json > "$tmp" && cat "$tmp" > orca-plugin.json
+fi
+sed "s/^export const VERSION = '.*'\$/export const VERSION = '$next'/" src/version.ts > "$tmp" && cat "$tmp" > src/version.ts
+rm -f "$tmp"
+git add orca-plugin.json src/version.ts

@@ -5,11 +5,8 @@ file {}
 
 export stringsEn = tokens : base.strings {
   addBtn: "Add",
-  goalLabel: "Topic",
   goalGit: "Fix duplicate notes",
-  sessionMetaGit: "6 rounds · 2 min ago",
-  sessionMetaWork: "7 rounds · just now",
-  branchMeta: "Branched from “Fix duplicate notes” at round 3 · 4 rounds",
+  branchMeta: "Branched from “Fix duplicate notes” at round 3",
   secNotes: "Pinned note",
   notesBadge: "Yours · never overwritten by AI",
   note1: "Keep both notes if their IDs differ.",
@@ -40,5 +37,12 @@ export stringsEn = tokens : base.strings {
   retry: "Retry",
   noSession: "No active session",
   noSessionBody: "Start an agent session and Resurface records its history round by round.",
-  recheck: "Check again"
+  recheck: "Check again",
+  lt15: "Pull idempotent write into a helper",
+  lt16: "Add regression test for parallel saves",
+  lt17: "Remove duplicate logic in migration",
+  lt18: "Document the note dedup rule",
+  lt19: "Check other forms for the same bug",
+  lt20: "Settings form uses idempotent write too",
+  agoH: "1 hr ago"
 }

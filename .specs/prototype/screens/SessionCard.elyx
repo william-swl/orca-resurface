@@ -2,7 +2,7 @@ import "../tokens/theme.elyx" as T
 import "../tokens/strings.elyx" as S
 import "../blocks/Panel.elyx" as P
 
-// 状态：已确认（v0.1.0 线性时间线）
+// 状态：已确认（v0.1.x：html 面板、顶栏一行带版本号、主题区只留标题、会话历程局部滚动）
 // 默认中文；上排浅色、下排深色（顶层 @with-context）。英文：--context lang=en
 // 配色对齐 Orca 本体：主色=前景色（单色），边框/侧栏为前景色混合。
 // 会话历程是纯线性的：每轮一行，按时间顺序；没有自动分叉与改挂。
@@ -21,10 +21,6 @@ Ready = frame {
   rTopic = frame : P.topic {
     topicText {
       contents: S.strings.goalGit
-    }
-
-    topicMeta {
-      contents: S.strings.sessionMetaGit
     }
   }
 
@@ -238,10 +234,6 @@ ReadyDark = frame {
     topicText {
       contents: S.strings.goalGit
     }
-
-    topicMeta {
-      contents: S.strings.sessionMetaGit
-    }
   }
 
   rPin = frame : P.pinNote {
@@ -454,10 +446,6 @@ RoundExpanded = frame {
     topicText {
       contents: S.strings.goalGit
     }
-
-    topicMeta {
-      contents: S.strings.sessionMetaGit
-    }
   }
 
   ePin = frame : P.pinNote {
@@ -638,10 +626,6 @@ RoundExpandedDark = frame {
     topicText {
       contents: S.strings.goalGit
     }
-
-    topicMeta {
-      contents: S.strings.sessionMetaGit
-    }
   }
 
   ePin = frame : P.pinNote {
@@ -821,10 +805,6 @@ Working = frame {
   wTopic = frame : P.topic {
     topicText {
       contents: S.strings.goalGit
-    }
-
-    topicMeta {
-      contents: S.strings.sessionMetaWork
     }
   }
 
@@ -1026,10 +1006,6 @@ WorkingDark = frame {
   wTopic = frame : P.topic {
     topicText {
       contents: S.strings.goalGit
-    }
-
-    topicMeta {
-      contents: S.strings.sessionMetaWork
     }
   }
 
@@ -1234,7 +1210,7 @@ Branched = frame {
     }
 
     topicMeta {
-      contents: S.strings.branchMeta
+      display: .visible
     }
   }
 
@@ -1394,7 +1370,7 @@ BranchedDark = frame {
     }
 
     topicMeta {
-      contents: S.strings.branchMeta
+      display: .visible
     }
   }
 
@@ -1551,10 +1527,6 @@ Failed = frame {
   xTopic = frame : P.topic {
     topicText {
       contents: S.strings.goalGit
-    }
-
-    topicMeta {
-      contents: S.strings.sessionMetaGit
     }
   }
 
@@ -1764,10 +1736,6 @@ FailedDark = frame {
     topicText {
       contents: S.strings.goalGit
     }
-
-    topicMeta {
-      contents: S.strings.sessionMetaGit
-    }
   }
 
   xErr = frame : P.errorCard {}
@@ -1976,10 +1944,6 @@ EmptyTimeline = frame {
     topicText {
       contents: S.strings.goalGit
     }
-
-    topicMeta {
-      contents: S.strings.sessionMetaGit
-    }
   }
 
   mEmpty = frame {
@@ -2047,10 +2011,6 @@ EmptyTimelineDark = frame {
   mTopic = frame : P.topic {
     topicText {
       contents: S.strings.goalGit
-    }
-
-    topicMeta {
-      contents: S.strings.sessionMetaGit
     }
   }
 
@@ -2188,6 +2148,1080 @@ NoSessionDark = frame {
       font-size: 12,
       font-family: "Inter",
       font-style: "Bold"
+    }
+  }
+}
+
+LongSession = frame {
+  doc: "长会话（20 轮）：只有会话历程在内部滚动，切换到该会话时已滚到当前轮次。",
+  left: 4900px,
+  top: 0px,
+  width: 360px,
+  height: 640px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [lHead, lTopic, lPin, lScroll],
+
+  lHead = frame : P.panelHead {}
+
+  lTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+  }
+
+  lPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
+    }
+  }
+
+  lScroll = frame {
+    doc: "只有这一块滚动；上方顶栏、主题、备注固定。打开面板或切换会话时滚到当前轮次（进行中那一行，没有就最后一轮）。同一会话来了新轮次，不打断正在看的位置。",
+    width: 336px,
+    height: 338px,
+    layout: {stack: {direction: .column, justify-content: .end}},
+    overflow: .clip,
+    children: [lList, lBar],
+
+    lList = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      children: [
+        l1,
+        l2,
+        l3,
+        l4,
+        l5,
+        l6,
+        l7,
+        l8,
+        l9,
+        l10,
+        l11,
+        l12,
+        l13,
+        l14,
+        l15,
+        l16,
+        l17,
+        l18,
+        l19,
+        l20
+      ],
+
+      l1 = frame : P.round {
+        roundRail {
+          roundUp {
+            display: .none
+          }
+        }
+
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "1"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t1
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l2 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "2"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t2
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l3 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "3"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t3
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l4 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "4"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t4
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l5 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "5"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t5
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l6 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "6"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t6
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l7 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "7"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.tb4
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l8 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "8"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t1
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l9 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "9"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t2
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l10 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "10"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t3
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l11 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "11"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t4
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l12 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "12"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t5
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l13 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "13"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t6
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l14 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "14"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.tb4
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      l15 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "15"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt15
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago1
+            }
+          }
+        }
+      }
+
+      l16 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "16"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt16
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago2
+            }
+          }
+        }
+      }
+
+      l17 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "17"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt17
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago3
+            }
+          }
+        }
+      }
+
+      l18 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "18"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt18
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago4
+            }
+          }
+        }
+      }
+
+      l19 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "19"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt19
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago5
+            }
+          }
+        }
+      }
+
+      l20 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                fill[0].color: T.theme.text,
+                contents: "20"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt20,
+                font-style: "Bold"
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago6
+            }
+          }
+        }
+
+        roundRail {
+          roundDot {
+            border[0].color: T.theme.accent-soft,
+            fill[0].color: T.theme.text,
+            border[0].width: 3px,
+            left: 0px,
+            top: 8px,
+            width: 16px,
+            height: 16px,
+            corner-radius: 8px
+          }
+
+          roundDown {
+            display: .none
+          }
+        }
+      }
+    }
+
+    lBar = frame {
+      right: 0px,
+      bottom: 4px,
+      width: 4px,
+      height: 96px,
+      ignore-stack: .true,
+      fill: T.theme.rail,
+      corner-radius: 2px
+    }
+  }
+}
+
+@with-context(appearance="dark")
+LongSessionDark = frame {
+  left: 4900px,
+  top: 1300px,
+  width: 360px,
+  height: 640px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [ldHead, ldTopic, ldPin, ldScroll],
+
+  ldHead = frame : P.panelHead {}
+
+  ldTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+  }
+
+  ldPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
+    }
+  }
+
+  ldScroll = frame {
+    doc: "只有这一块滚动；上方顶栏、主题、备注固定。打开面板或切换会话时滚到当前轮次（进行中那一行，没有就最后一轮）。同一会话来了新轮次，不打断正在看的位置。",
+    width: 336px,
+    height: 338px,
+    layout: {stack: {direction: .column, justify-content: .end}},
+    overflow: .clip,
+    children: [ldList, ldBar],
+
+    ldList = frame {
+      width: 100%,
+      layout: {stack: {direction: .column}},
+      children: [
+        ld1,
+        ld2,
+        ld3,
+        ld4,
+        ld5,
+        ld6,
+        ld7,
+        ld8,
+        ld9,
+        ld10,
+        ld11,
+        ld12,
+        ld13,
+        ld14,
+        ld15,
+        ld16,
+        ld17,
+        ld18,
+        ld19,
+        ld20
+      ],
+
+      ld1 = frame : P.round {
+        roundRail {
+          roundUp {
+            display: .none
+          }
+        }
+
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "1"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t1
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld2 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "2"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t2
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld3 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "3"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t3
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld4 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "4"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t4
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld5 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "5"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t5
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld6 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "6"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t6
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld7 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "7"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.tb4
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld8 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "8"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t1
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld9 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "9"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t2
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld10 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "10"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t3
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld11 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "11"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t4
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld12 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "12"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t5
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld13 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "13"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.t6
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld14 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "14"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.tb4
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.agoH
+            }
+          }
+        }
+      }
+
+      ld15 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "15"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt15
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago1
+            }
+          }
+        }
+      }
+
+      ld16 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "16"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt16
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago2
+            }
+          }
+        }
+      }
+
+      ld17 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "17"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt17
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago3
+            }
+          }
+        }
+      }
+
+      ld18 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "18"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt18
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago4
+            }
+          }
+        }
+      }
+
+      ld19 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                contents: "19"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt19
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago5
+            }
+          }
+        }
+      }
+
+      ld20 = frame : P.round {
+        roundBody {
+          roundLine {
+            roundNum {
+              roundNumLabel {
+                fill[0].color: T.theme.text,
+                contents: "20"
+              }
+            }
+
+            roundTitle {
+              roundTitleText {
+                contents: S.strings.lt20,
+                font-style: "Bold"
+              }
+            }
+
+            roundAgo {
+              contents: S.strings.ago6
+            }
+          }
+        }
+
+        roundRail {
+          roundDot {
+            border[0].color: T.theme.accent-soft,
+            fill[0].color: T.theme.text,
+            border[0].width: 3px,
+            left: 0px,
+            top: 8px,
+            width: 16px,
+            height: 16px,
+            corner-radius: 8px
+          }
+
+          roundDown {
+            display: .none
+          }
+        }
+      }
+    }
+
+    ldBar = frame {
+      right: 0px,
+      bottom: 4px,
+      width: 4px,
+      height: 96px,
+      ignore-stack: .true,
+      fill: T.theme.rail,
+      corner-radius: 2px
     }
   }
 }

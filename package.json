@@ -1,0 +1,8 @@
+{
+  "name": "orca-resurface",
+  "private": true,
+  "description": "Test-only dependencies; the plugin itself runs without them.",
+  "devDependencies": {
+    "happy-dom": "21.0.4"
+  }
+}

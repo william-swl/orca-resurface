@@ -9,25 +9,35 @@ import "../resources/assets/emoji/1f389.svg" as emParty
 import "../resources/assets/emoji/2b50.svg" as emStar
 
 // 面板各段的组件；screens/SessionCard.elyx 的每个屏都由它们拼成。
+// 顶栏一行：左边“工作区 / 分支”（过长截断），右边小号灰字的品牌和版本号。
 export panelHead = frame {
   left: 0px,
   top: 0px,
   width: 328px,
-  layout: {stack: {direction: .column, item-gap: 2px}},
-  children: [headBrand, headWhere],
+  layout: {stack: {align-items: .center, item-gap: 8px}},
+  children: [headWhere, headBrand],
 
-  headBrand = text {
-    fill: T.theme.text,
-    contents: "Resurface",
-    font-size: 11,
-    font-family: "Inter",
-    font-style: "Bold"
+  headWhere = frame {
+    width: 100%,
+    height: 16px,
+    overflow: .clip,
+    children: headWhereText,
+
+    headWhereText = text {
+      left: 0px,
+      top: 0px,
+      fill: T.theme.muted,
+      contents: "orca-resurface / fix/notes",
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
   }
 
-  headWhere = text {
+  headBrand = text {
     fill: T.theme.muted,
-    contents: "orca-resurface / fix/notes",
-    font-size: 12,
+    contents: "Resurface v0.1.1",
+    font-size: 11,
     font-family: "Inter",
     font-style: "Regular"
   }
@@ -38,15 +48,7 @@ export topic = frame {
   top: 80px,
   width: 328px,
   layout: {stack: {direction: .column, item-gap: 4px}},
-  children: [topicLabel, topicText, topicMeta],
-
-  topicLabel = text {
-    fill: T.theme.muted,
-    contents: S.strings.goalLabel,
-    font-size: 11,
-    font-family: "Inter",
-    font-style: "Bold"
-  }
+  children: [topicText, topicMeta],
 
   topicText = text {
     width: 100%,
@@ -57,10 +59,12 @@ export topic = frame {
     font-style: "Bold"
   }
 
+  // 只在分支会话里显示：从哪个会话的第几轮分出。
   topicMeta = text {
     width: 100%,
+    display: .none,
     fill: T.theme.muted,
-    contents: S.strings.sessionMetaGit,
+    contents: S.strings.branchMeta,
     font-size: 12,
     font-family: "Inter",
     font-style: "Regular"
