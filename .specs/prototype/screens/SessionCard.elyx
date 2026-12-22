@@ -1,1454 +1,1889 @@
 import "../tokens/theme.elyx" as T
 import "../tokens/strings.elyx" as S
+import "../blocks/Panel.elyx" as P
 
-// 状态：待确认（原型尚未经用户确认）
+// 状态：待确认（v0.1.0 线性时间线）
 // 默认中文；上排浅色、下排深色（顶层 @with-context）。英文：--context lang=en
 // 配色对齐 Orca 本体：主色=前景色（单色），边框/侧栏为前景色混合。
-// 面板建模的是用户对“整段会话”的心智：每轮一个节点，追问旧问题时从旧节点分叉。
-
-ReadyMap = frame {
+// 会话历程是纯线性的：每轮一行，按时间顺序；没有自动分叉与改挂。
+Ready = frame {
+  doc: "就绪：纯线性时间线。每轮一行：轮次数字 + 一句话概括 + 多久以前；有备注的轮次在第二行以小字显示备注。",
   left: 0px,
   top: 0px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [rHead, rGoal, rNote, rTl],
-  rHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [rTitle],
-    rTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [rBrand, rWhere],
-      rBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      rWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [rHead, rTopic, rPin, rTl],
+
+  rHead = frame : P.panelHead {}
+
+  rTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaGit
     }
   }
-  rGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [rGoalLabel, rGoalText, rGoalMeta],
-    rGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    rGoalText = text {contents: S.strings.goalGit, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    rGoalMeta = text {contents: S.strings.sessionMetaGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  rNote = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [rNoteTitle, rNoteText, rNoteBadge, rNoteAdd],
-    rNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    rNoteText = text {contents: S.strings.note1, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    rNoteAdd = frame {
-      width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [rNoteInput, rNoteAddBtn],
-      rNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
-      }
-      rNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: rNoteAddLabel,
-        rNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+
+  rPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
     }
   }
+
   rTl = frame {
+    doc: "当前一轮：数字和标题加粗。",
     width: 100%,
-    height: 312px,
-    children: [rTlRail0, rTlFork, rTlRail1, rTlD1, rTlT1, rTlM1, rTlD2, rTlT2, rTlM2, rTlD3, rTlT3, rTlM3, rTlN3, rTlD4, rTlT4, rTlM4, rTlD5, rTlT5, rTlM5, rTlN5, rTlD6, rTlT6, rTlM6],
-    rTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 156px, fill: T.theme.rail}
-    rTlFork = frame {left: 7px, top: 61px, width: 22px, height: 2px, fill: T.theme.rail}
-    rTlRail1 = frame {left: 27px, top: 62px, width: 2px, height: 208px, fill: T.theme.rail}
-    rTlD1 = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT1 = text {contents: S.strings.t1, left: 48px, top: 0px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM1 = text {contents: S.strings.m1, left: 48px, top: 24px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlD2 = frame {left: 3px, top: 57px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT2 = text {contents: S.strings.t2, left: 48px, top: 52px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM2 = text {contents: S.strings.m2, left: 48px, top: 76px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlD3 = frame {left: 3px, top: 109px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT3 = text {contents: S.strings.t3, left: 48px, top: 104px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM3 = text {contents: S.strings.m3, left: 48px, top: 128px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlN3 = frame {
-      left: 284px,
-      top: 126px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: rTlN3L,
-      rTlN3L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
+    layout: {stack: {direction: .column}},
+    children: [r1, r2, r3, r4, r5, r6],
+
+    r1 = frame : P.round {
+      roundNum {
+        contents: "1"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
     }
-    rTlD4 = frame {left: 3px, top: 161px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT4 = text {contents: S.strings.t4, left: 48px, top: 156px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM4 = text {contents: S.strings.m4, left: 48px, top: 180px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlD5 = frame {left: 23px, top: 213px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT5 = text {contents: S.strings.t5, left: 48px, top: 208px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM5 = text {contents: S.strings.m5, left: 48px, top: 232px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlN5 = frame {
-      left: 284px,
-      top: 230px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: rTlN5L,
-      rTlN5L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
+
+    r2 = frame : P.round {
+      roundNum {
+        contents: "2"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
     }
-    rTlD6 = frame {left: 20px, top: 262px, width: 16px, height: 16px, corner-radius: 8px, fill: T.theme.text, border: {color: T.theme.accent-soft, width: 3px}}
-    rTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    rTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+
+    r3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    r4 = frame : P.round {
+      roundNum {
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t4
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    r5 = frame : P.round {
+      roundNum {
+        contents: "5"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t5
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.nodeNote5
+        }
+      }
+    }
+
+    r6 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "6"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.ago6
+          }
+
+          roundTitle {
+            contents: S.strings.t6,
+            font-style: "Bold"
+          }
+        }
+      }
+    }
   }
 }
 
-@with-context(appearance=dark)
-ReadyMapDark = frame {
+@with-context(appearance="dark")
+ReadyDark = frame {
   left: 0px,
-  top: 1100px,
+  top: 1300px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [rHead, rGoal, rNote, rTl],
-  rHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [rTitle],
-    rTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [rBrand, rWhere],
-      rBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      rWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [rHead, rTopic, rPin, rTl],
+
+  rHead = frame : P.panelHead {}
+
+  rTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaGit
     }
   }
-  rGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [rGoalLabel, rGoalText, rGoalMeta],
-    rGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    rGoalText = text {contents: S.strings.goalGit, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    rGoalMeta = text {contents: S.strings.sessionMetaGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  rNote = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [rNoteTitle, rNoteText, rNoteBadge, rNoteAdd],
-    rNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    rNoteText = text {contents: S.strings.note1, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    rNoteAdd = frame {
-      width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [rNoteInput, rNoteAddBtn],
-      rNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
-      }
-      rNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: rNoteAddLabel,
-        rNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+
+  rPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
     }
   }
+
   rTl = frame {
+    doc: "当前一轮：数字和标题加粗。",
     width: 100%,
-    height: 312px,
-    children: [rTlRail0, rTlFork, rTlRail1, rTlD1, rTlT1, rTlM1, rTlD2, rTlT2, rTlM2, rTlD3, rTlT3, rTlM3, rTlN3, rTlD4, rTlT4, rTlM4, rTlD5, rTlT5, rTlM5, rTlN5, rTlD6, rTlT6, rTlM6],
-    rTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 156px, fill: T.theme.rail}
-    rTlFork = frame {left: 7px, top: 61px, width: 22px, height: 2px, fill: T.theme.rail}
-    rTlRail1 = frame {left: 27px, top: 62px, width: 2px, height: 208px, fill: T.theme.rail}
-    rTlD1 = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT1 = text {contents: S.strings.t1, left: 48px, top: 0px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM1 = text {contents: S.strings.m1, left: 48px, top: 24px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlD2 = frame {left: 3px, top: 57px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT2 = text {contents: S.strings.t2, left: 48px, top: 52px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM2 = text {contents: S.strings.m2, left: 48px, top: 76px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlD3 = frame {left: 3px, top: 109px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT3 = text {contents: S.strings.t3, left: 48px, top: 104px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM3 = text {contents: S.strings.m3, left: 48px, top: 128px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlN3 = frame {
-      left: 284px,
-      top: 126px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: rTlN3L,
-      rTlN3L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
+    layout: {stack: {direction: .column}},
+    children: [r1, r2, r3, r4, r5, r6],
+
+    r1 = frame : P.round {
+      roundNum {
+        contents: "1"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
     }
-    rTlD4 = frame {left: 3px, top: 161px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT4 = text {contents: S.strings.t4, left: 48px, top: 156px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM4 = text {contents: S.strings.m4, left: 48px, top: 180px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlD5 = frame {left: 23px, top: 213px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    rTlT5 = text {contents: S.strings.t5, left: 48px, top: 208px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    rTlM5 = text {contents: S.strings.m5, left: 48px, top: 232px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    rTlN5 = frame {
-      left: 284px,
-      top: 230px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: rTlN5L,
-      rTlN5L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
+
+    r2 = frame : P.round {
+      roundNum {
+        contents: "2"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
     }
-    rTlD6 = frame {left: 20px, top: 262px, width: 16px, height: 16px, corner-radius: 8px, fill: T.theme.text, border: {color: T.theme.accent-soft, width: 3px}}
-    rTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    rTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+
+    r3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    r4 = frame : P.round {
+      roundNum {
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t4
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    r5 = frame : P.round {
+      roundNum {
+        contents: "5"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t5
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.nodeNote5
+        }
+      }
+    }
+
+    r6 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "6"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.ago6
+          }
+
+          roundTitle {
+            contents: S.strings.t6,
+            font-style: "Bold"
+          }
+        }
+      }
+    }
   }
 }
 
-NodeExpanded = frame {
-  left: 460px,
+RoundExpanded = frame {
+  doc: "点开第 5 轮：你问 / 结论 / 我的备注 +「添加备注」。不再有改挂。",
+  left: 700px,
   top: 0px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [eHead, eGoal, eNote, eTl],
-  eHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [eTitle],
-    eTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [eBrand, eWhere],
-      eBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      eWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [eHead, eTopic, ePin, eTl],
+
+  eHead = frame : P.panelHead {}
+
+  eTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaGit
     }
   }
-  eGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [eGoalLabel, eGoalText, eGoalMeta],
-    eGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    eGoalText = text {contents: S.strings.goalGit, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    eGoalMeta = text {contents: S.strings.sessionMetaGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  eNote = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [eNoteTitle, eNoteText, eNoteBadge, eNoteAdd],
-    eNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    eNoteText = text {contents: S.strings.note1, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    eNoteAdd = frame {
-      width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [eNoteInput, eNoteAddBtn],
-      eNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
-      }
-      eNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: eNoteAddLabel,
-        eNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+
+  ePin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
     }
   }
+
   eTl = frame {
     width: 100%,
-    height: 522px,
-    children: [eTlRail0, eTlFork, eTlRail1, eTlD1, eTlT1, eTlM1, eTlD2, eTlT2, eTlM2, eTlD3, eTlT3, eTlM3, eTlN3, eTlD4, eTlT4, eTlM4, eTlD5, eTlT5, eTlM5, eTlN5, eTlD6, eTlT6, eTlM6, eTlExp],
-    eTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 156px, fill: T.theme.rail}
-    eTlFork = frame {left: 7px, top: 61px, width: 22px, height: 2px, fill: T.theme.rail}
-    eTlRail1 = frame {left: 27px, top: 62px, width: 2px, height: 418px, fill: T.theme.rail}
-    eTlD1 = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT1 = text {contents: S.strings.t1, left: 48px, top: 0px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM1 = text {contents: S.strings.m1, left: 48px, top: 24px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlD2 = frame {left: 3px, top: 57px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT2 = text {contents: S.strings.t2, left: 48px, top: 52px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM2 = text {contents: S.strings.m2, left: 48px, top: 76px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlD3 = frame {left: 3px, top: 109px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT3 = text {contents: S.strings.t3, left: 48px, top: 104px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM3 = text {contents: S.strings.m3, left: 48px, top: 128px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlN3 = frame {
-      left: 284px,
-      top: 126px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: eTlN3L,
-      eTlN3L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    }
-    eTlD4 = frame {left: 3px, top: 161px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT4 = text {contents: S.strings.t4, left: 48px, top: 156px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM4 = text {contents: S.strings.m4, left: 48px, top: 180px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlD5 = frame {left: 20px, top: 210px, width: 16px, height: 16px, corner-radius: 8px, fill: T.theme.text, border: {color: T.theme.accent-soft, width: 3px}}
-    eTlT5 = text {contents: S.strings.t5, left: 48px, top: 208px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    eTlM5 = text {contents: S.strings.m5, left: 48px, top: 232px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlN5 = frame {
-      left: 284px,
-      top: 230px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: eTlN5L,
-      eTlN5L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    }
-    eTlD6 = frame {left: 23px, top: 475px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT6 = text {contents: S.strings.t6, left: 48px, top: 470px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM6 = text {contents: S.strings.m6, left: 48px, top: 494px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlExp = frame {
-      left: 48px,
-      top: 248px,
-      width: 280px,
-      padding: 10px,
-      corner-radius: 8px,
-      fill: T.theme.card,
-      border: {color: T.theme.border, width: 1px},
-      layout: {stack: {direction: .column, item-gap: 6px}},
-      children: [eTlAskL, eTlAsk, eTlResL, eTlRes, eTlNoteBox, eTlActs],
-      eTlAskL = text {contents: S.strings.askLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-      eTlAsk = text {contents: S.strings.ask5, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-      eTlResL = text {contents: S.strings.resLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-      eTlRes = text {contents: S.strings.res5, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-      eTlNoteBox = frame {
-        width: 100%,
-        padding: 8px,
-        corner-radius: 6px,
-        fill: T.theme.note-bg,
-        border: {color: T.theme.note-border, width: 1px},
-        layout: {stack: {direction: .column, item-gap: 2px}},
-        children: [eTlNoteL, eTlNoteT],
-        eTlNoteL = text {contents: S.strings.nodeNoteLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-        eTlNoteT = text {contents: S.strings.nodeNote5, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
+    layout: {stack: {direction: .column}},
+    children: [e1, e2, e3, e4, e5, e6],
+
+    e1 = frame : P.round {
+      roundNum {
+        contents: "1"
       }
-      eTlActs = frame {
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-        children: [eTlRe, eTlAdd],
-        eTlRe = frame {
-          padding: [5px, 10px],
-          corner-radius: 6px,
-          border: {color: T.theme.border, width: 1px},
-          layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
-          children: eTlReLabel,
-          eTlReLabel = text {contents: S.strings.reparent, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
         }
-        eTlAdd = frame {
-          padding: [5px, 10px],
-          corner-radius: 6px,
-          border: {color: T.theme.border, width: 1px},
-          layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
-          children: eTlAddLabel,
-          eTlAddLabel = text {contents: S.strings.addNodeNote, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
+      }
+    }
+
+    e2 = frame : P.round {
+      roundNum {
+        contents: "2"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    e3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    e4 = frame : P.round {
+      roundNum {
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t4
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    e5 = frame : P.roundExpanded {}
+
+    e6 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "6"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.ago6
+          }
+
+          roundTitle {
+            contents: S.strings.t6,
+            font-style: "Bold"
+          }
         }
       }
     }
   }
 }
 
-@with-context(appearance=dark)
-NodeExpandedDark = frame {
-  left: 460px,
-  top: 1100px,
+@with-context(appearance="dark")
+RoundExpandedDark = frame {
+  left: 700px,
+  top: 1300px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [eHead, eGoal, eNote, eTl],
-  eHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [eTitle],
-    eTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [eBrand, eWhere],
-      eBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      eWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [eHead, eTopic, ePin, eTl],
+
+  eHead = frame : P.panelHead {}
+
+  eTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaGit
     }
   }
-  eGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [eGoalLabel, eGoalText, eGoalMeta],
-    eGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    eGoalText = text {contents: S.strings.goalGit, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    eGoalMeta = text {contents: S.strings.sessionMetaGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  eNote = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [eNoteTitle, eNoteText, eNoteBadge, eNoteAdd],
-    eNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    eNoteText = text {contents: S.strings.note1, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    eNoteAdd = frame {
-      width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [eNoteInput, eNoteAddBtn],
-      eNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
-      }
-      eNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: eNoteAddLabel,
-        eNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+
+  ePin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
     }
   }
+
   eTl = frame {
     width: 100%,
-    height: 522px,
-    children: [eTlRail0, eTlFork, eTlRail1, eTlD1, eTlT1, eTlM1, eTlD2, eTlT2, eTlM2, eTlD3, eTlT3, eTlM3, eTlN3, eTlD4, eTlT4, eTlM4, eTlD5, eTlT5, eTlM5, eTlN5, eTlD6, eTlT6, eTlM6, eTlExp],
-    eTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 156px, fill: T.theme.rail}
-    eTlFork = frame {left: 7px, top: 61px, width: 22px, height: 2px, fill: T.theme.rail}
-    eTlRail1 = frame {left: 27px, top: 62px, width: 2px, height: 418px, fill: T.theme.rail}
-    eTlD1 = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT1 = text {contents: S.strings.t1, left: 48px, top: 0px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM1 = text {contents: S.strings.m1, left: 48px, top: 24px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlD2 = frame {left: 3px, top: 57px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT2 = text {contents: S.strings.t2, left: 48px, top: 52px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM2 = text {contents: S.strings.m2, left: 48px, top: 76px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlD3 = frame {left: 3px, top: 109px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT3 = text {contents: S.strings.t3, left: 48px, top: 104px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM3 = text {contents: S.strings.m3, left: 48px, top: 128px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlN3 = frame {
-      left: 284px,
-      top: 126px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: eTlN3L,
-      eTlN3L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    }
-    eTlD4 = frame {left: 3px, top: 161px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT4 = text {contents: S.strings.t4, left: 48px, top: 156px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM4 = text {contents: S.strings.m4, left: 48px, top: 180px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlD5 = frame {left: 20px, top: 210px, width: 16px, height: 16px, corner-radius: 8px, fill: T.theme.text, border: {color: T.theme.accent-soft, width: 3px}}
-    eTlT5 = text {contents: S.strings.t5, left: 48px, top: 208px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    eTlM5 = text {contents: S.strings.m5, left: 48px, top: 232px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlN5 = frame {
-      left: 284px,
-      top: 230px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: eTlN5L,
-      eTlN5L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    }
-    eTlD6 = frame {left: 23px, top: 475px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    eTlT6 = text {contents: S.strings.t6, left: 48px, top: 470px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    eTlM6 = text {contents: S.strings.m6, left: 48px, top: 494px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eTlExp = frame {
-      left: 48px,
-      top: 248px,
-      width: 280px,
-      padding: 10px,
-      corner-radius: 8px,
-      fill: T.theme.card,
-      border: {color: T.theme.border, width: 1px},
-      layout: {stack: {direction: .column, item-gap: 6px}},
-      children: [eTlAskL, eTlAsk, eTlResL, eTlRes, eTlNoteBox, eTlActs],
-      eTlAskL = text {contents: S.strings.askLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-      eTlAsk = text {contents: S.strings.ask5, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-      eTlResL = text {contents: S.strings.resLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-      eTlRes = text {contents: S.strings.res5, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-      eTlNoteBox = frame {
-        width: 100%,
-        padding: 8px,
-        corner-radius: 6px,
-        fill: T.theme.note-bg,
-        border: {color: T.theme.note-border, width: 1px},
-        layout: {stack: {direction: .column, item-gap: 2px}},
-        children: [eTlNoteL, eTlNoteT],
-        eTlNoteL = text {contents: S.strings.nodeNoteLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-        eTlNoteT = text {contents: S.strings.nodeNote5, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
+    layout: {stack: {direction: .column}},
+    children: [e1, e2, e3, e4, e5, e6],
+
+    e1 = frame : P.round {
+      roundNum {
+        contents: "1"
       }
-      eTlActs = frame {
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-        children: [eTlRe, eTlAdd],
-        eTlRe = frame {
-          padding: [5px, 10px],
-          corner-radius: 6px,
-          border: {color: T.theme.border, width: 1px},
-          layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
-          children: eTlReLabel,
-          eTlReLabel = text {contents: S.strings.reparent, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-        }
-        eTlAdd = frame {
-          padding: [5px, 10px],
-          corner-radius: 6px,
-          border: {color: T.theme.border, width: 1px},
-          layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
-          children: eTlAddLabel,
-          eTlAddLabel = text {contents: S.strings.addNodeNote, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
         }
       }
     }
-  }
-}
 
-ReparentMenu = frame {
-  left: 920px,
-  top: 0px,
-  width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
-  layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [pHead, pk],
-  pHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [pTitle],
-    pTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [pBrand, pWhere],
-      pBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      pWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-  }
-  pk = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.card,
-    border: {color: T.theme.border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [pkTitle, pk0, pk1, pk2, pk3, pkHint],
-    pkTitle = text {contents: S.strings.reparentTitle, font-size: 13, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    pk0 = frame {
-      width: 100%,
-      padding: [6px, 8px],
-      corner-radius: 6px,
-      
-      layout: {stack: {direction: .column, item-gap: 1px}},
-      children: [pk0M, pk0T],
-      pk0M = text {contents: S.strings.m1, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-      pk0T = text {contents: S.strings.t1, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    }
-    pk1 = frame {
-      width: 100%,
-      padding: [6px, 8px],
-      corner-radius: 6px,
-      fill: T.theme.accent-soft,
-      layout: {stack: {direction: .column, item-gap: 1px}},
-      children: [pk1M, pk1T],
-      pk1M = text {contents: S.strings.m2, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-      pk1T = text {contents: S.strings.t2, width: 100%, font-size: 13, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    }
-    pk2 = frame {
-      width: 100%,
-      padding: [6px, 8px],
-      corner-radius: 6px,
-      
-      layout: {stack: {direction: .column, item-gap: 1px}},
-      children: [pk2M, pk2T],
-      pk2M = text {contents: S.strings.m3, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-      pk2T = text {contents: S.strings.t3, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    }
-    pk3 = frame {
-      width: 100%,
-      padding: [6px, 8px],
-      corner-radius: 6px,
-      
-      layout: {stack: {direction: .column, item-gap: 1px}},
-      children: [pk3M, pk3T],
-      pk3M = text {contents: S.strings.m4, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-      pk3T = text {contents: S.strings.t4, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    }
-    pkHint = text {contents: S.strings.reparentHint, width: 100%, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-}
-
-@with-context(appearance=dark)
-ReparentMenuDark = frame {
-  left: 920px,
-  top: 1100px,
-  width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
-  layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [pHead, pk],
-  pHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [pTitle],
-    pTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [pBrand, pWhere],
-      pBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      pWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-  }
-  pk = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.card,
-    border: {color: T.theme.border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [pkTitle, pk0, pk1, pk2, pk3, pkHint],
-    pkTitle = text {contents: S.strings.reparentTitle, font-size: 13, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    pk0 = frame {
-      width: 100%,
-      padding: [6px, 8px],
-      corner-radius: 6px,
-      
-      layout: {stack: {direction: .column, item-gap: 1px}},
-      children: [pk0M, pk0T],
-      pk0M = text {contents: S.strings.m1, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-      pk0T = text {contents: S.strings.t1, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    }
-    pk1 = frame {
-      width: 100%,
-      padding: [6px, 8px],
-      corner-radius: 6px,
-      fill: T.theme.accent-soft,
-      layout: {stack: {direction: .column, item-gap: 1px}},
-      children: [pk1M, pk1T],
-      pk1M = text {contents: S.strings.m2, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-      pk1T = text {contents: S.strings.t2, width: 100%, font-size: 13, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    }
-    pk2 = frame {
-      width: 100%,
-      padding: [6px, 8px],
-      corner-radius: 6px,
-      
-      layout: {stack: {direction: .column, item-gap: 1px}},
-      children: [pk2M, pk2T],
-      pk2M = text {contents: S.strings.m3, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-      pk2T = text {contents: S.strings.t3, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    }
-    pk3 = frame {
-      width: 100%,
-      padding: [6px, 8px],
-      corner-radius: 6px,
-      
-      layout: {stack: {direction: .column, item-gap: 1px}},
-      children: [pk3M, pk3T],
-      pk3M = text {contents: S.strings.m4, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-      pk3T = text {contents: S.strings.t4, width: 100%, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    }
-    pkHint = text {contents: S.strings.reparentHint, width: 100%, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-}
-
-WorkingMap = frame {
-  left: 1380px,
-  top: 0px,
-  width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
-  layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [wHead, wGoal, wNote, wTl],
-  wHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [wTitle],
-    wTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [wBrand, wWhere],
-      wBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      wWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-  }
-  wGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [wGoalLabel, wGoalText, wGoalMeta],
-    wGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    wGoalText = text {contents: S.strings.goalGit, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    wGoalMeta = text {contents: S.strings.sessionMetaWork, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  wNote = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [wNoteTitle, wNoteText, wNoteBadge, wNoteAdd],
-    wNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    wNoteText = text {contents: S.strings.note1, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    wNoteAdd = frame {
-      width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [wNoteInput, wNoteAddBtn],
-      wNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
+    e2 = frame : P.round {
+      roundNum {
+        contents: "2"
       }
-      wNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: wNoteAddLabel,
-        wNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    e3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    e4 = frame : P.round {
+      roundNum {
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t4
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    e5 = frame : P.roundExpanded {}
+
+    e6 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "6"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.ago6
+          }
+
+          roundTitle {
+            contents: S.strings.t6,
+            font-style: "Bold"
+          }
+        }
       }
     }
   }
+}
+
+Working = frame {
+  doc: "执行中：末尾一行换成宿主 Spinner 与“进行中…”。",
+  left: 1400px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [wHead, wTopic, wPin, wTl],
+
+  wHead = frame : P.panelHead {}
+
+  wTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaWork
+    }
+  }
+
+  wPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
+    }
+  }
+
   wTl = frame {
     width: 100%,
-    height: 364px,
-    children: [wTlRail0, wTlFork, wTlRail1, wTlD1, wTlT1, wTlM1, wTlD2, wTlT2, wTlM2, wTlD3, wTlT3, wTlM3, wTlN3, wTlD4, wTlT4, wTlM4, wTlD5, wTlT5, wTlM5, wTlN5, wTlD6, wTlT6, wTlM6, wTlD7, wTlT7, wTlM7],
-    wTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 156px, fill: T.theme.rail}
-    wTlFork = frame {left: 7px, top: 61px, width: 22px, height: 2px, fill: T.theme.rail}
-    wTlRail1 = frame {left: 27px, top: 62px, width: 2px, height: 260px, fill: T.theme.rail}
-    wTlD1 = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT1 = text {contents: S.strings.t1, left: 48px, top: 0px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM1 = text {contents: S.strings.m1, left: 48px, top: 24px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD2 = frame {left: 3px, top: 57px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT2 = text {contents: S.strings.t2, left: 48px, top: 52px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM2 = text {contents: S.strings.m2, left: 48px, top: 76px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD3 = frame {left: 3px, top: 109px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT3 = text {contents: S.strings.t3, left: 48px, top: 104px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM3 = text {contents: S.strings.m3, left: 48px, top: 128px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlN3 = frame {
-      left: 284px,
-      top: 126px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: wTlN3L,
-      wTlN3L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
+    layout: {stack: {direction: .column}},
+    children: [w1, w2, w3, w4, w5, w6, w7],
+
+    w1 = frame : P.round {
+      roundNum {
+        contents: "1"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
     }
-    wTlD4 = frame {left: 3px, top: 161px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT4 = text {contents: S.strings.t4, left: 48px, top: 156px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM4 = text {contents: S.strings.m4, left: 48px, top: 180px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD5 = frame {left: 23px, top: 213px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT5 = text {contents: S.strings.t5, left: 48px, top: 208px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM5 = text {contents: S.strings.m5, left: 48px, top: 232px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlN5 = frame {
-      left: 284px,
-      top: 230px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: wTlN5L,
-      wTlN5L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
+
+    w2 = frame : P.round {
+      roundNum {
+        contents: "2"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
     }
-    wTlD6 = frame {left: 23px, top: 265px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD7 = frame {left: 22px, top: 316px, width: 12px, height: 12px, corner-radius: 6px, fill: T.theme.surface, border: {color: T.theme.text, width: 2px}}
-    wTlT7 = text {contents: S.strings.t7, left: 48px, top: 312px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    wTlM7 = text {contents: S.strings.m7, left: 48px, top: 336px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+
+    w3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    w4 = frame : P.round {
+      roundNum {
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t4
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    w5 = frame : P.round {
+      roundNum {
+        contents: "5"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t5
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.nodeNote5
+        }
+      }
+    }
+
+    w6 = frame : P.round {
+      roundNum {
+        contents: "6"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t6
+          }
+
+          roundAgo {
+            contents: S.strings.ago6
+          }
+        }
+      }
+    }
+
+    w7 = frame : P.workingRow {}
   }
 }
 
-@with-context(appearance=dark)
-WorkingMapDark = frame {
-  left: 1380px,
-  top: 1100px,
+@with-context(appearance="dark")
+WorkingDark = frame {
+  left: 1400px,
+  top: 1300px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [wHead, wGoal, wNote, wTl],
-  wHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [wTitle],
-    wTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [wBrand, wWhere],
-      wBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      wWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [wHead, wTopic, wPin, wTl],
+
+  wHead = frame : P.panelHead {}
+
+  wTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaWork
     }
   }
-  wGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [wGoalLabel, wGoalText, wGoalMeta],
-    wGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    wGoalText = text {contents: S.strings.goalGit, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    wGoalMeta = text {contents: S.strings.sessionMetaWork, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  wNote = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [wNoteTitle, wNoteText, wNoteBadge, wNoteAdd],
-    wNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    wNoteText = text {contents: S.strings.note1, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    wNoteAdd = frame {
-      width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [wNoteInput, wNoteAddBtn],
-      wNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
-      }
-      wNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: wNoteAddLabel,
-        wNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+
+  wPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
     }
   }
+
   wTl = frame {
     width: 100%,
-    height: 364px,
-    children: [wTlRail0, wTlFork, wTlRail1, wTlD1, wTlT1, wTlM1, wTlD2, wTlT2, wTlM2, wTlD3, wTlT3, wTlM3, wTlN3, wTlD4, wTlT4, wTlM4, wTlD5, wTlT5, wTlM5, wTlN5, wTlD6, wTlT6, wTlM6, wTlD7, wTlT7, wTlM7],
-    wTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 156px, fill: T.theme.rail}
-    wTlFork = frame {left: 7px, top: 61px, width: 22px, height: 2px, fill: T.theme.rail}
-    wTlRail1 = frame {left: 27px, top: 62px, width: 2px, height: 260px, fill: T.theme.rail}
-    wTlD1 = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT1 = text {contents: S.strings.t1, left: 48px, top: 0px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM1 = text {contents: S.strings.m1, left: 48px, top: 24px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD2 = frame {left: 3px, top: 57px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT2 = text {contents: S.strings.t2, left: 48px, top: 52px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM2 = text {contents: S.strings.m2, left: 48px, top: 76px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD3 = frame {left: 3px, top: 109px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT3 = text {contents: S.strings.t3, left: 48px, top: 104px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM3 = text {contents: S.strings.m3, left: 48px, top: 128px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlN3 = frame {
-      left: 284px,
-      top: 126px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: wTlN3L,
-      wTlN3L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
+    layout: {stack: {direction: .column}},
+    children: [w1, w2, w3, w4, w5, w6, w7],
+
+    w1 = frame : P.round {
+      roundNum {
+        contents: "1"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
     }
-    wTlD4 = frame {left: 3px, top: 161px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT4 = text {contents: S.strings.t4, left: 48px, top: 156px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM4 = text {contents: S.strings.m4, left: 48px, top: 180px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD5 = frame {left: 23px, top: 213px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT5 = text {contents: S.strings.t5, left: 48px, top: 208px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM5 = text {contents: S.strings.m5, left: 48px, top: 232px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlN5 = frame {
-      left: 284px,
-      top: 230px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: wTlN5L,
-      wTlN5L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
+
+    w2 = frame : P.round {
+      roundNum {
+        contents: "2"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
     }
-    wTlD6 = frame {left: 23px, top: 265px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    wTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    wTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    wTlD7 = frame {left: 22px, top: 316px, width: 12px, height: 12px, corner-radius: 6px, fill: T.theme.surface, border: {color: T.theme.text, width: 2px}}
-    wTlT7 = text {contents: S.strings.t7, left: 48px, top: 312px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    wTlM7 = text {contents: S.strings.m7, left: 48px, top: 336px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+
+    w3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    w4 = frame : P.round {
+      roundNum {
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t4
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    w5 = frame : P.round {
+      roundNum {
+        contents: "5"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t5
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.nodeNote5
+        }
+      }
+    }
+
+    w6 = frame : P.round {
+      roundNum {
+        contents: "6"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t6
+          }
+
+          roundAgo {
+            contents: S.strings.ago6
+          }
+        }
+      }
+    }
+
+    w7 = frame : P.workingRow {}
   }
 }
 
-LongFolder = frame {
-  left: 1840px,
+LongFolded = frame {
+  doc: "长会话：最早一段合并成一行，数字列写轮次范围，点开可看全部。",
+  left: 2100px,
   top: 0px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [fHead, fGoal, fNote, fTl],
-  fHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [fTitle],
-    fTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [fBrand, fWhere],
-      fBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      fWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [fHead, fTopic, fPin, fTl],
+
+  fHead = frame : P.panelHead {
+    headWhere {
+      contents: "Q3 复盘 · 文件夹"
     }
   }
-  fGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [fGoalLabel, fGoalText, fGoalMeta],
-    fGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    fGoalText = text {contents: S.strings.goalFolder, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    fGoalMeta = text {contents: S.strings.sessionMetaFolder, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  fNote = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [fNoteTitle, fNoteText, fNoteBadge, fNoteAdd],
-    fNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    fNoteText = text {contents: S.strings.folderNote, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    fNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    fNoteAdd = frame {
-      width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [fNoteInput, fNoteAddBtn],
-      fNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
-      }
-      fNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: fNoteAddLabel,
-        fNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+
+  fTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalFolder
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaFolder
     }
   }
+
+  fPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.folderNote
+    }
+  }
+
   fTl = frame {
     width: 100%,
-    height: 252px,
-    children: [fTlRail0, fTlFork, fTlRail1, fTlDotC, fTlTxtC, fTlD9, fTlT9, fTlM9, fTlD10, fTlT10, fTlM10, fTlD11, fTlT11, fTlM11, fTlD12, fTlT12, fTlM12],
-    fTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 96px, fill: T.theme.rail}
-    fTlFork = frame {left: 7px, top: 53px, width: 22px, height: 2px, fill: T.theme.rail}
-    fTlRail1 = frame {left: 27px, top: 54px, width: 2px, height: 156px, fill: T.theme.rail}
-    fTlDotC = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.surface, border: {color: T.theme.rail, width: 2px}}
-    fTlTxtC = text {contents: S.strings.collapsedSeg, left: 48px, top: 0px, width: 280px, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    fTlD9 = frame {left: 3px, top: 49px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    fTlT9 = text {contents: S.strings.l9, left: 48px, top: 44px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    fTlM9 = text {contents: S.strings.lm9, left: 48px, top: 68px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    fTlD10 = frame {left: 3px, top: 101px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    fTlT10 = text {contents: S.strings.l10, left: 48px, top: 96px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    fTlM10 = text {contents: S.strings.lm10, left: 48px, top: 120px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    fTlD11 = frame {left: 23px, top: 153px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    fTlT11 = text {contents: S.strings.l11, left: 48px, top: 148px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    fTlM11 = text {contents: S.strings.lm11, left: 48px, top: 172px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    fTlD12 = frame {left: 20px, top: 202px, width: 16px, height: 16px, corner-radius: 8px, fill: T.theme.text, border: {color: T.theme.accent-soft, width: 3px}}
-    fTlT12 = text {contents: S.strings.l12, left: 48px, top: 200px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    fTlM12 = text {contents: S.strings.lm12, left: 48px, top: 224px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+    layout: {stack: {direction: .column}},
+    children: [f0, f9, f10, f11, f12],
+
+    f0 = frame : P.foldRow {}
+
+    f9 = frame : P.round {
+      roundNum {
+        contents: "9"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.l9
+          }
+
+          roundAgo {
+            contents: S.strings.lago9
+          }
+        }
+      }
+    }
+
+    f10 = frame : P.round {
+      roundNum {
+        contents: "10"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.l10
+          }
+
+          roundAgo {
+            contents: S.strings.lago10
+          }
+        }
+      }
+    }
+
+    f11 = frame : P.round {
+      roundNum {
+        contents: "11"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.l11
+          }
+
+          roundAgo {
+            contents: S.strings.lago11
+          }
+        }
+      }
+    }
+
+    f12 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "12"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.lago12
+          }
+
+          roundTitle {
+            contents: S.strings.l12,
+            font-style: "Bold"
+          }
+        }
+      }
+    }
   }
 }
 
-@with-context(appearance=dark)
-LongFolderDark = frame {
-  left: 1840px,
-  top: 1100px,
+@with-context(appearance="dark")
+LongFoldedDark = frame {
+  left: 2100px,
+  top: 1300px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [fHead, fGoal, fNote, fTl],
-  fHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [fTitle],
-    fTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [fBrand, fWhere],
-      fBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      fWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [fHead, fTopic, fPin, fTl],
+
+  fHead = frame : P.panelHead {
+    headWhere {
+      contents: "Q3 复盘 · 文件夹"
     }
   }
-  fGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [fGoalLabel, fGoalText, fGoalMeta],
-    fGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    fGoalText = text {contents: S.strings.goalFolder, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    fGoalMeta = text {contents: S.strings.sessionMetaFolder, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  fNote = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [fNoteTitle, fNoteText, fNoteBadge, fNoteAdd],
-    fNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    fNoteText = text {contents: S.strings.folderNote, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    fNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    fNoteAdd = frame {
-      width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [fNoteInput, fNoteAddBtn],
-      fNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
-      }
-      fNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: fNoteAddLabel,
-        fNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+
+  fTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalFolder
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaFolder
     }
   }
+
+  fPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.folderNote
+    }
+  }
+
   fTl = frame {
     width: 100%,
-    height: 252px,
-    children: [fTlRail0, fTlFork, fTlRail1, fTlDotC, fTlTxtC, fTlD9, fTlT9, fTlM9, fTlD10, fTlT10, fTlM10, fTlD11, fTlT11, fTlM11, fTlD12, fTlT12, fTlM12],
-    fTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 96px, fill: T.theme.rail}
-    fTlFork = frame {left: 7px, top: 53px, width: 22px, height: 2px, fill: T.theme.rail}
-    fTlRail1 = frame {left: 27px, top: 54px, width: 2px, height: 156px, fill: T.theme.rail}
-    fTlDotC = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.surface, border: {color: T.theme.rail, width: 2px}}
-    fTlTxtC = text {contents: S.strings.collapsedSeg, left: 48px, top: 0px, width: 280px, font-size: 13, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    fTlD9 = frame {left: 3px, top: 49px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    fTlT9 = text {contents: S.strings.l9, left: 48px, top: 44px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    fTlM9 = text {contents: S.strings.lm9, left: 48px, top: 68px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    fTlD10 = frame {left: 3px, top: 101px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    fTlT10 = text {contents: S.strings.l10, left: 48px, top: 96px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    fTlM10 = text {contents: S.strings.lm10, left: 48px, top: 120px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    fTlD11 = frame {left: 23px, top: 153px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    fTlT11 = text {contents: S.strings.l11, left: 48px, top: 148px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    fTlM11 = text {contents: S.strings.lm11, left: 48px, top: 172px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    fTlD12 = frame {left: 20px, top: 202px, width: 16px, height: 16px, corner-radius: 8px, fill: T.theme.text, border: {color: T.theme.accent-soft, width: 3px}}
-    fTlT12 = text {contents: S.strings.l12, left: 48px, top: 200px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    fTlM12 = text {contents: S.strings.lm12, left: 48px, top: 224px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+    layout: {stack: {direction: .column}},
+    children: [f0, f9, f10, f11, f12],
+
+    f0 = frame : P.foldRow {}
+
+    f9 = frame : P.round {
+      roundNum {
+        contents: "9"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.l9
+          }
+
+          roundAgo {
+            contents: S.strings.lago9
+          }
+        }
+      }
+    }
+
+    f10 = frame : P.round {
+      roundNum {
+        contents: "10"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.l10
+          }
+
+          roundAgo {
+            contents: S.strings.lago10
+          }
+        }
+      }
+    }
+
+    f11 = frame : P.round {
+      roundNum {
+        contents: "11"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.l11
+          }
+
+          roundAgo {
+            contents: S.strings.lago11
+          }
+        }
+      }
+    }
+
+    f12 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "12"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.lago12
+          }
+
+          roundTitle {
+            contents: S.strings.l12,
+            font-style: "Bold"
+          }
+        }
+      }
+    }
+  }
+}
+
+Branched = frame {
+  doc: "在 Orca 里「从此回复创建分支」后的新会话：复制分支点之前的轮次及其备注、置顶备注，之后各自记录。主题下注明从哪个会话的第几轮分出。",
+  left: 2800px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [bHead, bTopic, bPin, bTl],
+
+  bHead = frame : P.panelHead {}
+
+  bTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.branchMeta
+    }
+  }
+
+  bPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
+    }
+  }
+
+  bTl = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [b1, b2, b3, b4],
+
+    b1 = frame : P.round {
+      roundNum {
+        contents: "1"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
+    }
+
+    b2 = frame : P.round {
+      roundNum {
+        contents: "2"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    b3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    b4 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.agob4
+          }
+
+          roundTitle {
+            contents: S.strings.tb4,
+            font-style: "Bold"
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+BranchedDark = frame {
+  left: 2800px,
+  top: 1300px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [bHead, bTopic, bPin, bTl],
+
+  bHead = frame : P.panelHead {}
+
+  bTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.branchMeta
+    }
+  }
+
+  bPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
+    }
+  }
+
+  bTl = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [b1, b2, b3, b4],
+
+    b1 = frame : P.round {
+      roundNum {
+        contents: "1"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
+    }
+
+    b2 = frame : P.round {
+      roundNum {
+        contents: "2"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    b3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    b4 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.agob4
+          }
+
+          roundTitle {
+            contents: S.strings.tb4,
+            font-style: "Bold"
+          }
+        }
+      }
+    }
+  }
+}
+
+Failed = frame {
+  doc: "出错：红色提示卡 + 重试，时间线保留已有轮次。",
+  left: 3500px,
+  top: 0px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [xHead, xTopic, xErr, xTl],
+
+  xHead = frame : P.panelHead {}
+
+  xTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaGit
+    }
+  }
+
+  xErr = frame : P.errorCard {}
+
+  xTl = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [x1, x2, x3, x4, x5, x6],
+
+    x1 = frame : P.round {
+      roundNum {
+        contents: "1"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
+    }
+
+    x2 = frame : P.round {
+      roundNum {
+        contents: "2"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    x3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    x4 = frame : P.round {
+      roundNum {
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t4
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    x5 = frame : P.round {
+      roundNum {
+        contents: "5"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t5
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.nodeNote5
+        }
+      }
+    }
+
+    x6 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "6"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.ago6
+          }
+
+          roundTitle {
+            contents: S.strings.t6,
+            font-style: "Bold"
+          }
+        }
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+FailedDark = frame {
+  left: 3500px,
+  top: 1300px,
+  width: 360px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [xHead, xTopic, xErr, xTl],
+
+  xHead = frame : P.panelHead {}
+
+  xTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaGit
+    }
+  }
+
+  xErr = frame : P.errorCard {}
+
+  xTl = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [x1, x2, x3, x4, x5, x6],
+
+    x1 = frame : P.round {
+      roundNum {
+        contents: "1"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t1
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
+    }
+
+    x2 = frame : P.round {
+      roundNum {
+        contents: "2"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t2
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    x3 = frame : P.round {
+      roundNum {
+        contents: "3"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t3
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.rowNote3
+        }
+      }
+    }
+
+    x4 = frame : P.round {
+      roundNum {
+        contents: "4"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t4
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    x5 = frame : P.round {
+      roundNum {
+        contents: "5"
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            contents: S.strings.t5
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundNote {
+          display: .visible,
+          contents: S.strings.nodeNote5
+        }
+      }
+    }
+
+    x6 = frame : P.round {
+      roundNum {
+        fill[0].color: T.theme.text,
+        contents: "6"
+      }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.ago6
+          }
+
+          roundTitle {
+            contents: S.strings.t6,
+            font-style: "Bold"
+          }
+        }
+      }
+    }
   }
 }
 
 EmptyTimeline = frame {
-  left: 2300px,
+  doc: "无记录：卡片提示 +「立即记录」；置顶备注仍可用。",
+  left: 4200px,
   top: 0px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [mHead, eEmpty, mNote],
-  mHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [mTitle],
-    mTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [mBrand, mWhere],
-      mBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      mWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [mHead, mTopic, mEmpty, mPin],
+
+  mHead = frame : P.panelHead {}
+
+  mTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaGit
     }
   }
-  eEmpty = frame {
+
+  mEmpty = frame {
     width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
+    layout: {stack: {direction: .column, item-gap: 8px}},
     fill: T.theme.card,
-    border: {color: T.theme.border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [eEmptyTitle, eEmptyBody, eEmptyBtn],
-    eEmptyTitle = text {contents: S.strings.emptyTitle, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    eEmptyBody = text {contents: S.strings.emptyBody, width: 100%, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eEmptyBtn = frame {
-      padding: [8px, 12px],
-      corner-radius: 6px,
+    border: T.theme.border,
+    corner-radius: 10px,
+    padding: 12px,
+    children: [mEmptyTitle, mEmptyBody, mEmptyBtn],
+
+    mEmptyTitle = text {
+      fill: T.theme.text,
+      contents: S.strings.emptyTitle,
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    mEmptyBody = text {
+      width: 100%,
+      fill: T.theme.muted,
+      contents: S.strings.emptyBody,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+
+    mEmptyBtn = frame {
+      layout: {stack: {justify-content: .center, align-items: .center}},
       fill: T.theme.accent,
-      layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
-      children: eEmptyBtnLabel,
-      eEmptyBtnLabel = text {contents: S.strings.generate, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.on-accent}
+      corner-radius: 6px,
+      padding: [8px, 12px],
+      children: mEmptyBtnLabel,
+
+      mEmptyBtnLabel = text {
+        fill: T.theme.on-accent,
+        contents: S.strings.generate,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
     }
   }
-  mNote = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [mNoteTitle, mNoteText, mNoteBadge, mNoteAdd],
-    mNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    mNoteText = text {contents: S.strings.note1, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    mNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    mNoteAdd = frame {
-      width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [mNoteInput, mNoteAddBtn],
-      mNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
-      }
-      mNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: mNoteAddLabel,
-        mNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+
+  mPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
     }
   }
 }
 
-@with-context(appearance=dark)
+@with-context(appearance="dark")
 EmptyTimelineDark = frame {
-  left: 2300px,
-  top: 1100px,
+  left: 4200px,
+  top: 1300px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [mHead, eEmpty, mNote],
-  mHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [mTitle],
-    mTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [mBrand, mWhere],
-      mBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      mWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [mHead, mTopic, mEmpty, mPin],
+
+  mHead = frame : P.panelHead {}
+
+  mTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+
+    topicMeta {
+      contents: S.strings.sessionMetaGit
     }
   }
-  eEmpty = frame {
+
+  mEmpty = frame {
     width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
+    layout: {stack: {direction: .column, item-gap: 8px}},
     fill: T.theme.card,
-    border: {color: T.theme.border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [eEmptyTitle, eEmptyBody, eEmptyBtn],
-    eEmptyTitle = text {contents: S.strings.emptyTitle, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    eEmptyBody = text {contents: S.strings.emptyBody, width: 100%, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    eEmptyBtn = frame {
-      padding: [8px, 12px],
-      corner-radius: 6px,
-      fill: T.theme.accent,
-      layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
-      children: eEmptyBtnLabel,
-      eEmptyBtnLabel = text {contents: S.strings.generate, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.on-accent}
-    }
-  }
-  mNote = frame {
-    width: 100%,
-    padding: 12px,
+    border: T.theme.border,
     corner-radius: 10px,
-    fill: T.theme.note-bg,
-    border: {color: T.theme.note-border, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [mNoteTitle, mNoteText, mNoteBadge, mNoteAdd],
-    mNoteTitle = text {contents: S.strings.secNotes, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    mNoteText = text {contents: S.strings.note1, width: 100%, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    mNoteBadge = text {contents: S.strings.notesBadge, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.note-text}
-    mNoteAdd = frame {
+    padding: 12px,
+    children: [mEmptyTitle, mEmptyBody, mEmptyBtn],
+
+    mEmptyTitle = text {
+      fill: T.theme.text,
+      contents: S.strings.emptyTitle,
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    mEmptyBody = text {
       width: 100%,
-      layout: {stack: {direction: .row, align-items: .center, item-gap: 8px}},
-      children: [mNoteInput, mNoteAddBtn],
-      mNoteInput = frame {
-        width: 236px,
-        height: 32px,
-        corner-radius: 6px,
-        fill: T.theme.card,
-        border: {color: T.theme.border, width: 1px}
-      }
-      mNoteAddBtn = frame {
-        padding: [6px, 10px],
-        corner-radius: 6px,
-        border: {color: T.theme.border, width: 1px},
-        layout: {stack: {direction: .row, align-items: .center, item-gap: 0px}},
-        children: mNoteAddLabel,
-        mNoteAddLabel = text {contents: S.strings.addBtn, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      }
+      fill: T.theme.muted,
+      contents: S.strings.emptyBody,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Regular"
     }
-  }
-}
 
-ErrorState = frame {
-  left: 2760px,
-  top: 0px,
-  width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
-  layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [xHead, xGoal, xErr, xTl],
-  xHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [xTitle],
-    xTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [xBrand, xWhere],
-      xBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      xWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    }
-  }
-  xGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [xGoalLabel, xGoalText, xGoalMeta],
-    xGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    xGoalText = text {contents: S.strings.goalGit, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    xGoalMeta = text {contents: S.strings.sessionMetaGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  xErr = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.danger-bg,
-    border: {color: T.theme.danger-text, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [xErrTitle, xErrText, xErrBtn],
-    xErrTitle = text {contents: S.strings.errorTitle, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.danger-text}
-    xErrText = text {contents: S.strings.errorBody, width: 100%, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xErrBtn = frame {
-      padding: [8px, 12px],
-      corner-radius: 6px,
+    mEmptyBtn = frame {
+      layout: {stack: {justify-content: .center, align-items: .center}},
       fill: T.theme.accent,
-      layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
-      children: xErrBtnLabel,
-      xErrBtnLabel = text {contents: S.strings.retry, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.on-accent}
-    }
-  }
-  xTl = frame {
-    width: 100%,
-    height: 312px,
-    children: [xTlRail0, xTlFork, xTlRail1, xTlD1, xTlT1, xTlM1, xTlD2, xTlT2, xTlM2, xTlD3, xTlT3, xTlM3, xTlN3, xTlD4, xTlT4, xTlM4, xTlD5, xTlT5, xTlM5, xTlN5, xTlD6, xTlT6, xTlM6],
-    xTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 156px, fill: T.theme.rail}
-    xTlFork = frame {left: 7px, top: 61px, width: 22px, height: 2px, fill: T.theme.rail}
-    xTlRail1 = frame {left: 27px, top: 62px, width: 2px, height: 208px, fill: T.theme.rail}
-    xTlD1 = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT1 = text {contents: S.strings.t1, left: 48px, top: 0px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM1 = text {contents: S.strings.m1, left: 48px, top: 24px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlD2 = frame {left: 3px, top: 57px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT2 = text {contents: S.strings.t2, left: 48px, top: 52px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM2 = text {contents: S.strings.m2, left: 48px, top: 76px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlD3 = frame {left: 3px, top: 109px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT3 = text {contents: S.strings.t3, left: 48px, top: 104px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM3 = text {contents: S.strings.m3, left: 48px, top: 128px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlN3 = frame {
-      left: 284px,
-      top: 126px,
-      padding: [1px, 6px],
       corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: xTlN3L,
-      xTlN3L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    }
-    xTlD4 = frame {left: 3px, top: 161px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT4 = text {contents: S.strings.t4, left: 48px, top: 156px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM4 = text {contents: S.strings.m4, left: 48px, top: 180px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlD5 = frame {left: 23px, top: 213px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT5 = text {contents: S.strings.t5, left: 48px, top: 208px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM5 = text {contents: S.strings.m5, left: 48px, top: 232px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlN5 = frame {
-      left: 284px,
-      top: 230px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: xTlN5L,
-      xTlN5L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    }
-    xTlD6 = frame {left: 20px, top: 262px, width: 16px, height: 16px, corner-radius: 8px, fill: T.theme.text, border: {color: T.theme.accent-soft, width: 3px}}
-    xTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    xTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-}
+      padding: [8px, 12px],
+      children: mEmptyBtnLabel,
 
-@with-context(appearance=dark)
-ErrorStateDark = frame {
-  left: 2760px,
-  top: 1100px,
-  width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
-  layout: {stack: {direction: .column, item-gap: 14px}},
-  children: [xHead, xGoal, xErr, xTl],
-  xHead = frame {
-    width: 100%,
-    layout: {stack: {direction: .row, justify-content: .space-between, align-items: .center}},
-    children: [xTitle],
-    xTitle = frame {
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [xBrand, xWhere],
-      xBrand = text {contents: "Resurface", font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-      xWhere = text {contents: "orca-resurface / fix/notes", font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+      mEmptyBtnLabel = text {
+        fill: T.theme.on-accent,
+        contents: S.strings.generate,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
     }
   }
-  xGoal = frame {
-    width: 100%,
-    layout: {stack: {direction: .column, item-gap: 4px}},
-    children: [xGoalLabel, xGoalText, xGoalMeta],
-    xGoalLabel = text {contents: S.strings.goalLabel, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.muted}
-    xGoalText = text {contents: S.strings.goalGit, width: 100%, font-size: 22, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    xGoalMeta = text {contents: S.strings.sessionMetaGit, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-  }
-  xErr = frame {
-    width: 100%,
-    padding: 12px,
-    corner-radius: 10px,
-    fill: T.theme.danger-bg,
-    border: {color: T.theme.danger-text, width: 1px},
-    layout: {stack: {direction: .column, item-gap: 8px}},
-    children: [xErrTitle, xErrText, xErrBtn],
-    xErrTitle = text {contents: S.strings.errorTitle, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.danger-text}
-    xErrText = text {contents: S.strings.errorBody, width: 100%, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xErrBtn = frame {
-      padding: [8px, 12px],
-      corner-radius: 6px,
-      fill: T.theme.accent,
-      layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
-      children: xErrBtnLabel,
-      xErrBtnLabel = text {contents: S.strings.retry, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.on-accent}
+
+  mPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
     }
-  }
-  xTl = frame {
-    width: 100%,
-    height: 312px,
-    children: [xTlRail0, xTlFork, xTlRail1, xTlD1, xTlT1, xTlM1, xTlD2, xTlT2, xTlM2, xTlD3, xTlT3, xTlM3, xTlN3, xTlD4, xTlT4, xTlM4, xTlD5, xTlT5, xTlM5, xTlN5, xTlD6, xTlT6, xTlM6],
-    xTlRail0 = frame {left: 7px, top: 10px, width: 2px, height: 156px, fill: T.theme.rail}
-    xTlFork = frame {left: 7px, top: 61px, width: 22px, height: 2px, fill: T.theme.rail}
-    xTlRail1 = frame {left: 27px, top: 62px, width: 2px, height: 208px, fill: T.theme.rail}
-    xTlD1 = frame {left: 3px, top: 5px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT1 = text {contents: S.strings.t1, left: 48px, top: 0px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM1 = text {contents: S.strings.m1, left: 48px, top: 24px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlD2 = frame {left: 3px, top: 57px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT2 = text {contents: S.strings.t2, left: 48px, top: 52px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM2 = text {contents: S.strings.m2, left: 48px, top: 76px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlD3 = frame {left: 3px, top: 109px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT3 = text {contents: S.strings.t3, left: 48px, top: 104px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM3 = text {contents: S.strings.m3, left: 48px, top: 128px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlN3 = frame {
-      left: 284px,
-      top: 126px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: xTlN3L,
-      xTlN3L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    }
-    xTlD4 = frame {left: 3px, top: 161px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT4 = text {contents: S.strings.t4, left: 48px, top: 156px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM4 = text {contents: S.strings.m4, left: 48px, top: 180px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlD5 = frame {left: 23px, top: 213px, width: 10px, height: 10px, corner-radius: 5px, fill: T.theme.rail}
-    xTlT5 = text {contents: S.strings.t5, left: 48px, top: 208px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Regular", fill: T.theme.text}
-    xTlM5 = text {contents: S.strings.m5, left: 48px, top: 232px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
-    xTlN5 = frame {
-      left: 284px,
-      top: 230px,
-      padding: [1px, 6px],
-      corner-radius: 6px,
-      fill: T.theme.note-bg,
-      border: {color: T.theme.note-border, width: 1px},
-      layout: {stack: {direction: .row, align-items: .center}},
-      children: xTlN5L,
-      xTlN5L = text {contents: S.strings.noteTag, font-size: 11, font-family: "Inter", font-style: "Bold", fill: T.theme.note-text}
-    }
-    xTlD6 = frame {left: 20px, top: 262px, width: 16px, height: 16px, corner-radius: 8px, fill: T.theme.text, border: {color: T.theme.accent-soft, width: 3px}}
-    xTlT6 = text {contents: S.strings.t6, left: 48px, top: 260px, width: 280px, font-size: 14, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-    xTlM6 = text {contents: S.strings.m6, left: 48px, top: 284px, font-size: 11, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
   }
 }
 
 NoSession = frame {
-  left: 3220px,
+  doc: "无会话：前台是终端、浏览器、文件等标签页，或新会话的 agent 尚未启动。",
+  left: 4900px,
   top: 0px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
   children: [zT, zB, zBtn],
-  zT = text {contents: S.strings.noSession, font-size: 16, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-  zB = text {contents: S.strings.noSessionBody, width: 100%, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+
+  zT = text {
+    fill: T.theme.text,
+    contents: S.strings.noSession,
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  zB = text {
+    width: 100%,
+    fill: T.theme.muted,
+    contents: S.strings.noSessionBody,
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
   zBtn = frame {
-    padding: [8px, 12px],
-    corner-radius: 6px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
     fill: T.theme.accent,
-    layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
+    corner-radius: 6px,
+    padding: [8px, 12px],
     children: zBtnLabel,
-    zBtnLabel = text {contents: S.strings.recheck, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.on-accent}
+
+    zBtnLabel = text {
+      fill: T.theme.on-accent,
+      contents: S.strings.recheck,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
   }
 }
 
-@with-context(appearance=dark)
+@with-context(appearance="dark")
 NoSessionDark = frame {
-  left: 3220px,
-  top: 1100px,
+  left: 4900px,
+  top: 1300px,
   width: 360px,
-  padding: 16px,
-  fill: T.theme.surface,
   layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
   children: [zT, zB, zBtn],
-  zT = text {contents: S.strings.noSession, font-size: 16, font-family: "Inter", font-style: "Bold", fill: T.theme.text}
-  zB = text {contents: S.strings.noSessionBody, width: 100%, font-size: 12, font-family: "Inter", font-style: "Regular", fill: T.theme.muted}
+
+  zT = text {
+    fill: T.theme.text,
+    contents: S.strings.noSession,
+    font-size: 16,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  zB = text {
+    width: 100%,
+    fill: T.theme.muted,
+    contents: S.strings.noSessionBody,
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
   zBtn = frame {
-    padding: [8px, 12px],
-    corner-radius: 6px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
     fill: T.theme.accent,
-    layout: {stack: {direction: .row, align-items: .center, justify-content: .center}},
+    corner-radius: 6px,
+    padding: [8px, 12px],
     children: zBtnLabel,
-    zBtnLabel = text {contents: S.strings.recheck, font-size: 12, font-family: "Inter", font-style: "Bold", fill: T.theme.on-accent}
+
+    zBtnLabel = text {
+      fill: T.theme.on-accent,
+      contents: S.strings.recheck,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
   }
 }
-

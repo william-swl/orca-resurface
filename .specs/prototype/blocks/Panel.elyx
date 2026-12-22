@@ -1,0 +1,435 @@
+import "../tokens/theme.elyx" as T
+import "../tokens/strings.elyx" as S
+
+// 面板各段的组件；screens/SessionCard.elyx 的每个屏都由它们拼成。
+export panelHead = frame {
+  left: 0px,
+  top: 0px,
+  width: 328px,
+  layout: {stack: {direction: .column, item-gap: 2px}},
+  children: [headBrand, headWhere],
+
+  headBrand = text {
+    fill: T.theme.text,
+    contents: "Resurface",
+    font-size: 11,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  headWhere = text {
+    fill: T.theme.muted,
+    contents: "orca-resurface / fix/notes",
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+}
+
+export topic = frame {
+  left: 0px,
+  top: 80px,
+  width: 328px,
+  layout: {stack: {direction: .column, item-gap: 4px}},
+  children: [topicLabel, topicText, topicMeta],
+
+  topicLabel = text {
+    fill: T.theme.muted,
+    contents: S.strings.goalLabel,
+    font-size: 11,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  topicText = text {
+    width: 100%,
+    fill: T.theme.text,
+    contents: S.strings.goalGit,
+    font-size: 22,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  topicMeta = text {
+    width: 100%,
+    fill: T.theme.muted,
+    contents: S.strings.sessionMetaGit,
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+}
+
+export pinNote = frame {
+  left: 0px,
+  top: 200px,
+  width: 328px,
+  layout: {stack: {direction: .column, item-gap: 8px}},
+  fill: T.theme.note-bg,
+  border: T.theme.note-border,
+  corner-radius: 10px,
+  padding: 12px,
+  children: [pinTitle, pinText, pinBadge, pinAdd],
+
+  pinTitle = text {
+    fill: T.theme.note-text,
+    contents: S.strings.secNotes,
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  pinText = text {
+    width: 100%,
+    fill: T.theme.text,
+    contents: S.strings.note1,
+    font-size: 14,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  pinBadge = text {
+    fill: T.theme.note-text,
+    contents: S.strings.notesBadge,
+    font-size: 11,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  pinAdd = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [pinInput, pinAddBtn],
+
+    pinInput = frame {
+      width: 236px,
+      height: 32px,
+      fill: T.theme.card,
+      border: T.theme.border,
+      corner-radius: 6px
+    }
+
+    pinAddBtn = frame {
+      layout: {stack: {align-items: .center}},
+      border: T.theme.border,
+      corner-radius: 6px,
+      padding: [6px, 10px],
+      children: pinAddLabel,
+
+      pinAddLabel = text {
+        fill: T.theme.text,
+        contents: S.strings.addBtn,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+    }
+  }
+}
+
+// 一轮一行：轮次数字在前，一句话概括压成一行，右侧是“多久以前”。
+// 有备注时，备注以小字写在第二行（与时间同字号），否则第二行不出现。
+export round = frame {
+  doc: "点一下展开（见 RoundExpanded）。没有悬浮卡、改挂和定位。",
+  left: 0px,
+  top: 400px,
+  width: 328px,
+  layout: {stack: {item-gap: 10px}},
+  padding: [6px, 0px],
+  children: [roundNum, roundBody],
+
+  roundNum = text {
+    width: 22px,
+    fill: T.theme.muted,
+    contents: "3",
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold",
+    align: .right
+  }
+
+  roundBody = frame {
+    width: 296px,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [roundLine, roundNote],
+
+    roundLine = frame {
+      width: 100%,
+      layout: {
+        stack: {
+          justify-content: .space-between,
+          align-items: .center,
+          item-gap: 8px
+        }
+      },
+      overflow: .clip,
+      children: [roundTitle, roundAgo],
+
+      roundTitle = text {
+        fill: T.theme.text,
+        contents: S.strings.t3,
+        font-size: 14,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+
+      roundAgo = text {
+        fill: T.theme.muted,
+        contents: S.strings.ago3,
+        font-size: 11,
+        font-family: "Inter",
+        font-style: "Regular"
+      }
+    }
+
+    roundNote = text {
+      width: 100%,
+      display: .none,
+      fill: T.theme.note-text,
+      contents: S.strings.rowNote3,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+}
+
+// 展开的一轮：你问 / 结论 / 我的备注 +「添加备注」。同一时刻只展开一轮。
+export roundExpanded = frame {
+  left: 0px,
+  top: 480px,
+  width: 328px,
+  layout: {stack: {direction: .column, item-gap: 10px}},
+  fill: T.theme.card,
+  border: T.theme.border,
+  corner-radius: 10px,
+  padding: 12px,
+  children: [exLine, exAsk, exRes, exNote, exActions],
+
+  exLine = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: 10px}},
+    children: [exNum, exTitle],
+
+    exNum = text {
+      fill: T.theme.muted,
+      contents: "5",
+      font-size: 13,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    exTitle = text {
+      fill: T.theme.text,
+      contents: S.strings.t5,
+      font-size: 14,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+  }
+
+  exAsk = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [exAskLabel, exAskText],
+
+    exAskLabel = text {
+      fill: T.theme.muted,
+      contents: S.strings.askLabel,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    exAskText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.ask5,
+      font-size: 13,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  exRes = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [exResLabel, exResText],
+
+    exResLabel = text {
+      fill: T.theme.muted,
+      contents: S.strings.resLabel,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    exResText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.res5,
+      font-size: 13,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  exNote = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [exNoteLabel, exNoteText],
+
+    exNoteLabel = text {
+      fill: T.theme.note-text,
+      contents: S.strings.nodeNoteLabel,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    exNoteText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.nodeNote5,
+      font-size: 13,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  exActions = frame {
+    width: 100%,
+    layout: {stack: {align-items: .center, item-gap: 8px}},
+    children: [exNoteBtn, exAgo],
+
+    exNoteBtn = frame {
+      layout: {stack: {align-items: .center}},
+      border: T.theme.border,
+      corner-radius: 6px,
+      padding: [6px, 10px],
+      children: exNoteBtnLabel,
+
+      exNoteBtnLabel = text {
+        fill: T.theme.text,
+        contents: S.strings.addNodeNote,
+        font-size: 12,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
+    }
+
+    exAgo = text {
+      fill: T.theme.muted,
+      contents: S.strings.ago5,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+}
+
+// 长会话：最早一段合并成一行，数字列写轮次范围，点开可看全部。
+export foldRow = frame {
+  left: 0px,
+  top: 800px,
+  width: 328px,
+  layout: {stack: {item-gap: 10px}},
+  padding: [6px, 0px],
+  children: [foldNum, foldText],
+
+  foldNum = text {
+    width: 22px,
+    fill: T.theme.muted,
+    contents: "1–8",
+    font-size: 11,
+    font-family: "Inter",
+    font-style: "Bold",
+    align: .right
+  }
+
+  foldText = text {
+    width: 296px,
+    fill: T.theme.muted,
+    contents: S.strings.collapsedSeg,
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+}
+
+// 进行中的一轮：数字位换成转圈（宿主 Spinner），文字“进行中…”。
+export workingRow = frame {
+  left: 0px,
+  top: 860px,
+  width: 328px,
+  layout: {stack: {align-items: .center, item-gap: 10px}},
+  padding: [6px, 0px],
+  children: [workSpin, workText],
+
+  workSpin = frame {
+    width: 22px,
+    height: 14px,
+    layout: {stack: {justify-content: .end, align-items: .center}},
+    children: workRing,
+
+    workRing = frame {
+      width: 14px,
+      height: 14px,
+      border: {color: T.theme.rail, width: 2px},
+      corner-radius: 7px
+    }
+  }
+
+  workText = text {
+    fill: T.theme.muted,
+    contents: S.strings.m7,
+    font-size: 14,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+}
+
+export errorCard = frame {
+  left: 0px,
+  top: 920px,
+  width: 328px,
+  layout: {stack: {direction: .column, item-gap: 8px}},
+  fill: T.theme.danger-bg,
+  border: T.theme.danger-text,
+  corner-radius: 10px,
+  padding: 12px,
+  children: [errTitle, errText, errBtn],
+
+  errTitle = text {
+    fill: T.theme.danger-text,
+    contents: S.strings.errorTitle,
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  errText = text {
+    width: 100%,
+    fill: T.theme.text,
+    contents: S.strings.errorBody,
+    font-size: 12,
+    font-family: "Inter",
+    font-style: "Regular"
+  }
+
+  errBtn = frame {
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: T.theme.accent,
+    corner-radius: 6px,
+    padding: [8px, 12px],
+    children: errBtnLabel,
+
+    errBtnLabel = text {
+      fill: T.theme.on-accent,
+      contents: S.strings.retry,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+  }
+}
