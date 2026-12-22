@@ -1,25 +1,25 @@
 import "./theme.elyx" as base
 
-@context(appearance=dark)
+@context(appearance="dark")
 file {}
 
 export darkTheme = tokens : base.theme {
-  surface: #1D1D1D,
-  card: #0A0A0A,
-  border: #303030,
-  text: #FAFAFA,
-  rail: #525252,
-  muted: #B2B2B2,
-  accent: #FAFAFA,
-  accent-soft: #272727,
-  on-accent: #0A0A0A,
-  note-text: #F4BF75,
-  note-bg: #2E2616,
-  note-border: #5A4720,
-  ok-text: #86EFAC,
-  ok-bg: #14301F,
-  warn-text: #F4BF75,
-  warn-bg: #2E2616,
-  danger-text: #FCA5A5,
-  danger-bg: #3B1F1E
+  surface: rgb(9.0196%, 9.0196%, 9.0196%),
+  card: rgb(3.9216%, 3.9216%, 3.9216%),
+  border: rgb(18.8235%, 18.8235%, 18.8235%),
+  text: rgb(98.0392%, 98.0392%, 98.0392%),
+  rail: rgb(32.1569%, 32.1569%, 32.1569%),
+  muted: rgb(69.8039%, 69.8039%, 69.8039%),
+  accent: rgb(98.0392%, 98.0392%, 98.0392%),
+  accent-soft: rgb(15.2941%, 15.2941%, 15.2941%),
+  on-accent: rgb(3.9216%, 3.9216%, 3.9216%),
+  note-text: rgb(95.6863%, 74.902%, 45.8824%),
+  note-bg: rgb(18.0392%, 14.902%, 8.6275%),
+  note-border: rgb(35.2941%, 27.8431%, 12.549%),
+  ok-text: rgb(52.549%, 93.7255%, 67.451%),
+  ok-bg: rgb(7.8431%, 18.8235%, 12.1569%),
+  warn-text: rgb(95.6863%, 74.902%, 45.8824%),
+  warn-bg: rgb(18.0392%, 14.902%, 8.6275%),
+  danger-text: rgb(98.8235%, 64.7059%, 64.7059%),
+  danger-bg: rgb(23.1373%, 12.1569%, 11.7647%)
 }

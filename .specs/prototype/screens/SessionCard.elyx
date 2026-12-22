@@ -1958,7 +1958,7 @@ EmptyTimeline = frame {
     mEmptyTitle = text {
       fill: T.theme.text,
       contents: S.strings.emptyTitle,
-      font-size: 14,
+      font-size: 13,
       font-family: "Inter",
       font-style: "Bold"
     }
@@ -2026,7 +2026,7 @@ EmptyTimelineDark = frame {
     mEmptyTitle = text {
       fill: T.theme.text,
       contents: S.strings.emptyTitle,
-      font-size: 14,
+      font-size: 13,
       font-family: "Inter",
       font-style: "Bold"
     }

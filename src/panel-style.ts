@@ -1,5 +1,6 @@
 // Styles of the html panel, injected as a <style> (a panel page cannot import .css).
-// Sizes follow .specs/prototype/blocks/Panel.elyx; colours come from Orca's `--orca-*` theme
+// Sizes follow .specs/prototype/blocks/Panel.elyx and Orca's own sidebar panels (13px titles,
+// 12px body, 11px meta); colours come from Orca's `--orca-*` theme
 // variables (the rail is mixed from them, so it sits in Orca's own greys), plus the prototype's
 // tokens for what Orca has no variable for (note, danger).
 export const STYLE = `
@@ -25,8 +26,9 @@ html, body { margin: 0; height: 100%; }
 body {
   font: 13px/1.4 var(--orca-font-sans, system-ui, sans-serif);
   color: var(--orca-foreground);
-  /* No background of its own: the sidebar behind shows through, as behind Orca's own panels. */
-  background: transparent;
+  /* Orca puts an html panel on its darkest surface (--background); the workspace beside it is
+     the card colour (white on light, near #151515 on dark), so paint that. */
+  background: var(--orca-card);
 }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -43,7 +45,7 @@ p { margin: 0; }
 .where { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand { flex: none; font-size: 11px; }
 .topic-box { display: flex; flex-direction: column; gap: 4px; }
-.topic { font-size: 22px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.topic { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .topic-meta { font-size: 12px; color: var(--orca-muted-foreground); }
 
 .error { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 10px;
@@ -54,22 +56,22 @@ p { margin: 0; }
 .notes { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px;
   background: var(--rs-note-bg); border: 1px solid var(--rs-note-border); }
 .notes-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--rs-note-text); }
-.notes-title { font-size: 12px; font-weight: 700; }
+.notes-title { font-size: 12px; font-weight: 600; }
 .notes-badge { font-size: 11px; }
 .notes-list { display: flex; flex-direction: column; gap: 4px; }
-.note { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.note { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .note label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .note.done label { text-decoration: line-through; color: var(--orca-muted-foreground); }
 .note-add { display: flex; gap: 8px; }
 .note-add input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border-radius: 6px;
-  border: 1px solid var(--orca-input, var(--orca-border)); background: var(--orca-card); }
+  border: 1px solid var(--orca-input, var(--orca-border)); background: var(--orca-background); }
 .outline, .note-add button, .icon { border: 1px solid var(--orca-border); border-radius: 6px; padding: 6px 10px;
-  background: transparent; font-size: 12px; font-weight: 700; }
+  background: transparent; font-size: 12px; font-weight: 600; }
 .icon { padding: 0 6px; border-color: transparent; font-weight: 400; color: var(--orca-muted-foreground); }
-.solid { border: 0; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+.solid { border: 0; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600;
   background: var(--orca-primary); color: var(--orca-primary-foreground); }
 
-.tl-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--orca-muted-foreground); }
+.tl-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--orca-muted-foreground); }
 .recording { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; }
 /* The right padding of the page holds the scrollbar, as in the prototype. */
 .timeline { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-right: -12px; padding-right: 12px; }
@@ -92,11 +94,11 @@ p { margin: 0; }
 .line { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; border-radius: 4px; }
 .line:hover .title { text-decoration: underline; text-decoration-color: var(--orca-border); }
 .line-in, .line.static { display: flex; align-items: center; gap: 8px; min-height: 20px; }
-.num { flex: none; width: 24px; padding: 1px 0; text-align: center; font-size: 11px; font-weight: 700;
+.num { flex: none; width: 24px; padding: 1px 0; text-align: center; font-size: 11px; font-weight: 600;
   border: 1px solid var(--orca-border); border-radius: 4px; color: var(--orca-muted-foreground); }
-.title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .ago { flex: none; font-size: 11px; color: var(--orca-muted-foreground); }
-.round.current .title { font-weight: 700; }
+.round.current .title { font-weight: 600; }
 .round.current .num { color: var(--orca-foreground); }
 .working .line.static { padding: 6px 0; }
 
@@ -105,10 +107,10 @@ p { margin: 0; }
 .badge img { width: 14px; height: 14px; display: block; }
 
 .round.open .body { margin: 4px 0; padding: 12px; gap: 10px; border-radius: 10px;
-  background: var(--orca-card); color: var(--orca-card-foreground); border: 1px solid var(--orca-border); }
-.round.open .title { font-weight: 700; }
-.field { display: flex; flex-direction: column; gap: 2px; font-size: 13px; overflow-wrap: anywhere; }
-.field .label { font-size: 11px; font-weight: 700; color: var(--orca-muted-foreground); }
+  background: var(--orca-background); border: 1px solid var(--orca-border); }
+.round.open .title { font-weight: 600; }
+.field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; overflow-wrap: anywhere; }
+.field .label { font-size: 11px; font-weight: 600; color: var(--orca-muted-foreground); }
 .picks { display: flex; flex-wrap: wrap; gap: 6px; }
 .pick { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; }
 .pick:hover { background: var(--orca-accent); }
@@ -116,10 +118,10 @@ p { margin: 0; }
 .pick img { width: 18px; height: 18px; display: block; }
 
 .empty { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border-radius: 10px;
-  background: var(--orca-card); border: 1px solid var(--orca-border); }
+  background: var(--orca-background); border: 1px solid var(--orca-border); }
 .no-session, .center { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 8px; padding: 16px; text-align: center; }
-.no-session h2 { font-size: 16px; }
+.no-session h2 { font-size: 14px; font-weight: 600; }
 
 .spinner { display: inline-block; width: 12px; height: 12px; border-radius: 50%;
   border: 2px solid var(--rs-line); border-top-color: var(--orca-foreground); animation: rs-spin 0.8s linear infinite; }

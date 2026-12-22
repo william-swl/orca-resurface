@@ -54,7 +54,7 @@ export topic = frame {
     width: 100%,
     fill: T.theme.text,
     contents: S.strings.goalGit,
-    font-size: 22,
+    font-size: 15,
     font-family: "Inter",
     font-style: "Bold"
   }
@@ -94,7 +94,7 @@ export pinNote = frame {
     width: 100%,
     fill: T.theme.text,
     contents: S.strings.note1,
-    font-size: 14,
+    font-size: 13,
     font-family: "Inter",
     font-style: "Regular"
   }
@@ -220,7 +220,7 @@ export round = frame {
         roundTitleText = text {
           fill: T.theme.text,
           contents: S.strings.t3,
-          font-size: 14,
+          font-size: 13,
           font-family: "Inter",
           font-style: "Regular"
         }
@@ -434,7 +434,7 @@ export roundExpanded = frame {
         width: 186px,
         fill: T.theme.text,
         contents: S.strings.t5,
-        font-size: 14,
+        font-size: 13,
         font-family: "Inter",
         font-style: "Bold"
       }
@@ -467,7 +467,7 @@ export roundExpanded = frame {
         width: 100%,
         fill: T.theme.text,
         contents: S.strings.ask5,
-        font-size: 13,
+        font-size: 12,
         font-family: "Inter",
         font-style: "Regular"
       }
@@ -490,7 +490,7 @@ export roundExpanded = frame {
         width: 100%,
         fill: T.theme.text,
         contents: S.strings.res5,
-        font-size: 13,
+        font-size: 12,
         font-family: "Inter",
         font-style: "Regular"
       }
@@ -678,7 +678,7 @@ export workingRow = frame {
     workText = text {
       fill: T.theme.muted,
       contents: S.strings.m7,
-      font-size: 14,
+      font-size: 13,
       font-family: "Inter",
       font-style: "Regular"
     }
