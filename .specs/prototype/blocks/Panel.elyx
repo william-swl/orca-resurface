@@ -493,7 +493,7 @@ export roundExpanded = frame {
     }
 
     exActions = frame {
-      doc: "点一下选中、再点取消，可多选；选中的带底色。悬停提示为含义（问题、重要、完成、否决、喜欢、庆祝、收藏）。",
+      doc: "点一下选中、再点取消，可多选；选中的带底色。没有悬停提示（ListItem 不支持），图片 alt 写含义（问题、重要、完成、否决、喜欢、庆祝、收藏）。",
       width: 100%,
       layout: {stack: {align-items: .center, item-gap: 6px}},
       children: [
