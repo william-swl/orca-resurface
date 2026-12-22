@@ -1,23 +1,27 @@
-// Which Orca native agent session tab the person is looking at. The plugin API has no tab focus,
-// so this reads Orca's own state files read-only and watches them for writes (no polling).
-// Layout verified against Orca 1.4.316; anything unexpected reads as "no focused session".
+// What the person has in front in Orca: a native agent session tab or something else. The plugin
+// API has no tab focus, so this reads Orca's own state files read-only and watches them for writes
+// (no polling). Layout verified against Orca 1.4.316; anything unexpected reads as "cannot tell".
 import { readFileSync, watch, type FSWatcher } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-export type FocusedSession = {
-  /** The agent's own session id (what its transcript file is named after). */
-  sessionId: string
-  /** Agent kind, e.g. `claude`. */
-  agent: string
-  /** Workspace folder the tab belongs to, when Orca's id carries one. */
-  worktreePath: string | null
-}
+/** What the focused workspace shows in front: a native agent session, or anything else. */
+export type Focus =
+  | {
+      kind: 'agent'
+      /** The agent's own session id (what its transcript file is named after). */
+      sessionId: string
+      /** Agent kind, e.g. `claude`. */
+      agent: string
+      /** Folder of the workspace the tab belongs to. */
+      worktreePath: string | null
+    }
+  /** A terminal, browser or file tab, no tab, or a new chat whose agent has not started. */
+  | { kind: 'none'; worktreePath: string | null }
 
 /** Electron's userData folder for Orca. */
-export function orcaDataDir(): string {
-  const home = homedir()
+export function orcaDataDir(home = homedir()): string {
   if (process.platform === 'darwin') return join(home, 'Library', 'Application Support', 'orca')
   if (process.platform === 'win32') return join(process.env.APPDATA ?? join(home, 'AppData', 'Roaming'), 'orca')
   return join(process.env.XDG_CONFIG_HOME ?? join(home, '.config'), 'orca')
@@ -43,8 +47,8 @@ function withDb<T>(path: string, fn: (db: DatabaseSync) => T): T {
   }
 }
 
-/** The focused workspace's active tab when it is a native agent session; null otherwise. Throws when a file cannot be read. */
-export function readFocusedSession(dataDir: string): FocusedSession | null {
+/** What is in front of the focused workspace; null when Orca's state does not say. Throws when a file cannot be read. */
+export function readFocus(dataDir: string): Focus | null {
   const tab = withDb(join(profileDir(dataDir), 'profile-state.db'), (db) => {
     const part = (...key: string[]): unknown => {
       const row = db
@@ -60,10 +64,15 @@ export function readFocusedSession(dataDir: string): FocusedSession | null {
     if (!Array.isArray(groups) || !Array.isArray(tabs)) return null
     const group = groups.find((g) => g?.id === groupId)
     const active = tabs.find((t) => t?.id === group?.activeTabId)
-    if (active?.contentType !== 'agent-session' || typeof active.entityId !== 'string') return null
-    return { worktree, entityId: active.entityId as string, agent: active.agentSessionAgent as unknown }
+    return {
+      worktreePath: worktreePathOf(db, worktree),
+      entityId: active?.contentType === 'agent-session' && typeof active.entityId === 'string' ? (active.entityId as string) : null,
+      agent: active?.agentSessionAgent as unknown
+    }
   })
   if (!tab) return null
+  const none: Focus = { kind: 'none', worktreePath: tab.worktreePath }
+  if (!tab.entityId) return none
 
   const record = withDb(join(dataDir, 'agent-session-domain.db'), (db) =>
     db
@@ -72,26 +81,39 @@ export function readFocusedSession(dataDir: string): FocusedSession | null {
   )
   const agent = record?.provider ?? (typeof tab.agent === 'string' ? tab.agent : null)
   // A brand-new chat has no agent session id until the agent starts.
-  if (!record?.id || !agent) return null
-  const sep = tab.worktree.indexOf('::')
-  return { sessionId: record.id, agent, worktreePath: sep >= 0 ? tab.worktree.slice(sep + 2) : null }
+  if (!record?.id || !agent) return none
+  return { kind: 'agent', sessionId: record.id, agent, worktreePath: tab.worktreePath }
+}
+
+/** Git worktree ids end in `::<path>`; folder workspaces (`folder:<id>`) keep their path in `folderWorkspaces`. */
+function worktreePathOf(db: DatabaseSync, worktree: string): string | null {
+  const sep = worktree.indexOf('::')
+  if (sep >= 0) return worktree.slice(sep + 2)
+  if (!worktree.startsWith('folder:')) return null
+  const row = db.prepare("SELECT payload FROM profile_state_documents WHERE domain = 'folderWorkspaces'").get() as
+    | { payload: string }
+    | undefined
+  const folders = row ? (JSON.parse(row.payload) as unknown) : null
+  const match = Array.isArray(folders) ? folders.find((f) => f?.id === worktree.slice('folder:'.length)) : null
+  return typeof match?.folderPath === 'string' ? match.folderPath : null
 }
 
 /**
- * Calls `onChange` with the focused native session whenever Orca writes its state and the answer
- * differs from the last one. A failed read (Orca mid-checkpoint) keeps the last answer.
+ * Calls `onChange` with the focus whenever Orca writes its state and the answer differs from the
+ * last one. A failed read (Orca mid-checkpoint) keeps the last answer. `read()` reads again now:
+ * a new chat's agent session id lands in another file, so callers ask when an agent reports.
  */
-export function watchFocusedSession(
+export function watchFocus(
   dataDir: string,
-  onChange: (focus: FocusedSession | null) => void,
+  onChange: (focus: Focus | null) => void,
   // One SQLite write fires several events at once; a zero delay merges them without waiting.
   delayMs = 0
-): { current: () => FocusedSession | null; dispose: () => void } {
-  let focus: FocusedSession | null = null
+): { read: () => Focus | null; dispose: () => void } {
+  let focus: Focus | null = null
   let last = 'null'
   const refresh = (notify: boolean) => {
     try {
-      const next = readFocusedSession(dataDir)
+      const next = readFocus(dataDir)
       const text = JSON.stringify(next)
       if (text === last) return
       focus = next
@@ -145,7 +167,10 @@ export function watchFocusedSession(
   // Watches register on the next loop turn; one more read covers a write made before that.
   schedule()
   return {
-    current: () => focus,
+    read: () => {
+      refresh(false)
+      return focus
+    },
     dispose: () => {
       if (timer) clearTimeout(timer)
       walWatcher?.close()

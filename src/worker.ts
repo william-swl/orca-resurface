@@ -1,6 +1,6 @@
 import type { JsonValue, OrcaWorkerApi } from 'orca/worker'
 import { collectGitSnapshot, collectRecentFiles, detectEnvKind } from './context-probe'
-import { orcaDataDir, watchFocusedSession } from './orca-focus'
+import { orcaDataDir, watchFocus } from './orca-focus'
 import { summarizeFold, summarizeRound } from './summarizer'
 import { readTurns } from './transcript'
 import { appendRound, foldCandidate, reparent, setRoundNote } from './timeline'
@@ -91,7 +91,7 @@ export function deactivate(): void {
 
 export default function activate(orca: OrcaWorkerApi): void {
   // Orca sends no event when the person switches tabs; its own state file changes instead.
-  const focus = watchFocusedSession(orcaDataDir(), () => void broadcastState().catch(() => undefined))
+  const focus = watchFocus(orcaDataDir(), () => void broadcastState().catch(() => undefined))
   stopFocusWatch = focus.dispose
 
   const inFlight = new Map<string, Promise<SessionRecord>>()
@@ -147,19 +147,18 @@ export default function activate(orca: OrcaWorkerApi): void {
       ctx = null
     }
 
-    if (!ctx) {
-      return {
-        key: null,
-        workspaceId: null,
-        workspaceName: '未选中工作区',
-        workspacePath: null,
-        terminalId: null,
-        terminalTitle: null,
-        sessionId: null,
-        agent: null,
-        agentState: null
-      }
+    const noSession = {
+      key: null,
+      workspaceId: null,
+      workspaceName: '未选中工作区',
+      workspacePath: null,
+      terminalId: null,
+      terminalTitle: null,
+      sessionId: null,
+      agent: null,
+      agentState: null
     }
+    if (!ctx) return noSession
 
     const workspaceId = ctx.workspaceId ?? null
     const wsInfo = await resolveWorkspacePath(workspaceId)
@@ -180,14 +179,20 @@ export default function activate(orca: OrcaWorkerApi): void {
       agents = []
     }
 
-    // The native agent tab in front wins when it belongs to this workspace (listed here, or same folder).
-    const focused = focus.current()
-    const focusedHere =
-      focused &&
-      (agents.some((a) => a.sessionId === focused.sessionId) ||
-        (focused.worktreePath !== null && focused.worktreePath === wsInfo.path))
-        ? focused
+    // What Orca shows in front decides, when it belongs to this workspace (same folder, or its agent is listed here).
+    const front = focus.read()
+    const frontHere =
+      front &&
+      ((front.worktreePath !== null && front.worktreePath === wsInfo.path) ||
+        (front.kind === 'agent' && agents.some((a) => a.sessionId === front.sessionId)))
+        ? front
         : null
+    const workspaceName = wsInfo.name || ctx.displayName || '当前工作区'
+    // A terminal, browser or file tab, or a chat whose agent has not started: no session to show.
+    if (frontHere?.kind === 'none') {
+      return { ...noSession, workspaceId, workspaceName, workspacePath: wsInfo.path }
+    }
+    const focusedHere = frontHere?.kind === 'agent' ? frontHere : null
 
     // Otherwise the focused terminal's agent; otherwise the most recently active agent in this workspace.
     const primaryTerminal = focusedHere ? null : (ctx.terminals[0] ?? null)
@@ -208,7 +213,7 @@ export default function activate(orca: OrcaWorkerApi): void {
     return {
       key,
       workspaceId,
-      workspaceName: wsInfo.name || ctx.displayName || '当前工作区',
+      workspaceName,
       workspacePath: wsInfo.path,
       terminalId,
       terminalTitle,

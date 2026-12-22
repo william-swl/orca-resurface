@@ -3,6 +3,7 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { orcaDataDir } from './orca-focus'
 
 export type Turn = { ask: string; reply: string }
 
@@ -99,6 +100,25 @@ export function parseCodexTranscript(text: string): Turn[] {
   return turns
 }
 
+/** An Antigravity log (Orca chat): `USER_INPUT` steps the person typed, the text inside <USER_REQUEST>;
+ *  `PLANNER_RESPONSE` steps with text are the replies, the last one answering the turn. */
+export function parseAntigravityTranscript(text: string): Turn[] {
+  const turns: Turn[] = []
+  for (const entry of parseJsonl(text)) {
+    const content = typeof entry.content === 'string' ? entry.content : ''
+    if (entry.type === 'USER_INPUT' && entry.source === 'USER_EXPLICIT') {
+      const open = content.indexOf('<USER_REQUEST>')
+      const close = content.indexOf('</USER_REQUEST>')
+      const request = open >= 0 && close > open ? content.slice(open + '<USER_REQUEST>'.length, close) : content
+      const ask = stripInjected(request)
+      if (ask) turns.push({ ask: clipText(ask, MAX_ASK), reply: '' })
+    } else if (entry.type === 'PLANNER_RESPONSE' && content.trim() && turns.length > 0) {
+      turns[turns.length - 1].reply = clipText(content, MAX_REPLY)
+    }
+  }
+  return turns
+}
+
 async function findClaudeFile(sessionId: string, home: string): Promise<string | null> {
   const root = join(home, '.claude', 'projects')
   for (const dir of await readdir(root).catch(() => [] as string[])) {
@@ -125,6 +145,25 @@ async function findCodexFile(sessionId: string, home: string): Promise<string | 
   return walk(join(home, '.codex', 'sessions'), 0)
 }
 
+/** Orca keeps each Antigravity chat under `agy-sessions/<account>/brain/<session>/`; the full log has untruncated text. */
+async function findAntigravityFile(sessionId: string, home: string): Promise<string | null> {
+  const root = join(orcaDataDir(home), 'agy-sessions')
+  for (const account of await readdir(root).catch(() => [] as string[])) {
+    const logs = join(root, account, 'brain', sessionId, '.system_generated', 'logs')
+    for (const name of ['transcript_full.jsonl', 'transcript.jsonl']) {
+      const file = join(logs, name)
+      if (await readFile(file, 'utf8').then(() => true, () => false)) return file
+    }
+  }
+  return null
+}
+
+const READERS: Record<string, { find: (id: string, home: string) => Promise<string | null>; parse: (text: string) => Turn[] }> = {
+  claude: { find: findClaudeFile, parse: parseClaudeTranscript },
+  codex: { find: findCodexFile, parse: parseCodexTranscript },
+  antigravity: { find: findAntigravityFile, parse: parseAntigravityTranscript }
+}
+
 /** Turns of one session, or why they cannot be read. `home` is injectable for tests. */
 export async function readTurns(
   agent: string | null,
@@ -132,12 +171,11 @@ export async function readTurns(
   home: string = homedir()
 ): Promise<{ ok: true; turns: Turn[] } | { ok: false; error: string }> {
   if (!sessionId) return { ok: false, error: 'no session id for this agent yet' }
-  if (agent !== 'claude' && agent !== 'codex') {
+  const reader = agent ? READERS[agent] : undefined
+  if (!agent || !reader) {
     return { ok: false, error: `reading ${agent ?? 'this agent'}'s transcript is not supported` }
   }
-  const file =
-    agent === 'claude' ? await findClaudeFile(sessionId, home) : await findCodexFile(sessionId, home)
+  const file = await reader.find(sessionId, home)
   if (!file) return { ok: false, error: `${agent} transcript for session ${sessionId} not found` }
-  const text = await readFile(file, 'utf8')
-  return { ok: true, turns: agent === 'claude' ? parseClaudeTranscript(text) : parseCodexTranscript(text) }
+  return { ok: true, turns: reader.parse(await readFile(file, 'utf8')) }
 }

@@ -407,12 +407,40 @@ test('the native agent tab in front decides the session, and switching tabs upda
   for (let i = 0; i < 500 && !(await pushedB()); i += 1) await new Promise((r) => setTimeout(r, 10))
   assert.ok(await pushedB())
 
-  // A terminal tab in front: back to the terminal's agent.
+  await worker.deactivate()
+  await rm(orca.dir, { recursive: true, force: true })
+})
+
+test('a terminal, browser or file tab in front shows no session, not the last active one', async () => {
+  const orca = await fakeOrca('/tmp/nonexistent-resurface-test', orcaDataDir())
   orca.focus('tab-term')
-  for (let i = 0; i < 500 && (await worker.request('resurface.getState')).activeKey !== KEY; i += 1) {
-    await new Promise((r) => setTimeout(r, 10))
-  }
-  assert.equal((await worker.request('resurface.getState')).activeKey, KEY)
+  // makeHost still lists an agent in term-1 that would otherwise be chosen.
+  const worker = await mountWorker(main, { host: makeHost() })
+  const state = await worker.request('resurface.getState')
+  assert.equal(state.activeKey, null)
+  assert.equal(state.record, null)
+  await worker.deactivate()
+  await rm(orca.dir, { recursive: true, force: true })
+})
+
+test('a new chat shows no session until its agent starts, then its own', async () => {
+  const orca = await fakeOrca('/tmp/nonexistent-resurface-test', orcaDataDir())
+  orca.focus('tab-new')
+  const worker = await mountWorker(main, { host: makeHost() })
+  assert.equal((await worker.request('resurface.getState')).activeKey, null)
+
+  // The first message starts the agent: Orca records its id elsewhere and reports the agent working.
+  orca.startNewChat('native-new')
+  await worker.emit('agent.status.changed', {
+    workspaceId: 'ws-1',
+    paneKey: 'pane-new',
+    sessionId: 'native-new',
+    state: 'working',
+    receivedAt: 1000
+  })
+  const last = worker.posts.at(-1)?.payload as { activeKey?: string; record?: { rounds: unknown[] } }
+  assert.equal(last.activeKey, 's:native-new')
+  assert.deepEqual(last.record?.rounds, [])
   await worker.deactivate()
   await rm(orca.dir, { recursive: true, force: true })
 })

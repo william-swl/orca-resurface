@@ -4,13 +4,23 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 
-export type FakeOrca = { dir: string; focus: (tabId: string) => void }
+export type FakeOrca = {
+  dir: string
+  focus: (tabId: string) => void
+  /** The new chat's agent starts and Orca records its agent session id. */
+  startNewChat: (nativeId: string) => void
+}
 
 /** An Orca data folder with the tables Orca keeps: a terminal tab, native agent tabs `tab-a` (session
- *  `native-a`) and `tab-b` (`native-b`), and `tab-new`, a chat whose agent has not started. `tab-a` is in front. */
-export async function fakeOrca(worktreePath = '/work/sinter', dir?: string): Promise<FakeOrca> {
+ *  `native-a`) and `tab-b` (`native-b`), and `tab-new`, a chat whose agent has not started. `tab-a` is in front.
+ *  `folder` makes it a folder workspace, whose path Orca keeps apart from its id. */
+export async function fakeOrca(
+  worktreePath = '/work/sinter',
+  dir?: string,
+  folder = false
+): Promise<FakeOrca> {
   dir ??= await mkdtemp(join(tmpdir(), 'resurface-orca-'))
-  const WT = `repo-1::${worktreePath}`
+  const WT = folder ? 'folder:f-1' : `repo-1::${worktreePath}`
   await mkdir(join(dir, 'profiles', 'p1'), { recursive: true })
   await writeFile(join(dir, 'orca-profile-index.json'), JSON.stringify({ activeProfileId: 'p1' }))
 
@@ -20,6 +30,12 @@ export async function fakeOrca(worktreePath = '/work/sinter', dir?: string): Pro
   state.exec(
     'CREATE TABLE profile_state_document_parts (domain TEXT NOT NULL, part_key TEXT NOT NULL, ordinal INTEGER NOT NULL, payload TEXT NOT NULL, content_hash TEXT NOT NULL, PRIMARY KEY (domain, part_key))'
   )
+  state.exec(
+    'CREATE TABLE profile_state_documents (domain TEXT PRIMARY KEY NOT NULL, payload TEXT NOT NULL, domain_version INTEGER NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL, content_hash TEXT NOT NULL)'
+  )
+  state
+    .prepare("INSERT INTO profile_state_documents VALUES ('folderWorkspaces', ?, 1, 1, 0, '')")
+    .run(JSON.stringify(folder ? [{ id: 'f-1', name: 'notes', folderPath: worktreePath }] : []))
   const put = (key: unknown[], value: unknown) =>
     state
       .prepare("INSERT OR REPLACE INTO profile_state_document_parts VALUES ('workspaceSession', ?, 0, ?, '')")
@@ -47,10 +63,13 @@ export async function fakeOrca(worktreePath = '/work/sinter', dir?: string): Pro
   record('orca-a', 'native-a')
   record('orca-b', 'native-b')
   record('orca-new', null)
-  sessions.close()
 
   return {
     dir,
-    focus
+    focus,
+    startNewChat: (nativeId) =>
+      sessions
+        .prepare('UPDATE agent_session_records SET record_json = ? WHERE session_id = ?')
+        .run(JSON.stringify({ provider: 'claude', providerHandleChain: [{ handle: { provider: 'claude', sessionId: nativeId } }] }), 'orca-new')
   }
 }

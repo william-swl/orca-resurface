@@ -2,7 +2,8 @@ import { mkdtemp, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { assert, test } from 'orca/testing'
-import { parseClaudeTranscript, parseCodexTranscript, readTurns } from './transcript'
+import { orcaDataDir } from './orca-focus'
+import { parseAntigravityTranscript, parseClaudeTranscript, parseCodexTranscript, readTurns } from './transcript'
 
 const j = (...entries: unknown[]) => entries.map((e) => JSON.stringify(e)).join('\n')
 
@@ -69,6 +70,35 @@ test('readTurns finds a codex rollout by session id', async () => {
   )
   const found = await readTurns('codex', 'sess1', home)
   assert.ok(found.ok && found.turns[0].ask === 'hi')
+})
+
+// Shaped like Orca 1.4.316's antigravity transcript_full.jsonl (fields trimmed).
+const ANTIGRAVITY = j(
+  { step_index: 0, source: 'USER_EXPLICIT', type: 'USER_INPUT', content: '<USER_REQUEST>\nwhich PDF tool?\n</USER_REQUEST>\n<ADDITIONAL_METADATA>\nlocal time\n</ADDITIONAL_METADATA>' },
+  { step_index: 1, source: 'MODEL', type: 'PLANNER_RESPONSE', tool_calls: [{ name: 'run_command' }] },
+  { step_index: 2, source: 'MODEL', type: 'GENERIC', content: 'Command output: ...' },
+  { step_index: 3, source: 'MODEL', type: 'PLANNER_RESPONSE', content: 'Its own pipeline on pdfjs-dist.' },
+  { step_index: 4, source: 'SYSTEM', type: 'SYSTEM_MESSAGE', content: 'system note' },
+  { step_index: 5, source: 'USER_EXPLICIT', type: 'USER_INPUT', content: '<USER_REQUEST>\nany better one?\n</USER_REQUEST>' }
+)
+
+test('antigravity: the request text is the question, the last planner text the reply; tool output is ignored', () => {
+  assert.deepEqual(parseAntigravityTranscript(ANTIGRAVITY), [
+    { ask: 'which PDF tool?', reply: 'Its own pipeline on pdfjs-dist.' },
+    { ask: 'any better one?', reply: '' }
+  ])
+})
+
+test('readTurns finds an antigravity chat in Orca\'s folder, preferring the untruncated log', async () => {
+  const home = await mkdtemp(join(tmpdir(), 'resurface-'))
+  const logs = join(orcaDataDir(home), 'agy-sessions', 'acct', 'brain', 'agy-1', '.system_generated', 'logs')
+  await mkdir(logs, { recursive: true })
+  await writeFile(join(logs, 'transcript.jsonl'), j({ source: 'USER_EXPLICIT', type: 'USER_INPUT', content: 'truncated' }))
+  await writeFile(join(logs, 'transcript_full.jsonl'), ANTIGRAVITY)
+  const found = await readTurns('antigravity', 'agy-1', home)
+  assert.ok(found.ok && found.turns[0].ask === 'which PDF tool?')
+  const missing = await readTurns('antigravity', 'zzz', home)
+  assert.ok(!missing.ok && missing.error.includes('not found'))
 })
 
 test('an unclosed injected tag in a huge prompt is handled quickly and keeps the text', () => {
