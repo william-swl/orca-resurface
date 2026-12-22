@@ -295,10 +295,13 @@ function Session({ record, lang, now }: { record: SessionRecord; lang: Language;
   )
 }
 
+// Fixed width as in the prototype, so every summary starts at the same place.
+const NUMBER_WIDTH = 24
+
 /** The round number in a small bordered box, between the rail and the summary. */
 function RoundNumber({ n }: { n: number }) {
   return (
-    <Box border radius="sm" paddingX="xs" shrink={false}>
+    <Box border radius="sm" width={NUMBER_WIDTH} align="center" shrink={false}>
       <Text size="xs" muted weight="semibold">
         {String(n)}
       </Text>

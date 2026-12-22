@@ -124,6 +124,10 @@ test('a long session shows every round on its own line, nothing merged', async (
   const { host } = makeHost(sampleRecord({ rounds: many }))
   const view = await mount(panel, { host })
   for (const r of many) assert.ok(view.find({ text: r.title }), r.title)
+  // Number boxes share one width, whether the number has one digit or two.
+  const widths = view.findAll({ type: 'Box', text: /^\d+$/ }).map((e) => e.props.width)
+  assert.equal(widths.length, 20)
+  assert.equal(new Set(widths).size, 1)
   assert.equal(view.findAll({ type: 'Collapsible' }).length, 0)
   await view.unmount()
 })
