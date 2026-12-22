@@ -528,7 +528,7 @@ test('a git record saved without a snapshot gets one the next time it is touched
     [`session:${KEY}`]: {
       key: KEY, workspaceId: 'ws-1', workspaceName: 'sinter', workspacePath: repo, terminalId: 'term-1',
       terminalTitle: 'main', sessionId: 'sess-1', agent: 'claude', envKind: 'git', working: false,
-      turnsSeen: 0, topic: '', rounds: [], folded: null, humanNotes: [], gitSnapshot: null,
+      turnsSeen: 0, topic: '', rounds: [], humanNotes: [], gitSnapshot: null,
       recentFiles: [], summarizing: false, lastError: null, updatedAt: 0
     }
   }))
@@ -558,7 +558,7 @@ test('a session branched in Orca starts with the parent rounds and pinned notes 
       'session:s:native-a': {
         key: 's:native-a', workspaceId: 'ws-1', workspaceName: 'payments', workspacePath: null, terminalId: null,
         terminalTitle: null, sessionId: 'native-a', agent: 'claude', envKind: 'folder', working: false, turnsSeen: 3,
-        topic: 'Fix notes', rounds: [parentRound(1), parentRound(2, ['done']), parentRound(3)], folded: null,
+        topic: 'Fix notes', rounds: [parentRound(1), parentRound(2, ['done']), parentRound(3)],
         humanNotes: [{ id: 'p1', text: 'keep both', done: false, createdAt: 1 }], forkedFrom: null,
         gitSnapshot: null, recentFiles: [], summarizing: false, lastError: null, updatedAt: 1
       }

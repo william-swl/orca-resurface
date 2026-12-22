@@ -7,7 +7,7 @@
 - **Round timeline**: a straight line, one row per finished turn: its number, a one-line summary and how long ago. Press a row to see what you asked and the result.
 - **Reactions**: mark any round with ❓ ❗ ✅ ❌ ❤️ 🎉 ⭐ from its opened row; they show as small badges under the summary.
 - **Branches follow along**: after you branch from a reply in Orca, the new session starts with the rounds up to that reply (reactions included) and the pinned notes, then records on its own. The header says which session and round it came from (Claude sessions).
-- **Long sessions**: the oldest rounds fold into one line ("1–8 · …") and open on demand.
+- **Long sessions**: every round keeps its own row; nothing is merged.
 - **Human notes, never overwritten by AI**: a pinned note for the whole session.
 - **No status badge**: while the agent works, the last timeline node shows Orca's spinner. There are no manual marks; a pinned note is how you flag a session for later.
 - **Zero-config summarizer**: reuses your signed-in local CLI (`claude`, `gemini`, or `codex`) in headless mode, with optional OpenAI-compatible API settings. With the summarizer off, a round records your question and the agent's reply as they are.

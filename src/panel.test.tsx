@@ -119,15 +119,12 @@ test('a working session shows the round in progress', async () => {
   await view.unmount()
 })
 
-test('a long session shows one folded line that opens to the earlier rounds', async () => {
-  const rounds = sampleRecord().rounds
-  const { host } = makeHost(
-    sampleRecord({ folded: { upTo: 2, summary: 'reproduced and located the bug' } })
-  )
+test('a long session shows every round on its own line, nothing merged', async () => {
+  const many = Array.from({ length: 20 }, (_, i) => ({ ...sampleRecord().rounds[0], n: i + 1, title: `step ${i + 1}`, turn: i }))
+  const { host } = makeHost(sampleRecord({ rounds: many }))
   const view = await mount(panel, { host })
-  assert.ok(view.find({ type: 'Collapsible', label: '1–2 · reproduced and located the bug' }))
-  assert.equal(view.findAll({ text: 'Repro: rapid Save makes two notes' }).length, 0)
-  assert.equal(rounds.length, 6)
+  for (const r of many) assert.ok(view.find({ text: r.title }), r.title)
+  assert.equal(view.findAll({ type: 'Collapsible' }).length, 0)
   await view.unmount()
 })
 

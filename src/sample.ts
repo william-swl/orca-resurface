@@ -55,7 +55,6 @@ export function sampleRecord(overrides: Partial<SessionRecord> = {}): SessionRec
       }),
       round(6, 'Added the guard to the edit flow')
     ],
-    folded: null,
     humanNotes: [{ id: 'n1', text: 'Keep both notes if their IDs differ.', done: false, createdAt: 1000 }],
     forkedFrom: null,
     gitSnapshot: {

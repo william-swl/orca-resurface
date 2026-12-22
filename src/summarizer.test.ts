@@ -5,7 +5,6 @@ import {
   buildRoundPrompt,
   describeCliFailure,
   parseRoundJson,
-  summarizeFold,
   summarizeRound
 } from './summarizer'
 import type { ResurfaceSettings } from './types'
@@ -51,7 +50,6 @@ test('the prompt lists earlier rounds by number and asks for no parent', () => {
       { n: 1, title: 'Clean the sheet' },
       { n: 2, title: 'Draft charts' }
     ],
-    foldedSummary: null,
     turn: { ask: 'why did Q2 change?', reply: 'because of the new definition' },
     settings: OFF
   })
@@ -69,7 +67,6 @@ test('mode off records the turn itself as a round; nothing else is called', asyn
     gitSnapshot: null,
     topic: '',
     previous: [],
-    foldedSummary: null,
     turn: { ask: 'run the payment\n retry tests', reply: '32 passed' },
     settings: OFF
   })
@@ -78,11 +75,6 @@ test('mode off records the turn itself as a round; nothing else is called', asyn
   assert.equal(result.ok && result.draft.title, 'run the payment retry tests')
   assert.equal(result.ok && result.draft.result, '32 passed')
   assert.equal(result.ok && result.topic, 'deck')
-})
-
-test('fold summary falls back to first and last titles when no AI answers', async () => {
-  assert.equal(await summarizeFold(['A', 'B', 'C'], OFF, null), 'A … C')
-  assert.equal(await summarizeFold(['Only'], OFF, null), 'Only')
 })
 
 test('CLI failures are described by what happened, not just "unavailable"', () => {
@@ -116,7 +108,6 @@ test('an API-only mode without configuration says so instead of trying a CLI', a
     gitSnapshot: null,
     topic: '',
     previous: [],
-    foldedSummary: null,
     turn: { ask: 'hello there', reply: '' },
     settings: { ...OFF, summarizerMode: 'api' }
   })

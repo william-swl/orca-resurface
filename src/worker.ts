@@ -1,9 +1,9 @@
 import type { JsonValue, OrcaWorkerApi } from 'orca/worker'
 import { collectGitSnapshot, collectRecentFiles, detectEnvKind } from './context-probe'
 import { orcaDataDir, readForkOrigin, watchFocus } from './orca-focus'
-import { summarizeFold, summarizeRound } from './summarizer'
+import { summarizeRound } from './summarizer'
 import { readTurns, turnOfMessage } from './transcript'
-import { appendRound, branchFrom, foldCandidate, toggleReaction } from './timeline'
+import { appendRound, branchFrom, toggleReaction } from './timeline'
 import type { CliEffort, ResurfaceSettings, ResurfaceStatePayload, SessionRecord } from './types'
 import './protocol'
 
@@ -264,7 +264,6 @@ export default function activate(orca: OrcaWorkerApi): void {
       turnsSeen: 0,
       topic: '',
       rounds: [],
-      folded: null,
       humanNotes: [],
       forkedFrom: null,
       gitSnapshot: null,
@@ -414,7 +413,6 @@ export default function activate(orca: OrcaWorkerApi): void {
           gitSnapshot: before.gitSnapshot,
           topic: before.topic,
           previous: before.rounds.map((r) => ({ n: r.n, title: r.title })),
-          foldedSummary: before.folded?.summary ?? null,
           turn: read.turns[index],
           settings,
           apiKey
@@ -428,20 +426,10 @@ export default function activate(orca: OrcaWorkerApi): void {
         })
       }
 
-      const latest = await mutate(key, (r) => {
+      return await mutate(key, (r) => {
         r.summarizing = false
         r.lastError = null
       })
-      // Rounds stay stored in full; folding only adds a display summary for the old prefix.
-      const upTo = foldCandidate(latest.rounds, latest.folded)
-      if (upTo !== null) {
-        const titles = latest.rounds.filter((x) => x.n <= upTo).map((x) => x.title)
-        const summary = await summarizeFold(titles, settings, apiKey)
-        await mutate(key, (r) => {
-          r.folded = { upTo, summary }
-        })
-      }
-      return (await loadRecord(orca, key)) ?? latest
     } catch (err) {
       return await fail(err instanceof Error ? err.message : 'Recording failed')
     }

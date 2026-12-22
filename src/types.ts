@@ -67,12 +67,6 @@ export type Round = {
   at: number
 }
 
-/** Rounds 1..upTo merged into one line once the session gets long. */
-export type FoldedSegment = {
-  upTo: number
-  summary: string
-}
-
 export type SessionRecord = {
   key: string
   workspaceId: string | null
@@ -88,7 +82,6 @@ export type SessionRecord = {
   turnsSeen: number
   topic: string
   rounds: Round[]
-  folded: FoldedSegment | null
   humanNotes: HumanNote[]
   /** Set on a session branched off another in Orca: the parent's topic and the round it branched after. */
   forkedFrom: { title: string; round: number } | null

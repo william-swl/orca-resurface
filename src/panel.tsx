@@ -7,7 +7,6 @@ import {
   Button,
   Callout,
   Checkbox,
-  Collapsible,
   EmptyState,
   Heading,
   IconButton,
@@ -113,9 +112,6 @@ function Session({ record, lang, now }: { record: SessionRecord; lang: Language;
   const expanded = read(expandedAtom)
   const rounds = record.rounds
   const last = rounds.length > 0 ? rounds[rounds.length - 1] : null
-  const upTo = record.folded?.upTo ?? 0
-  const visible = rounds.filter((r) => r.n > upTo)
-  const foldedRounds = rounds.filter((r) => r.n <= upTo)
   const nextN = (last?.n ?? 0) + 1
 
   const recordNow = async (): Promise<void> => {
@@ -135,8 +131,8 @@ function Session({ record, lang, now }: { record: SessionRecord; lang: Language;
       ? `${count} · ${ago(lang, last.at, now)}`
       : null
 
-  // One rail runs through every row: the folded segment, the rounds, then the round in progress.
-  const rowCount = (upTo > 0 ? 1 : 0) + visible.length + (record.working ? 1 : 0)
+  // One rail runs through every row: the rounds, then the round in progress.
+  const rowCount = rounds.length + (record.working ? 1 : 0)
   let row = 0
   const rail = (dot: Dot) => {
     const index = row
@@ -245,23 +241,7 @@ function Session({ record, lang, now }: { record: SessionRecord; lang: Language;
             </Button>
           </Box>
         ) : null}
-        {upTo > 0 ? (
-          <Row key="folded" gap="xs" align="stretch">
-            {rail('folded')}
-            <Box grow>
-              <Collapsible title={`${foldedRounds[0]?.n ?? 1}–${upTo} · ${record.folded?.summary ?? ''}`}>
-                <Stack gap="xs">
-                  {foldedRounds.map((r) => (
-                    <Text key={r.n} size="xs" muted>
-                      {`${r.n} · ${r.title}`}
-                    </Text>
-                  ))}
-                </Stack>
-              </Collapsible>
-            </Box>
-          </Row>
-        ) : null}
-        {visible.map((round) => {
+        {rounds.map((round) => {
           const isCurrent = round === last && !record.working
           return (
             <Row key={round.n} gap="xs" align="stretch">
@@ -360,7 +340,7 @@ function ReactionBadges({ reactions, lang }: { reactions: readonly Reaction[]; l
   )
 }
 
-type Dot = 'past' | 'current' | 'working' | 'folded'
+type Dot = 'past' | 'current' | 'working'
 
 // Rail geometry: the dot's centre sits level with the first text line of a row.
 const RAIL_WIDTH = 16
@@ -377,7 +357,7 @@ function Gutter({ dot, up, down, lang }: { dot: Dot; up: boolean; down: boolean;
           <Spinner label={t(lang, 'workingTitle')} labelHidden />
         ) : (
           <Text size="xs" muted={dot === 'past'}>
-            {dot === 'folded' ? '○' : '●'}
+            ●
           </Text>
         )}
       </Box>

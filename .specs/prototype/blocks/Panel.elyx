@@ -135,7 +135,7 @@ export pinNote = frame {
 }
 
 // 一轮一行：左侧保留时间线的圆点与竖线，轮次数字放在圆点和文字之间的小方框里（居中），
-// 一句话概括压成一行，右侧是“多久以前”。有备注时，备注以小字写在第二行（与时间同字号）。
+// 一句话概括压成一行，右侧是“多久以前”。打过表情时，表情徽标在第二行。
 // 第一行去掉 roundUp、最后一行去掉 roundDown，竖线就只连在圆点之间。
 export round = frame {
   doc: "点一下展开（见 RoundExpanded）。没有悬浮卡、改挂和定位。当前一轮：实心带环圆点，数字和标题加粗。",
@@ -604,79 +604,6 @@ export roundExpanded = frame {
           contents: emStar
         }
       }
-    }
-  }
-}
-
-// 长会话：最早一段合并成一行（空心圆点），方框里写轮次范围，点开可看全部。
-export foldRow = frame {
-  left: 0px,
-  top: 800px,
-  width: 328px,
-  layout: {stack: {item-gap: 10px}},
-  children: [foldRail, foldBody],
-
-  foldRail = frame {
-    width: 16px,
-    height: 100%,
-    children: [foldUp, foldDown, foldDot],
-
-    foldUp = frame {
-      left: 7px,
-      top: 0px,
-      width: 2px,
-      height: 16px,
-      fill: T.theme.rail
-    }
-
-    foldDown = frame {
-      left: 7px,
-      top: 16px,
-      bottom: 0px,
-      width: 2px,
-      fill: T.theme.rail
-    }
-
-    foldDot = frame {
-      left: 3px,
-      top: 11px,
-      width: 10px,
-      height: 10px,
-      fill: T.theme.surface,
-      border: {color: T.theme.rail, width: 2px},
-      corner-radius: 5px
-    }
-  }
-
-  foldBody = frame {
-    width: 302px,
-    layout: {stack: {align-items: .center, item-gap: 8px}},
-    padding: [6px, 0px],
-    children: [foldNum, foldText],
-
-    foldNum = frame {
-      layout: {stack: {justify-content: .center, align-items: .center}},
-      border: T.theme.border,
-      corner-radius: 4px,
-      padding: [1px, 4px],
-      children: foldNumLabel,
-
-      foldNumLabel = text {
-        fill: T.theme.muted,
-        contents: "1–8",
-        font-size: 11,
-        font-family: "Inter",
-        font-style: "Bold"
-      }
-    }
-
-    foldText = text {
-      width: 240px,
-      fill: T.theme.muted,
-      contents: S.strings.collapsedSeg,
-      font-size: 13,
-      font-family: "Inter",
-      font-style: "Regular"
     }
   }
 }

@@ -25,16 +25,16 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - **分支同步**：在 Orca 里「从此回复创建分支」后，新会话第一次建记录时复制父会话的历程，之后各自记录。规则（`branchFrom`，有单测）：
   - 分支点：`agent-session-domain.db` 里子会话记录的 `forkedFrom = { sessionId: 父会话的 Orca id, itemId: "claude:<父 agent 会话 id>:block%3A<消息 id>%3A0" }`；父会话的 agent 会话 id 由 `adopted_native_id` 得到（`readForkOrigin`）。
   - 分支点是第几轮：在子会话自己的记录文件里找这条回复消息 id 属于第几条提问 k（子会话的记录文件开头就是父会话到分支点为止的副本，`turnOfMessage`）。
-  - 复制：父会话里 `turn ≤ k` 的轮次（带表情，编号不变）、置顶备注、主题；父会话的折叠段只在它完全落在复制的轮次里时保留；子会话 `turnsSeen = k + 1`，之后的提问照常逐轮记录；头部写“从「父主题」第 N 轮分出”（N 为复制的最后一轮）。
+  - 复制：父会话里 `turn ≤ k` 的轮次（带表情，编号不变）、置顶备注、主题；子会话 `turnsSeen = k + 1`，之后的提问照常逐轮记录；头部写“从「父主题」第 N 轮分出”（N 为复制的最后一轮）。
   - 例：父会话 3 轮（turn 0、1、2），在第 2 轮的回复处分支 → k = 1，复制第 1、2 轮；子会话里分支后问的新问题记为第 3 轮。
   - 不复制、从头记录的情况：父会话没有 Resurface 记录；分支点格式认不出（目前只见过 Claude 的格式，Codex / Antigravity 未见实例）；子会话记录文件里找不到这条消息。
 - **会话主题**：1 句话，AI 维护，随会话方向变化缓慢更新。
-- **折叠**：轮数超过阈值时，最早一段由 AI 合并成“起–止 · 一句话概括”，点开可看全部。
+- **不合并**：长会话的每一轮都单独一行，按时间往下排；不再让 AI 把最早一段合并成一行（2026-12-22 删除）。
 - **人工内容**：会话级置顶备注 + 轮次表情，AI 永不改写。
 
 ## 交互规格（原型 v0.1.0，已确认并已实现）
 
-原型：`.specs/prototype/screens/SessionCard.elyx`，8 个屏：就绪、轮次展开、进行中、长会话（折叠）、分支会话、出错、无记录、无会话。画布默认中文，上排浅色、下排深色（`*Dark`）；英文用 `--context lang=en`。
+原型：`.specs/prototype/screens/SessionCard.elyx`，7 个屏：就绪、轮次展开、进行中、分支会话、出错、无记录、无会话。画布默认中文，上排浅色、下排深色（`*Dark`）；英文用 `--context lang=en`。
 
 ### 信息层级（自上而下）
 
@@ -47,7 +47,6 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 
 - 点一行：展开卡片，显示“你问 / 结论”和一排 7 个表情开关；再点卡片标题行收起。同一时刻只展开一轮。
 - 没有悬浮卡、定位按钮、改挂：组件面板没有悬浮事件和弹层；插件拿不到“滚动到某条消息”的能力。
-- 最早一段折叠为一行概括。
 
 ### “多久以前”
 
@@ -72,7 +71,6 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - `resurface.record` 立即返回，进度（`summarizing`）和结果经 `resurface.updated` 推送，避免超过 Orca 的 30 秒请求超时；worker 重启后残留的 `summarizing` 在读取状态时清除。
 - 已知环境限制：Orca 是图形应用，worker 拿不到用户 shell 里的代理变量；在需要代理才能访问 Anthropic 的网络里，`claude -p` 会得到 403 或超时。Orca 自身的代理设置没有向插件开放，因此插件提供全局设置 `proxyUrl`，只注入摘要 CLI 子进程的环境。
 - 摘要运行选项为全局设置：`cliTool`、`cliModel`（空 = CLI 默认）、`cliEffort`（claude `--effort`、codex `model_reasoning_effort`、gemini 忽略）；`auto` 级联时同一组模型/努力程度传给每个 CLI。摘要调用带 `--no-session-persistence` / `--ephemeral`，不留会话。参数拼装见 `buildCliInvocation`（有单测）。
-- 轮次始终完整存储，折叠只是给最早一段加一行显示摘要（超过 12 轮时，保留最近 8 轮展开）。
 - 一个“结束的回合”只在“执行中 → 空闲”时产生，避免 waiting 再变 done 记成两轮。
 - 并发：同一会话的所有读改写（含事件处理、面板请求、记录流程）经单个串行队列执行，否则记录中途结束的下一轮会被旧快照覆盖而丢失；记录用 `turnsSeen`（已处理到记录文件里的第几条提问），每轮重新读文件，所以记录期间结束的回合不会丢。
 - 数据源：读 agent 自己的会话记录文件（Claude `~/.claude/projects/*/<sessionId>.jsonl`、Codex `~/.codex/sessions/**/rollout-*<sessionId>.jsonl`、Orca 里的 Antigravity `<userData>/agy-sessions/*/brain/<sessionId>/.system_generated/logs/transcript_full.jsonl`：`USER_INPUT`/`USER_EXPLICIT` 取 `<USER_REQUEST>` 内文为提问，最后一条有正文的 `PLANNER_RESPONSE` 为回复；`transcript.jsonl` 会截断正文，只作后备），只读当前会话；不再读终端（会话关联的终端常是普通 shell，不含对话）。每条提问一轮，不再有“短回合跳过”；仍在回答中的最后一条提问不记；首次接入的长会话只记最近 12 条；`blocked` 视为回合中途；启动时 Orca 上报的空闲会话不触发记录。其他 agent 暂不支持，面板显示原因。已去掉 `terminal:read` 能力。
@@ -80,7 +78,6 @@ Orca trusted-worker 插件，TypeScript + Orca components UI；本地 CLI 或 Op
 - 不再请求 `terminal:send`、`workspace:write`；已删会话列表索引，旧版布局的记录视为无记录。v0.1.0 起轮次必须带 `reactions`，分叉版的记录（连同其置顶备注）也视为无记录，按记录文件重新记录（首次接入只记最近 12 条），不做迁移。
 - 时间线轨道：Orca 的 `Code` 会吞掉换行，字符轨道不可用；面板每行左侧用固定宽度 `Box` 画竖线（带色边框，`background` 只是淡色底），首行无上半段、末行无下半段，文字字符 `●`/`○` 画点。
 - 表情的组件限制（2026-12-22 实测）：`Badge`、`Button`、`Link` 只能放文字；`Image` 只认插件内的 PNG（SVG 判为无效）。所以 `assets/emoji/` 里放 72px PNG（由 Twemoji 官方 SVG 转换）；第二行徽标是带边框圆角的 `Box` 包 14px `Image`；展开卡里每个开关是 `List` > `ListItem`（`onPress`，选中用 `current`）包 18px `Image`。`ListItem` 没有悬停提示，含义写在图片 `alt`（选中时加“已选”）。
-- 折叠行把“起–止 · 摘要”放在 `Collapsible` 的标题里，与原型的方框编号范围对应。
 - 面板跟随 Orca 原生 agent 会话标签页（`src/orca-focus.ts`）：插件 API 没有标签页焦点，`workspace.changed` 只在工作区或终端列表变化时发出，且不允许轮询。worker 只读打开 Orca 自己的状态库（`<userData>/profiles/<activeProfileId>/profile-state.db`：`activeWorktreeId` → `activeGroupIdByWorktree` → `tabGroups[].activeTabId` → `unifiedTabs[]`，`contentType: "agent-session"` 的 `entityId` 是 Orca 会话 id），再经 `<userData>/agent-session-domain.db` 的 `agent_session_records.adopted_native_id` 换成 agent 自己的会话 id（记录文件名），`provider` 为 agent 类型。焦点分三态：agent 会话、无会话（终端/浏览器/文件等标签页，或新会话的 agent 尚未启动，此时还没有 agent 会话 id）、读不到。只在同一工作区（文件夹相同，或 `agents.list` 里有它）时采用；文件夹工作区的 Orca id 是 `folder:<id>`，路径取自 `profile-state.db` 的 `folderWorkspaces` 文档。无会话时面板显示「没有活跃会话」，不再退到最近活动的会话；读不到（库缺失、结构不符）或焦点属于别的工作区（切工作区后 Orca 写盘前的约 1 秒）时沿用原逻辑（列表第一个终端，再退到最近有状态变化的 agent）。新会话的 agent 会话 id 写在 `agent-session-domain.db`，不在被监听的文件里，所以每次组装状态都重读焦点；agent 启动时的 `agent.status.changed` 会触发组装。按 Orca 1.4.316 的表结构实现。
 - 监听方式：切换标签页写进 `profile-state.db-wal`。macOS 上目录监听（FSEvents）收不到 WAL 追加，所以直接监听 `-wal` 文件（kqueue），目录监听只负责 `-wal` 被重建时重新挂上；忽略 `-shm`（读库会碰它，会自我触发）。同一轮事件合并（`setTimeout 0`），结果变了才推送 `resurface.updated`。面板不再定时请求。
 - 切换延迟实测（2026-12-22）：Orca 在点击约 1155ms 后才把标签页写盘（渲染进程去抖 150ms，主进程再延迟约 1s），插件侧（读库 + 组装 + 推送）约 4ms。剩下的延迟来自 Orca 写盘时机，插件无法消除。Orca 运行时的 `session.tabs.list` / `session.tabs.subscribe` 能拿到内存里的实时标签页，但订阅只开放给配对设备的流式通道，且需要 Orca 的主认证令牌（`orca-runtime.json`），会绕过插件权限体系，不采用。根治要靠 Orca 在插件 API 里提供聚焦标签页。

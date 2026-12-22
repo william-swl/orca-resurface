@@ -1216,317 +1216,9 @@ WorkingDark = frame {
   }
 }
 
-LongFolded = frame {
-  doc: "长会话：最早一段合并成一行（空心圆点），方框里写轮次范围，点开可看全部。",
-  left: 2100px,
-  top: 0px,
-  width: 360px,
-  layout: {stack: {direction: .column, item-gap: 14px}},
-  fill: T.theme.surface,
-  padding: 16px,
-  children: [fHead, fTopic, fPin, fTl],
-
-  fHead = frame : P.panelHead {
-    headWhere {
-      contents: "Q3 复盘 · 文件夹"
-    }
-  }
-
-  fTopic = frame : P.topic {
-    topicText {
-      contents: S.strings.goalFolder
-    }
-
-    topicMeta {
-      contents: S.strings.sessionMetaFolder
-    }
-  }
-
-  fPin = frame : P.pinNote {
-    pinText {
-      contents: S.strings.folderNote
-    }
-  }
-
-  fTl = frame {
-    width: 100%,
-    layout: {stack: {direction: .column}},
-    children: [f0, f9, f10, f11, f12],
-
-    f0 = frame : P.foldRow {
-      foldRail {
-        foldUp {
-          display: .none
-        }
-      }
-    }
-
-    f9 = frame : P.round {
-      roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "9"
-            }
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.l9
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.lago9
-          }
-        }
-      }
-    }
-
-    f10 = frame : P.round {
-      roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "10"
-            }
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.l10
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.lago10
-          }
-        }
-      }
-    }
-
-    f11 = frame : P.round {
-      roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "11"
-            }
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.l11
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.lago11
-          }
-        }
-      }
-    }
-
-    f12 = frame : P.round {
-      roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "12"
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.lago12
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.l12,
-              font-style: "Bold"
-            }
-          }
-        }
-      }
-
-      roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
-          fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
-        }
-
-        roundDown {
-          display: .none
-        }
-      }
-    }
-  }
-}
-
-@with-context(appearance="dark")
-LongFoldedDark = frame {
-  left: 2100px,
-  top: 1300px,
-  width: 360px,
-  layout: {stack: {direction: .column, item-gap: 14px}},
-  fill: T.theme.surface,
-  padding: 16px,
-  children: [fHead, fTopic, fPin, fTl],
-
-  fHead = frame : P.panelHead {
-    headWhere {
-      contents: "Q3 复盘 · 文件夹"
-    }
-  }
-
-  fTopic = frame : P.topic {
-    topicText {
-      contents: S.strings.goalFolder
-    }
-
-    topicMeta {
-      contents: S.strings.sessionMetaFolder
-    }
-  }
-
-  fPin = frame : P.pinNote {
-    pinText {
-      contents: S.strings.folderNote
-    }
-  }
-
-  fTl = frame {
-    width: 100%,
-    layout: {stack: {direction: .column}},
-    children: [f0, f9, f10, f11, f12],
-
-    f0 = frame : P.foldRow {
-      foldRail {
-        foldUp {
-          display: .none
-        }
-      }
-    }
-
-    f9 = frame : P.round {
-      roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "9"
-            }
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.l9
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.lago9
-          }
-        }
-      }
-    }
-
-    f10 = frame : P.round {
-      roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "10"
-            }
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.l10
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.lago10
-          }
-        }
-      }
-    }
-
-    f11 = frame : P.round {
-      roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "11"
-            }
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.l11
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.lago11
-          }
-        }
-      }
-    }
-
-    f12 = frame : P.round {
-      roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "12"
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.lago12
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.l12,
-              font-style: "Bold"
-            }
-          }
-        }
-      }
-
-      roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
-          fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
-        }
-
-        roundDown {
-          display: .none
-        }
-      }
-    }
-  }
-}
-
 Branched = frame {
   doc: "在 Orca 里「从此回复创建分支」后的新会话：复制分支点之前的轮次及其表情、置顶备注，之后各自记录。主题下注明从哪个会话的第几轮分出。",
-  left: 2800px,
+  left: 2100px,
   top: 0px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -1686,7 +1378,7 @@ Branched = frame {
 
 @with-context(appearance="dark")
 BranchedDark = frame {
-  left: 2800px,
+  left: 2100px,
   top: 1300px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -1846,7 +1538,7 @@ BranchedDark = frame {
 
 Failed = frame {
   doc: "出错：红色提示卡 + 重试，时间线保留已有轮次。",
-  left: 3500px,
+  left: 2800px,
   top: 0px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -2058,7 +1750,7 @@ Failed = frame {
 
 @with-context(appearance="dark")
 FailedDark = frame {
-  left: 3500px,
+  left: 2800px,
   top: 1300px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -2270,7 +1962,7 @@ FailedDark = frame {
 
 EmptyTimeline = frame {
   doc: "无记录：卡片提示 +「立即记录」；置顶备注仍可用。",
-  left: 4200px,
+  left: 3500px,
   top: 0px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -2342,7 +2034,7 @@ EmptyTimeline = frame {
 
 @with-context(appearance="dark")
 EmptyTimelineDark = frame {
-  left: 4200px,
+  left: 3500px,
   top: 1300px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -2414,7 +2106,7 @@ EmptyTimelineDark = frame {
 
 NoSession = frame {
   doc: "无会话：前台是终端、浏览器、文件等标签页，或新会话的 agent 尚未启动。",
-  left: 4900px,
+  left: 4200px,
   top: 0px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -2458,7 +2150,7 @@ NoSession = frame {
 
 @with-context(appearance="dark")
 NoSessionDark = frame {
-  left: 4900px,
+  left: 4200px,
   top: 1300px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},

@@ -11,9 +11,8 @@ export type RoundInput = {
   workspaceName: string
   gitSnapshot: GitSnapshot | null
   topic: string
-  /** Visible earlier rounds, oldest first, as context for this one. */
+  /** Earlier rounds, oldest first, as context for this one. */
   previous: Array<{ n: number; title: string }>
-  foldedSummary: string | null
   /** What was asked and answered in this turn, straight from the agent's transcript. */
   turn: { ask: string; reply: string }
   settings: ResurfaceSettings
@@ -40,12 +39,7 @@ export function buildRoundPrompt(input: RoundInput): string {
     input.envKind === 'git'
       ? `环境：Git 仓库，当前快照 ${JSON.stringify(input.gitSnapshot)}`
       : '环境：日常任务文件夹'
-  const earlier = [
-    input.foldedSummary ? `（更早的轮次已折叠：${input.foldedSummary}）` : '',
-    ...input.previous.map((r) => `第 ${r.n} 轮：${r.title}`)
-  ]
-    .filter(Boolean)
-    .join('\n')
+  const earlier = input.previous.map((r) => `第 ${r.n} 轮：${r.title}`).join('\n')
   return [
     '你是 Orca 插件 Resurface 的后台记录器。用户同时开着多个 Agent 会话，隔一段时间回来，需要靠你的记录想起这个会话一路做了什么。',
     '你要记录的是用户的心智：这一轮问了什么、得到什么。极度克制，说人话；语言跟随对话（中文对话用中文）。',
@@ -324,22 +318,4 @@ export async function summarizeRound(
     return { ok: false, error: `${answer.provider}: unreadable answer: ${briefly(answer.text)}` }
   }
   return { ok: true, ...parsed, provider: answer.provider }
-}
-
-/** One line for rounds that just got folded; falls back to the first and last titles. */
-export async function summarizeFold(
-  titles: string[],
-  settings: ResurfaceSettings,
-  apiKey: string | null | undefined
-): Promise<string> {
-  const fallback =
-    titles.length <= 1 ? (titles[0] ?? '') : `${titles[0]} … ${titles[titles.length - 1]}`
-  const prompt = [
-    '下面是一个 Agent 会话中较早几轮的一句话记录。请用一句话（不超过30字）概括这一段做了什么，语言与记录一致。',
-    '只输出这句话本身，不要引号和解释。',
-    ...titles.map((t, i) => `${i + 1}. ${t}`)
-  ].join('\n')
-  const answer = await callModel(prompt, settings, apiKey)
-  const line = answer.ok ? clip(answer.text.split('\n')[0], MAX_TITLE + 20) : ''
-  return line || fallback
 }
