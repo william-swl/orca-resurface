@@ -7,7 +7,7 @@ import "../blocks/Panel.elyx" as P
 // 配色对齐 Orca 本体：主色=前景色（单色），边框/侧栏为前景色混合。
 // 会话历程是纯线性的：每轮一行，按时间顺序；没有自动分叉与改挂。
 Ready = frame {
-  doc: "就绪：纯线性时间线。保留圆点与竖线；轮次数字放在圆点和概括之间的小方框里；右侧是多久以前；有备注的轮次在第二行以小字显示备注。",
+  doc: "就绪：纯线性时间线。圆点竖线 + 方框轮次 + 单行概括 + 多久以前；打过的表情在第二行以徽标显示。",
   left: 0px,
   top: 0px,
   width: 360px,
@@ -109,12 +109,16 @@ Ready = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -161,12 +165,12 @@ Ready = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.nodeNote5
-          }
+        roundReacts {
+          display: .visible,
 
-          display: .visible
+          reactQ {
+            display: .visible
+          }
         }
       }
     }
@@ -317,12 +321,16 @@ ReadyDark = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -369,12 +377,12 @@ ReadyDark = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.nodeNote5
-          }
+        roundReacts {
+          display: .visible,
 
-          display: .visible
+          reactQ {
+            display: .visible
+          }
         }
       }
     }
@@ -423,7 +431,7 @@ ReadyDark = frame {
 }
 
 RoundExpanded = frame {
-  doc: "点开第 5 轮：你问 / 结论 / 我的备注 +「添加备注」。不再有改挂。",
+  doc: "点开第 5 轮：你问 / 结论 + 一排表情开关（❓❗✅❌❤️🎉，可多选，再点取消）。不再有改挂。",
   left: 700px,
   top: 0px,
   width: 360px,
@@ -525,12 +533,16 @@ RoundExpanded = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -705,12 +717,16 @@ RoundExpandedDark = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -885,12 +901,16 @@ Working = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -937,12 +957,12 @@ Working = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.nodeNote5
-          }
+        roundReacts {
+          display: .visible,
 
-          display: .visible
+          reactQ {
+            display: .visible
+          }
         }
       }
     }
@@ -1082,12 +1102,16 @@ WorkingDark = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -1134,12 +1158,12 @@ WorkingDark = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.nodeNote5
-          }
+        roundReacts {
+          display: .visible,
 
-          display: .visible
+          reactQ {
+            display: .visible
+          }
         }
       }
     }
@@ -1485,7 +1509,7 @@ LongFoldedDark = frame {
 }
 
 Branched = frame {
-  doc: "在 Orca 里「从此回复创建分支」后的新会话：复制分支点之前的轮次及其备注、置顶备注，之后各自记录。主题下注明从哪个会话的第几轮分出。",
+  doc: "在 Orca 里「从此回复创建分支」后的新会话：复制分支点之前的轮次及其表情、置顶备注，之后各自记录。主题下注明从哪个会话的第几轮分出。",
   left: 2800px,
   top: 0px,
   width: 360px,
@@ -1587,12 +1611,16 @@ Branched = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -1743,12 +1771,16 @@ BranchedDark = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -1895,12 +1927,16 @@ Failed = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -1947,12 +1983,12 @@ Failed = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.nodeNote5
-          }
+        roundReacts {
+          display: .visible,
 
-          display: .visible
+          reactQ {
+            display: .visible
+          }
         }
       }
     }
@@ -2099,12 +2135,16 @@ FailedDark = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.rowNote3
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
           }
 
-          display: .visible
+          reactParty {
+            display: .visible
+          }
         }
       }
     }
@@ -2151,12 +2191,12 @@ FailedDark = frame {
           }
         }
 
-        roundNote {
-          roundNoteText {
-            contents: S.strings.nodeNote5
-          }
+        roundReacts {
+          display: .visible,
 
-          display: .visible
+          reactQ {
+            display: .visible
+          }
         }
       }
     }

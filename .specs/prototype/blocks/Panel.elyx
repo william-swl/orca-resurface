@@ -173,17 +173,11 @@ export round = frame {
     width: 302px,
     layout: {stack: {direction: .column, item-gap: 2px}},
     padding: [6px, 0px],
-    children: [roundLine, roundNote],
+    children: [roundLine, roundReacts],
 
     roundLine = frame {
       width: 100%,
-      layout: {
-        stack: {
-          justify-content: .space-between,
-          align-items: .center,
-          item-gap: 8px
-        }
-      },
+      layout: {stack: {align-items: .center, item-gap: 8px}},
       overflow: .clip,
       children: [roundNum, roundTitle, roundAgo],
 
@@ -232,26 +226,113 @@ export round = frame {
       }
     }
 
-    roundNote = frame {
-      width: 100%,
+    roundReacts = frame {
+      doc: "选中的表情徽标，固定按 ❓❗✅❌❤️🎉 顺序排列；一个都没选时整行不显示。",
       display: .none,
-      layout: {stack: {direction: .column}},
+      layout: {stack: {item-gap: 4px}},
       padding-left: 32px,
-      children: roundNoteText,
+      children: [reactQ, reactBang, reactOk, reactNo, reactHeart, reactParty],
 
-      roundNoteText = text {
-        width: 100%,
-        fill: T.theme.note-text,
-        contents: S.strings.rowNote3,
-        font-size: 11,
-        font-family: "Inter",
-        font-style: "Regular"
+      reactQ = frame {
+        display: .none,
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.accent-soft,
+        corner-radius: 9px,
+        padding: [1px, 6px],
+        children: reactQEmoji,
+
+        reactQEmoji = text {
+          fill: T.theme.text,
+          contents: "❓",
+          font-size: 11,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      reactBang = frame {
+        display: .none,
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.accent-soft,
+        corner-radius: 9px,
+        padding: [1px, 6px],
+        children: reactBangEmoji,
+
+        reactBangEmoji = text {
+          fill: T.theme.text,
+          contents: "❗",
+          font-size: 11,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      reactOk = frame {
+        display: .none,
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.accent-soft,
+        corner-radius: 9px,
+        padding: [1px, 6px],
+        children: reactOkEmoji,
+
+        reactOkEmoji = text {
+          fill: T.theme.text,
+          contents: "✅",
+          font-size: 11,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      reactNo = frame {
+        display: .none,
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.accent-soft,
+        corner-radius: 9px,
+        padding: [1px, 6px],
+        children: reactNoEmoji,
+
+        reactNoEmoji = text {
+          fill: T.theme.text,
+          contents: "❌",
+          font-size: 11,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      reactHeart = frame {
+        display: .none,
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.accent-soft,
+        corner-radius: 9px,
+        padding: [1px, 6px],
+        children: reactHeartEmoji,
+
+        reactHeartEmoji = text {
+          fill: T.theme.text,
+          contents: "❤️",
+          font-size: 11,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      reactParty = frame {
+        display: .none,
+        layout: {stack: {align-items: .center}},
+        fill: T.theme.accent-soft,
+        corner-radius: 9px,
+        padding: [1px, 6px],
+        children: reactPartyEmoji,
+
+        reactPartyEmoji = text {
+          fill: T.theme.text,
+          contents: "🎉",
+          font-size: 11,
+          font-family: "Apple Color Emoji"
+        }
       }
     }
   }
 }
 
-// 展开的一轮：你问 / 结论 / 我的备注 +「添加备注」。同一时刻只展开一轮；左侧时间线照常连续。
+// 展开的一轮：你问 / 结论 + 一排表情开关。同一时刻只展开一轮；左侧时间线照常连续。
 export roundExpanded = frame {
   left: 0px,
   top: 480px,
@@ -297,7 +378,7 @@ export roundExpanded = frame {
     border: T.theme.border,
     corner-radius: 10px,
     padding: 12px,
-    children: [exLine, exAsk, exRes, exNote, exActions],
+    children: [exLine, exAsk, exRes, exActions],
 
     exLine = frame {
       width: 100%,
@@ -376,47 +457,106 @@ export roundExpanded = frame {
       }
     }
 
-    exNote = frame {
-      width: 100%,
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [exNoteLabel, exNoteText],
-
-      exNoteLabel = text {
-        fill: T.theme.note-text,
-        contents: S.strings.nodeNoteLabel,
-        font-size: 11,
-        font-family: "Inter",
-        font-style: "Bold"
-      }
-
-      exNoteText = text {
-        width: 100%,
-        fill: T.theme.text,
-        contents: S.strings.nodeNote5,
-        font-size: 13,
-        font-family: "Inter",
-        font-style: "Regular"
-      }
-    }
-
     exActions = frame {
+      doc: "点一下选中、再点取消，可多选；选中的带底色和深色边框，悬停提示为表情含义（问题 / 重要 / 完成 / 否决 / 喜欢 / 庆祝）。",
       width: 100%,
       layout: {stack: {align-items: .center, item-gap: 8px}},
-      children: [exNoteBtn, exAgo],
+      children: [pickQ, pickBang, pickOk, pickNo, pickHeart, pickParty, exAgo],
 
-      exNoteBtn = frame {
-        layout: {stack: {align-items: .center}},
+      pickQ = frame {
+        width: 28px,
+        height: 28px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: T.theme.accent-soft,
+        border: T.theme.text,
+        corner-radius: 6px,
+        children: pickQEmoji,
+
+        pickQEmoji = text {
+          fill: T.theme.text,
+          contents: "❓",
+          font-size: 14,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      pickBang = frame {
+        width: 28px,
+        height: 28px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
         border: T.theme.border,
         corner-radius: 6px,
-        padding: [6px, 10px],
-        children: exNoteBtnLabel,
+        children: pickBangEmoji,
 
-        exNoteBtnLabel = text {
+        pickBangEmoji = text {
           fill: T.theme.text,
-          contents: S.strings.addNodeNote,
-          font-size: 12,
-          font-family: "Inter",
-          font-style: "Bold"
+          contents: "❗",
+          font-size: 14,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      pickOk = frame {
+        width: 28px,
+        height: 28px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        border: T.theme.border,
+        corner-radius: 6px,
+        children: pickOkEmoji,
+
+        pickOkEmoji = text {
+          fill: T.theme.text,
+          contents: "✅",
+          font-size: 14,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      pickNo = frame {
+        width: 28px,
+        height: 28px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        border: T.theme.border,
+        corner-radius: 6px,
+        children: pickNoEmoji,
+
+        pickNoEmoji = text {
+          fill: T.theme.text,
+          contents: "❌",
+          font-size: 14,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      pickHeart = frame {
+        width: 28px,
+        height: 28px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        border: T.theme.border,
+        corner-radius: 6px,
+        children: pickHeartEmoji,
+
+        pickHeartEmoji = text {
+          fill: T.theme.text,
+          contents: "❤️",
+          font-size: 14,
+          font-family: "Apple Color Emoji"
+        }
+      }
+
+      pickParty = frame {
+        width: 28px,
+        height: 28px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        border: T.theme.border,
+        corner-radius: 6px,
+        children: pickPartyEmoji,
+
+        pickPartyEmoji = text {
+          fill: T.theme.text,
+          contents: "🎉",
+          font-size: 14,
+          font-family: "Apple Color Emoji"
         }
       }
 
