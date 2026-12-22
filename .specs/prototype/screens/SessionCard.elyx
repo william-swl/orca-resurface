@@ -2,7 +2,7 @@ import "../tokens/theme.elyx" as T
 import "../tokens/strings.elyx" as S
 import "../blocks/Panel.elyx" as P
 
-// 状态：待确认（v0.1.0 线性时间线）
+// 状态：已确认（v0.1.0 线性时间线）
 // 默认中文；上排浅色、下排深色（顶层 @with-context）。英文：--context lang=en
 // 配色对齐 Orca 本体：主色=前景色（单色），边框/侧栏为前景色混合。
 // 会话历程是纯线性的：每轮一行，按时间顺序；没有自动分叉与改挂。

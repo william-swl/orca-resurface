@@ -66,21 +66,34 @@ function textOf(blocks: unknown, textType: string): string {
     .join('\n')
 }
 
-/** A Claude Code transcript: a human prompt is a non-meta, non-sidechain `user` entry with text. */
-export function parseClaudeTranscript(text: string): Turn[] {
-  const turns: Turn[] = []
+/** Claude Code turns with the ids of the assistant messages answering each. A human prompt is a
+ *  non-meta, non-sidechain `user` entry with text. */
+function claudeTurns(text: string): Array<Turn & { ids: string[] }> {
+  const turns: Array<Turn & { ids: string[] }> = []
   for (const entry of parseJsonl(text)) {
-    const message = entry.message as { content?: unknown } | undefined
+    const message = entry.message as { id?: unknown; content?: unknown } | undefined
     if (entry.type === 'user') {
       if (entry.isMeta || entry.isSidechain || entry.isCompactSummary) continue
       const ask = stripInjected(textOf(message?.content, 'text'))
-      if (ask) turns.push({ ask: clipText(ask, MAX_ASK), reply: '' })
+      if (ask) turns.push({ ask: clipText(ask, MAX_ASK), reply: '', ids: [] })
     } else if (entry.type === 'assistant' && !entry.isSidechain && turns.length > 0) {
+      const turn = turns[turns.length - 1]
+      if (typeof message?.id === 'string') turn.ids.push(message.id)
       const reply = textOf(message?.content, 'text').trim()
-      if (reply) turns[turns.length - 1].reply = clipText(reply, MAX_REPLY)
+      if (reply) turn.reply = clipText(reply, MAX_REPLY)
     }
   }
   return turns
+}
+
+export function parseClaudeTranscript(text: string): Turn[] {
+  return claudeTurns(text).map(({ ask, reply }) => ({ ask, reply }))
+}
+
+/** Which turn (0-based) the assistant message `messageId` answers, or null when it is not there. */
+export function claudeTurnOfMessage(text: string, messageId: string): number | null {
+  const index = claudeTurns(text).findIndex((t) => t.ids.includes(messageId))
+  return index >= 0 ? index : null
 }
 
 /** A Codex rollout: user/assistant `message` response items; context wrappers start with a tag. */
@@ -178,4 +191,17 @@ export async function readTurns(
   const file = await reader.find(sessionId, home)
   if (!file) return { ok: false, error: `${agent} transcript for session ${sessionId} not found` }
   return { ok: true, turns: reader.parse(await readFile(file, 'utf8')) }
+}
+
+/** Which turn of a session the reply message `messageId` belongs to. Only Claude transcripts carry
+ *  message ids Orca refers to; anything else, or a message not found, is null. */
+export async function turnOfMessage(
+  agent: string | null,
+  sessionId: string,
+  messageId: string,
+  home: string = homedir()
+): Promise<number | null> {
+  if (agent !== 'claude') return null
+  const file = await findClaudeFile(sessionId, home)
+  return file ? claudeTurnOfMessage(await readFile(file, 'utf8'), messageId) : null
 }

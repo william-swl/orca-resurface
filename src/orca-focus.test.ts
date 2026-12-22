@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { assert, test } from 'orca/testing'
 import { fakeOrca } from './fake-orca'
-import { readFocus, watchFocus } from './orca-focus'
+import { parseForkItem, readFocus, readForkOrigin, watchFocus } from './orca-focus'
 
 test('the active native agent tab names the agent session id, kind and folder', async () => {
   const orca = await fakeOrca()
@@ -50,4 +50,22 @@ test('switching tabs is reported once per change, without polling', async () => 
   watcher.dispose()
   assert.deepEqual(seen, ['native-b', 'none'])
   assert.deepEqual(watcher.read(), { kind: 'none', worktreePath: '/work/sinter' })
+})
+
+test('a branched session names its parent agent session and the reply it branched from', async () => {
+  const orca = await fakeOrca()
+  orca.branch('native-kid', 'msg_42')
+  assert.deepEqual(readForkOrigin(orca.dir, 'native-kid'), { agent: 'claude', parentSessionId: 'native-a', messageId: 'msg_42' })
+  // An ordinary session, or one Orca does not know, has no origin.
+  assert.equal(readForkOrigin(orca.dir, 'native-b'), null)
+  assert.equal(readForkOrigin(orca.dir, 'nobody'), null)
+})
+
+test('a branch point in a form not seen yet gives no origin', async () => {
+  const orca = await fakeOrca()
+  orca.branch('native-kid', 'msg_42')
+  const odd = await fakeOrca()
+  assert.equal(readForkOrigin(join(odd.dir, 'missing'), 'native-kid'), null)
+  assert.equal(parseForkItem('codex:abc:turn-3'), null)
+  assert.equal(parseForkItem('claude:p:block%3Amsg_1%3A0'), 'msg_1')
 })

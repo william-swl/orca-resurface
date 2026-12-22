@@ -29,7 +29,13 @@ const withRecord = (record: unknown) => ({
 
 export default defineCheck({
   empty: {},
-  forkedSession: withRecord(sampleRecord()),
+  ready: withRecord(sampleRecord()),
+  branched: withRecord(
+    sampleRecord({
+      forkedFrom: { title: 'Fix duplicate notes', round: 3 },
+      rounds: sampleRecord().rounds.slice(0, 4)
+    })
+  ),
   working: withRecord(sampleRecord({ working: true })),
   longSession: withRecord(sampleRecord({ folded: { upTo: 2, summary: 'reproduced and located the bug' } })),
   failed: withRecord(sampleRecord({ lastError: 'claude: API Error: Request blocked (HTTP 403) · check your VPN or network' }))

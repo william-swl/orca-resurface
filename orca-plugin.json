@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "resurface",
   "name": "Resurface",
-  "version": "0.2.0",
-  "description": "Session memory for Orca: a forked timeline of every round, pinned human notes, and a one-line environment status.",
+  "version": "0.1.0",
+  "description": "Session memory for Orca: a timeline of every round with reactions, pinned human notes, and branches that carry their history along.",
   "engines": {
     "orca": ">=1.4.248"
   },

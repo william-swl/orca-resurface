@@ -3,7 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { assert, test } from 'orca/testing'
 import { orcaDataDir } from './orca-focus'
-import { parseAntigravityTranscript, parseClaudeTranscript, parseCodexTranscript, readTurns } from './transcript'
+import {
+  claudeTurnOfMessage,
+  parseAntigravityTranscript,
+  parseClaudeTranscript,
+  parseCodexTranscript,
+  readTurns,
+  turnOfMessage
+} from './transcript'
 
 const j = (...entries: unknown[]) => entries.map((e) => JSON.stringify(e)).join('\n')
 
@@ -107,4 +114,31 @@ test('an unclosed injected tag in a huge prompt is handled quickly and keeps the
   const turns = parseClaudeTranscript(j({ type: 'user', message: { content: huge } }))
   assert.ok(Date.now() - started < 1000)
   assert.ok(turns[0].ask.startsWith('real question'))
+})
+
+const WITH_IDS = j(
+  { type: 'user', message: { content: 'first' } },
+  { type: 'assistant', message: { id: 'msg_a', content: [{ type: 'text', text: 'one' }] } },
+  { type: 'user', message: { content: 'second' } },
+  { type: 'assistant', message: { id: 'msg_b', content: [{ type: 'tool_use', name: 'Bash' }] } },
+  { type: 'user', message: { content: [{ type: 'tool_result', content: 'rows' }] } },
+  { type: 'assistant', message: { id: 'msg_c', content: [{ type: 'text', text: 'two' }] } },
+  { type: 'assistant', isSidechain: true, message: { id: 'msg_side', content: [{ type: 'text', text: 'x' }] } }
+)
+
+test('claude: a reply message id tells which turn (0-based) it answers', () => {
+  assert.equal(claudeTurnOfMessage(WITH_IDS, 'msg_a'), 0)
+  assert.equal(claudeTurnOfMessage(WITH_IDS, 'msg_b'), 1)
+  assert.equal(claudeTurnOfMessage(WITH_IDS, 'msg_c'), 1)
+  assert.equal(claudeTurnOfMessage(WITH_IDS, 'msg_side'), null)
+  assert.equal(claudeTurnOfMessage(WITH_IDS, 'msg_none'), null)
+})
+
+test('turnOfMessage reads the claude file, and knows no other agent yet', async () => {
+  const home = await mkdtemp(join(tmpdir(), 'resurface-tx-'))
+  await mkdir(join(home, '.claude', 'projects', '-p'), { recursive: true })
+  await writeFile(join(home, '.claude', 'projects', '-p', 'kid.jsonl'), WITH_IDS)
+  assert.equal(await turnOfMessage('claude', 'kid', 'msg_c', home), 1)
+  assert.equal(await turnOfMessage('claude', 'nobody', 'msg_c', home), null)
+  assert.equal(await turnOfMessage('codex', 'kid', 'msg_c', home), null)
 })

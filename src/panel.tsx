@@ -1,4 +1,4 @@
-// Resurface sidebar panel: a forked timeline of one session, built to jog the user's memory.
+// Resurface sidebar panel: a linear timeline of one session, built to jog the user's memory.
 // Layout follows .specs/prototype/screens/SessionCard.elyx.
 import {
   atom,
@@ -11,6 +11,7 @@ import {
   EmptyState,
   Heading,
   IconButton,
+  Image,
   Input,
   List,
   ListItem,
@@ -18,24 +19,22 @@ import {
   plugin,
   read,
   Row,
-  Select,
   set,
   Spinner,
   Stack,
   Text,
   type PanelContext,
 } from 'orca'
-import { t } from './i18n'
-import { countThreads, isFork, layoutTimeline, type Cell, type LayoutRow } from './timeline'
-import type { Language, ResurfaceStatePayload, Round, SessionRecord } from './types'
+import { ago, t } from './i18n'
+import { REACTIONS, type Language, type Reaction, type ResurfaceStatePayload, type Round, type SessionRecord } from './types'
 import './protocol'
 
 const stateAtom = atom<ResurfaceStatePayload | null>(null)
 const loadingAtom = atom<boolean>(true)
 const noteDraftAtom = atom<string>('')
-const roundNoteDraftAtom = atom<string>('')
 const expandedAtom = atom<number | null>(null)
-const reparentAtom = atom<number | null>(null)
+/** Whether the person can see the panel; reading it re-renders on return, so "how long ago" is current. */
+let visibleAtom: PanelContext['visible'] | null = null
 
 async function loadState(): Promise<void> {
   try {
@@ -51,6 +50,7 @@ function applyRecord(record: SessionRecord): void {
 }
 
 export function setup(ctx: PanelContext): void {
+  visibleAtom = ctx.visible
   ctx.subscriptions.push(
     plugin.on('resurface.updated', (payload) => {
       set(stateAtom, payload)
@@ -61,22 +61,6 @@ export function setup(ctx: PanelContext): void {
     on('agent.status.changed', () => void loadState())
   )
   void loadState()
-}
-
-/** Absolute, never stale: time of day for today, with the date for earlier days. */
-function stamp(at: number, lang: Language, now = Date.now()): string {
-  const locale = lang === 'zh' ? 'zh-CN' : 'en-US'
-  const date = new Date(at)
-  const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })
-  if (date.toDateString() === new Date(now).toDateString()) return time
-  return `${date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })} ${time}`
-}
-
-function roundMeta(round: Round, isCurrent: boolean, lang: Language): string {
-  const parts = [`${t(lang, 'round', { n: round.n })} · ${stamp(round.at, lang)}`]
-  if (isFork(round) && round.parent !== null) parts.push(t(lang, 'fork', { parent: round.parent }))
-  if (isCurrent) parts.push(t(lang, 'now'))
-  return parts.join(' · ')
 }
 
 export default function Panel() {
@@ -103,17 +87,36 @@ export default function Panel() {
     )
   }
 
-  return <Session record={record} lang={lang} />
+  // Rendering again when the panel comes back into view refreshes every "how long ago".
+  if (visibleAtom) read(visibleAtom)
+  return <Session record={record} lang={lang} now={Date.now()} />
 }
 
-function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
+
+/** Twemoji images shipped in `assets/emoji/`, so every system shows the same emoji. */
+const EMOJI_FILE: Record<Reaction, string> = {
+  question: '2753',
+  important: '2757',
+  done: '2705',
+  rejected: '274c',
+  love: '2764',
+  celebrate: '1f389',
+  star: '2b50'
+}
+
+function emojiSrc(reaction: Reaction): string {
+  return `assets/emoji/${EMOJI_FILE[reaction]}.png`
+}
+
+function Session({ record, lang, now }: { record: SessionRecord; lang: Language; now: number }) {
   const draft = read(noteDraftAtom)
   const expanded = read(expandedAtom)
   const rounds = record.rounds
   const last = rounds.length > 0 ? rounds[rounds.length - 1] : null
-  const rows = layoutTimeline(rounds, record.folded, { workingRound: record.working })
-  const threads = countThreads(rows)
-  const foldedRounds = record.folded ? rounds.filter((r) => r.n <= (record.folded?.upTo ?? 0)) : []
+  const upTo = record.folded?.upTo ?? 0
+  const visible = rounds.filter((r) => r.n > upTo)
+  const foldedRounds = rounds.filter((r) => r.n <= upTo)
+  const nextN = (last?.n ?? 0) + 1
 
   const recordNow = async (): Promise<void> => {
     const res = await plugin.request('resurface.record', { key: record.key })
@@ -124,6 +127,21 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
     if (!text) return
     set(noteDraftAtom, '')
     applyRecord((await plugin.request('resurface.addNote', { key: record.key, text })).record)
+  }
+  const count = t(lang, 'sessionMeta', { count: rounds.length, rounds: rounds.length })
+  const meta = record.forkedFrom
+    ? `${t(lang, 'branchedFrom', { title: record.forkedFrom.title, n: record.forkedFrom.round })} · ${count}`
+    : last
+      ? `${count} · ${ago(lang, last.at, now)}`
+      : null
+
+  // One rail runs through every row: the folded segment, the rounds, then the round in progress.
+  const rowCount = (upTo > 0 ? 1 : 0) + visible.length + (record.working ? 1 : 0)
+  let row = 0
+  const rail = (dot: Dot) => {
+    const index = row
+    row += 1
+    return <Gutter dot={dot} up={index > 0} down={index < rowCount - 1} lang={lang} />
   }
 
   return (
@@ -146,9 +164,9 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
           {t(lang, 'topicLabel')}
         </Text>
         <Heading level={2}>{record.topic || record.workspaceName}</Heading>
-        {last ? (
+        {meta ? (
           <Text size="xs" muted>
-            {`${t(lang, 'sessionMeta', { count: rounds.length, rounds: rounds.length, threads })} · ${stamp(last.at, lang)}`}
+            {meta}
           </Text>
         ) : null}
       </Stack>
@@ -216,7 +234,7 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
             </Row>
           ) : null}
         </Row>
-        {rows.length === 0 ? (
+        {rowCount === 0 ? (
           <Box border background="card" padding="sm" radius="md" gap="xs">
             <Text weight="semibold">{t(lang, 'emptyTitle')}</Text>
             <Text size="xs" muted>
@@ -226,74 +244,59 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
               {t(lang, 'recordNow')}
             </Button>
           </Box>
-        ) : (
-          rows.map((row, idx) => {
-            const gutter = <Gutter row={row} lang={lang} />
-            if (row.kind === 'folded') {
-              return (
-                <Row key="folded" gap="xs" align="stretch">
-                  {gutter}
-                  <Collapsible
-                    title={t(lang, 'foldedTitle', { count: record.folded?.upTo ?? 0 })}
-                    description={record.folded?.summary}
-                  >
-                    <Stack gap="xs">
-                      {foldedRounds.map((r) => (
-                        <Text key={r.n} size="xs" muted>
-                          {`${t(lang, 'round', { n: r.n })} · ${r.title}`}
-                        </Text>
-                      ))}
-                    </Stack>
-                  </Collapsible>
-                </Row>
-              )
-            }
-            const round = rounds.find((r) => r.n === row.n)
-            const isLast = idx === rows.length - 1
-            if (!round) {
-              // The round in progress: no content yet.
-              return (
-                <Row key="working" gap="xs" align="stretch">
-                  {gutter}
+        ) : null}
+        {upTo > 0 ? (
+          <Row key="folded" gap="xs" align="stretch">
+            {rail('folded')}
+            <Box grow>
+              <Collapsible title={`${foldedRounds[0]?.n ?? 1}–${upTo} · ${record.folded?.summary ?? ''}`}>
+                <Stack gap="xs">
+                  {foldedRounds.map((r) => (
+                    <Text key={r.n} size="xs" muted>
+                      {`${r.n} · ${r.title}`}
+                    </Text>
+                  ))}
+                </Stack>
+              </Collapsible>
+            </Box>
+          </Row>
+        ) : null}
+        {visible.map((round) => {
+          const isCurrent = round === last && !record.working
+          return (
+            <Row key={round.n} gap="xs" align="stretch">
+              {rail(isCurrent ? 'current' : 'past')}
+              <Box grow gap="none">
+                {expanded === round.n ? (
+                  <RoundDetail record={record} round={round} lang={lang} now={now} />
+                ) : (
                   <List label={t(lang, 'timelineTitle')}>
-                    <ListItem
-                      title={t(lang, 'workingTitle')}
-                      description={t(lang, 'roundWorking', { n: row.n })}
-                    />
-                  </List>
-                </Row>
-              )
-            }
-            const isCurrent = isLast && !record.working
-            return (
-              <Row key={round.n} gap="xs" align="stretch">
-                {gutter}
-                <Box grow gap="xs">
-                  <List label={t(lang, 'timelineTitle')}>
-                    <ListItem
-                      title={round.title}
-                      description={roundMeta(round, isCurrent, lang)}
-                      current={isCurrent}
-                      onPress={() => {
-                        set(expandedAtom, expanded === round.n ? null : round.n)
-                        set(reparentAtom, null)
-                        set(roundNoteDraftAtom, '')
-                      }}
-                    >
-                      {round.note ? <Badge tone="warning">{t(lang, 'noteTag')}</Badge> : null}
+                    <ListItem current={isCurrent} onPress={() => set(expandedAtom, round.n)}>
+                      <RoundLine round={round} strong={isCurrent} lang={lang} now={now} />
+                      {round.reactions.length > 0 ? <ReactionBadges reactions={round.reactions} lang={lang} /> : null}
                     </ListItem>
                   </List>
-                  {expanded === round.n ? (
-                    <RoundDetail record={record} round={round} lang={lang} />
-                  ) : null}
-                </Box>
-              </Row>
-            )
-          })
-        )}
+                )}
+              </Box>
+            </Row>
+          )
+        })}
+        {record.working ? (
+          <Row key="working" gap="xs" align="stretch">
+            {rail('working')}
+            <Box grow>
+              <List label={t(lang, 'timelineTitle')}>
+                <ListItem>
+                  <Row gap="xs" align="center">
+                    <RoundNumber n={nextN} />
+                    <Text muted>{t(lang, 'workingTitle')}</Text>
+                  </Row>
+                </ListItem>
+              </List>
+            </Box>
+          </Row>
+        ) : null}
       </Stack>
-
-      {/* 5. Environment, one line */}
 
       {record.lastError ? (
         <Callout tone="danger" title={t(lang, 'errorTitle')}>
@@ -312,72 +315,91 @@ function Session({ record, lang }: { record: SessionRecord; lang: Language }) {
   )
 }
 
-// Lane geometry: the dot's centre sits level with the first text line of a row.
-const CELL_WIDTH = 16
+/** The round number in a small bordered box, between the rail and the summary. */
+function RoundNumber({ n }: { n: number }) {
+  return (
+    <Box border radius="sm" paddingX="xs" shrink={false}>
+      <Text size="xs" muted weight="semibold">
+        {String(n)}
+      </Text>
+    </Box>
+  )
+}
+
+/** Number, one-line summary, how long ago. */
+function RoundLine({ round, strong, lang, now }: { round: Round; strong: boolean; lang: Language; now: number }) {
+  return (
+    <Row gap="xs" align="center">
+      <RoundNumber n={round.n} />
+      <Box grow>
+        <Text truncate weight={strong ? 'semibold' : undefined}>
+          {round.title}
+        </Text>
+      </Box>
+      <Box shrink={false}>
+        <Text size="xs" muted>
+          {ago(lang, round.at, now)}
+        </Text>
+      </Box>
+    </Row>
+  )
+}
+
+/** The second line: one small badge per emoji on the round. */
+function ReactionBadges({ reactions, lang }: { reactions: readonly Reaction[]; lang: Language }) {
+  return (
+    <Row gap="xs">
+      {reactions.map((reaction) => (
+        <Box key={reaction} border radius="full" paddingX="sm" paddingY="xs">
+          <Box width={14} height={14}>
+            <Image src={emojiSrc(reaction)} alt={t(lang, `reaction_${reaction}`)} size="full" />
+          </Box>
+        </Box>
+      ))}
+    </Row>
+  )
+}
+
+type Dot = 'past' | 'current' | 'working' | 'folded'
+
+// Rail geometry: the dot's centre sits level with the first text line of a row.
+const RAIL_WIDTH = 16
 const DOT = 10
 const DOT_TOP = 8
 
-// Rails and dots take their colour from tone borders: tone backgrounds are only faint tints.
-function Rail({ horizontal }: { horizontal?: boolean }) {
-  return horizontal ? (
-    <Box grow height={2} border="accent" />
-  ) : (
-    <Box grow width={2} border="accent" />
-  )
-}
-
-function LaneCell({ cell, lang }: { cell: Cell; lang: Language }) {
-  const through = cell.up || cell.down
+// Rails take their colour from tone borders: tone backgrounds are only faint tints.
+function Gutter({ dot, up, down, lang }: { dot: Dot; up: boolean; down: boolean; lang: Language }) {
   return (
-    <Box width={CELL_WIDTH} gap="none" align="center" shrink={false}>
-      {cell.up ? <Box width={2} height={DOT_TOP} border="accent" /> : <Box height={DOT_TOP} />}
-      <Box direction="row" gap="none" align="center" width={CELL_WIDTH} height={DOT}>
-        {cell.left ? <Rail horizontal /> : <Box grow />}
-        {cell.dot ? (
-          <Box width={DOT} height={DOT} align="center" justify="center">
-            {cell.dot === 'working' ? (
-              <Spinner label={t(lang, 'workingTitle')} labelHidden />
-            ) : (
-              <Text size="xs" muted={cell.dot === 'past'}>
-                {cell.dot === 'folded' ? '○' : '●'}
-              </Text>
-            )}
-          </Box>
-        ) : through ? (
-          <Box width={2} height={DOT} border="accent" />
+    <Box width={RAIL_WIDTH} gap="none" align="center" shrink={false}>
+      {up ? <Box width={2} height={DOT_TOP} border="accent" /> : <Box height={DOT_TOP} />}
+      <Box width={DOT} height={DOT} align="center" justify="center">
+        {dot === 'working' ? (
+          <Spinner label={t(lang, 'workingTitle')} labelHidden />
         ) : (
-          <Box width={2} />
+          <Text size="xs" muted={dot === 'past'}>
+            {dot === 'folded' ? '○' : '●'}
+          </Text>
         )}
-        {cell.right ? <Rail horizontal /> : <Box grow />}
       </Box>
-      {cell.down ? <Box grow width={2} border="accent" /> : <Box grow />}
+      {down ? <Box grow width={2} border="accent" /> : <Box grow />}
     </Box>
   )
 }
 
-function Gutter({ row, lang }: { row: LayoutRow; lang: Language }) {
-  return (
-    <Box direction="row" gap="none" align="stretch" shrink={false}>
-      {row.cells.map((cell, k) => (
-        <LaneCell key={k} cell={cell} lang={lang} />
-      ))}
-    </Box>
-  )
-}
-
-function RoundDetail({ record, round, lang }: { record: SessionRecord; round: Round; lang: Language }) {
-  const noteDraft = read(roundNoteDraftAtom)
-  const reparenting = read(reparentAtom) === round.n
-  const earlier = record.rounds.filter((r) => r.n < round.n)
-
-  const saveNote = async (note: string): Promise<void> => {
-    set(roundNoteDraftAtom, '')
-    const res = await plugin.request('resurface.setRoundNote', { key: record.key, n: round.n, note })
-    applyRecord(res.record)
-  }
+/** The opened round: its line (press to close), what was asked, the result, and the emoji toggles. */
+function RoundDetail({ record, round, lang, now }: { record: SessionRecord; round: Round; lang: Language; now: number }) {
+  const toggle = (reaction: Reaction): void =>
+    void plugin
+      .request('resurface.toggleReaction', { key: record.key, n: round.n, reaction })
+      .then((res) => applyRecord(res.record))
 
   return (
     <Box border background="card" padding="sm" radius="md" gap="xs">
+      <List label={t(lang, 'timelineTitle')}>
+        <ListItem onPress={() => set(expandedAtom, null)}>
+          <RoundLine round={round} strong lang={lang} now={now} />
+        </ListItem>
+      </List>
       {round.ask ? (
         <Stack gap="none">
           <Text size="xs" weight="semibold" muted>
@@ -394,80 +416,21 @@ function RoundDetail({ record, round, lang }: { record: SessionRecord; round: Ro
           <Text size="sm">{round.result}</Text>
         </Stack>
       ) : null}
-
-      {round.note ? (
-        <Box border="warning" background="warning" padding="xs" radius="sm" gap="none">
-          <Row justify="between" align="center" gap="xs">
-            <Text size="xs" weight="semibold" tone="warning">
-              {t(lang, 'nodeNoteLabel')}
-            </Text>
-            <IconButton
-              icon="close"
-              label={t(lang, 'deleteNote')}
-              size="xs"
-              variant="ghost"
-              onPress={() => void saveNote('')}
-            />
-          </Row>
-          <Text size="sm">{round.note}</Text>
-        </Box>
-      ) : (
-        <Row gap="xs" align="center">
-          <Input
-            label={t(lang, 'addNodeNote')}
-            labelHidden
-            value={noteDraft}
-            placeholder={t(lang, 'nodeNotePlaceholder')}
-            onChange={(val) => set(roundNoteDraftAtom, val)}
-            onSubmit={() => void saveNote(read(roundNoteDraftAtom))}
-          />
-          <Button size="xs" variant="outline" onPress={() => void saveNote(noteDraft)}>
-            {t(lang, 'addNodeNote')}
-          </Button>
-        </Row>
-      )}
-
-      {earlier.length > 0 ? (
-        <Stack gap="xs">
-          <Row>
-            <Button
-              size="xs"
-              variant="outline"
-              onPress={() => set(reparentAtom, reparenting ? null : round.n)}
-            >
-              {t(lang, 'reparent')}
-            </Button>
-          </Row>
-          {reparenting ? (
-            <Stack gap="xs">
-              <Select
-                label={t(lang, 'reparentTitle')}
-                value={String(round.parent ?? earlier[earlier.length - 1].n)}
-                options={earlier.map((r) => ({
-                  value: String(r.n),
-                  label: `${t(lang, 'round', { n: r.n })} · ${r.title}`
-                }))}
-                onChange={(value) =>
-                  void plugin
-                    .request('resurface.setParent', {
-                      key: record.key,
-                      n: round.n,
-                      parent: Number(value)
-                    })
-                    .then((res) => {
-                      applyRecord(res.record)
-                      set(reparentAtom, null)
-                    })
-                }
-              />
-              <Text size="xs" muted>
-                {t(lang, 'reparentHint')}
-              </Text>
-            </Stack>
-          ) : null}
-        </Stack>
-      ) : null}
+      <Row gap="none" wrap>
+        {REACTIONS.map((reaction) => {
+          const on = round.reactions.includes(reaction)
+          const name = t(lang, `reaction_${reaction}`)
+          return (
+            <List key={reaction} label={name}>
+              <ListItem key={reaction} current={on} onPress={() => toggle(reaction)}>
+                <Box width={18} height={18}>
+                  <Image src={emojiSrc(reaction)} alt={on ? t(lang, 'reactionOn', { name }) : name} size="full" />
+                </Box>
+              </ListItem>
+            </List>
+          )
+        })}
+      </Row>
     </Box>
   )
 }
-

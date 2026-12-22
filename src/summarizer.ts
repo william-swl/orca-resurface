@@ -11,7 +11,7 @@ export type RoundInput = {
   workspaceName: string
   gitSnapshot: GitSnapshot | null
   topic: string
-  /** Visible earlier rounds, oldest first. The AI picks the parent from these numbers. */
+  /** Visible earlier rounds, oldest first, as context for this one. */
   previous: Array<{ n: number; title: string }>
   foldedSummary: string | null
   /** What was asked and answered in this turn, straight from the agent's transcript. */
@@ -46,11 +46,9 @@ export function buildRoundPrompt(input: RoundInput): string {
   ]
     .filter(Boolean)
     .join('\n')
-  const last = input.previous.at(-1)?.n
-
   return [
     '你是 Orca 插件 Resurface 的后台记录器。用户同时开着多个 Agent 会话，隔一段时间回来，需要靠你的记录想起这个会话一路做了什么。',
-    '你要记录的是用户的心智：这一轮问了什么、得到什么，以及它是接着哪一轮在聊。极度克制，说人话；语言跟随对话（中文对话用中文）。',
+    '你要记录的是用户的心智：这一轮问了什么、得到什么。极度克制，说人话；语言跟随对话（中文对话用中文）。',
     '',
     `工作区：${input.workspaceName}`,
     env,
@@ -70,10 +68,7 @@ export function buildRoundPrompt(input: RoundInput): string {
     '  "topic": "整个会话在做什么，1 句话（不超过30字）；方向没变就保持原样",',
     '  "title": "这一轮的一句话标题（不超过20字），像时间线上的路标",',
     '  "ask": "用户这一轮问了什么，转述其意图（不超过50字）",',
-    '  "result": "这一轮得出什么结论或做了什么（不超过70字）",',
-    last === undefined
-      ? '  "parent": null'
-      : `  "parent": 本轮接着哪一轮的编号（整数）。绝大多数情况是上一轮（${last}）；只有用户明显回头追问更早的某一轮的问题时，才填那一轮的编号`,
+    '  "result": "这一轮得出什么结论或做了什么（不超过70字）"',
     '}'
   ]
     .filter((line) => line !== '')
@@ -114,8 +109,7 @@ export function parseRoundJson(
     draft: {
       title,
       ask: clip(obj.ask, MAX_ASK),
-      result: clip(obj.result, MAX_RESULT),
-      parent: obj.parent
+      result: clip(obj.result, MAX_RESULT)
     }
   }
 }

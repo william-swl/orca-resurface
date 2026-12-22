@@ -85,6 +85,40 @@ export function readFocus(dataDir: string): Focus | null {
   return { kind: 'agent', sessionId: record.id, agent, worktreePath: tab.worktreePath }
 }
 
+/** The Claude message id in an Orca branch point such as `claude:<session>:block%3A<message>%3A0`;
+ *  null for any other form (other agents' branch points have not been seen yet). */
+export function parseForkItem(itemId: string): string | null {
+  const [provider, , part] = itemId.split(':')
+  if (provider !== 'claude' || !part) return null
+  const [kind, messageId] = decodeURIComponent(part).split(':')
+  return kind === 'block' && messageId ? messageId : null
+}
+
+/** Where the agent session `nativeId` was branched off in Orca ("branch from this reply"): the
+ *  agent kind, the parent's agent session id and the reply message. Null for a session that was not branched, or
+ *  when Orca's records cannot be read. */
+export function readForkOrigin(
+  dataDir: string,
+  nativeId: string
+): { agent: string; parentSessionId: string; messageId: string } | null {
+  try {
+    return withDb(join(dataDir, 'agent-session-domain.db'), (db) => {
+      const row = db
+        .prepare("SELECT json_extract(record_json, '$.forkedFrom') AS fork FROM agent_session_records WHERE adopted_native_id = ?")
+        .get(nativeId) as { fork: string | null } | undefined
+      const fork = row?.fork ? (JSON.parse(row.fork) as { sessionId?: unknown; itemId?: unknown }) : null
+      if (typeof fork?.sessionId !== 'string' || typeof fork.itemId !== 'string') return null
+      const messageId = parseForkItem(fork.itemId)
+      const parent = db
+        .prepare('SELECT adopted_native_id AS id FROM agent_session_records WHERE session_id = ?')
+        .get(fork.sessionId) as { id: string | null } | undefined
+      return messageId && parent?.id ? { agent: 'claude', parentSessionId: parent.id, messageId } : null
+    })
+  } catch {
+    return null
+  }
+}
+
 /** Git worktree ids end in `::<path>`; folder workspaces (`folder:<id>`) keep their path in `folderWorkspaces`. */
 function worktreePathOf(db: DatabaseSync, worktree: string): string | null {
   const sep = worktree.indexOf('::')

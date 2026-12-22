@@ -9,9 +9,10 @@ import * as main from './worker'
 
 const KEY = 's:sess-1'
 
-function makeHost(overrides: { settings?: Record<string, string | number> } = {}) {
+function makeHost(overrides: { settings?: Record<string, string | number>; storage?: Record<string, never> } = {}) {
   return mockHost({
     settings: { summarizerMode: 'off', ...overrides.settings },
+    storage: overrides.storage,
     results: {
       'workspace.readContext': {
         workspaceId: 'ws-1',
@@ -93,7 +94,7 @@ async function finishTurn(worker: Awaited<ReturnType<typeof mountWorker>>, at: n
   await worker.emit('agent.status.changed', turn('waiting', at + 60000))
 }
 
-test('each question in the transcript becomes a round; the next continues from it', async () => {
+test('each question in the transcript becomes the next round, remembering its turn', async () => {
   const worker = await mountWorker(main, { host: makeHost() })
   const initial = await worker.request('resurface.getState')
   assert.equal(initial.activeKey, KEY)
@@ -105,15 +106,15 @@ test('each question in the transcript becomes a round; the next continues from i
   assert.equal(first.record.rounds.length, 1)
   assert.equal(first.record.rounds[0].title, 'question 1')
   assert.equal(first.record.rounds[0].result, 'answer 1')
-  assert.equal(first.record.rounds[0].parent, null)
+  assert.equal(first.record.rounds[0].turn, 0)
   assert.equal(first.record.turnsSeen, 1)
   assert.equal(first.record.working, false)
 
   await transcript(2)
   await finishTurn(worker, 100000)
   const second = await settled(worker, 2)
-  assert.deepEqual(second.record.rounds.map((r) => [r.n, r.parent, r.title]), [
-    [1, null, 'question 1'],
+  assert.deepEqual(second.record.rounds.map((r) => [r.n, r.turn, r.title]), [
+    [1, 0, 'question 1'],
     [2, 1, 'question 2']
   ])
   assert.deepEqual(worker.refusals, [])
@@ -186,6 +187,7 @@ test('a long session met for the first time only records its latest turns', asyn
   const after = await settled(worker, 12)
   assert.equal(after.record.rounds.length, 12)
   assert.equal(after.record.rounds[0].title, 'question 9')
+  assert.equal(after.record.rounds[0].turn, 8)
   assert.equal(after.record.rounds[11].title, 'question 20')
   assert.equal(after.record.turnsSeen, 20)
   await worker.deactivate()
@@ -201,7 +203,7 @@ test('asking to record with nothing new does not add a round', async () => {
   await worker.deactivate()
 })
 
-test('human notes, round notes and manual parents survive new rounds; the AI never rewrites them', async () => {
+test('pinned notes and reactions survive new rounds; the AI never rewrites them', async () => {
   const worker = await mountWorker(main, { host: makeHost() })
   await worker.request('resurface.getState')
   await transcript(3)
@@ -215,25 +217,19 @@ test('human notes, round notes and manual parents survive new rounds; the AI nev
   })
   assert.equal(toggled.record.humanNotes[0].done, true)
 
-  await worker.request('resurface.setRoundNote', { key: KEY, n: 2, note: 'recheck this' })
-  const moved = await worker.request('resurface.setParent', { key: KEY, n: 3, parent: 1 })
-  assert.equal(moved.record.rounds[2].parent, 1)
-  assert.equal(moved.record.rounds[2].parentManual, true)
-  // An illegal move is ignored.
-  const bad = await worker.request('resurface.setParent', { key: KEY, n: 2, parent: 3 })
-  assert.equal(bad.record.rounds[1].parent, 1)
+  await worker.request('resurface.toggleReaction', { key: KEY, n: 2, reaction: 'star' })
+  const reacted = await worker.request('resurface.toggleReaction', { key: KEY, n: 2, reaction: 'question' })
+  assert.deepEqual(reacted.record.rounds[1].reactions, ['question', 'star'])
 
   await transcript(4)
   await finishTurn(worker, 500000)
   const later = await settled(worker, 4)
   assert.equal(later.record.rounds.length, 4)
   assert.equal(later.record.humanNotes[0].text, 'check Redis TTL')
-  assert.equal(later.record.rounds[1].note, 'recheck this')
-  assert.equal(later.record.rounds[2].parent, 1)
-  assert.equal(later.record.rounds[2].parentManual, true)
+  assert.deepEqual(later.record.rounds[1].reactions, ['question', 'star'])
 
-  const cleared = await worker.request('resurface.setRoundNote', { key: KEY, n: 2, note: '' })
-  assert.equal(cleared.record.rounds[1].note, '')
+  const cleared = await worker.request('resurface.toggleReaction', { key: KEY, n: 2, reaction: 'star' })
+  assert.deepEqual(cleared.record.rounds[1].reactions, ['question'])
   const deleted = await worker.request('resurface.deleteNote', {
     key: KEY,
     noteId: noted.record.humanNotes[0].id
@@ -290,6 +286,19 @@ test('records of an older layout are ignored', async () => {
       }
     }
   })
+  const worker = await mountWorker(main, { host })
+  const state = await worker.request('resurface.getState')
+  assert.deepEqual(state.record?.rounds, [])
+  await worker.deactivate()
+})
+
+test('a branching-timeline record (rounds with parents and notes) is ignored', async () => {
+  const old = {
+    key: KEY,
+    turnsSeen: 1,
+    rounds: [{ n: 1, title: 'old', ask: '', result: '', parent: null, parentManual: false, note: 'x', at: 1 }]
+  }
+  const host = makeHost({ storage: { [`session:${KEY}`]: old as never } })
   const worker = await mountWorker(main, { host })
   const state = await worker.request('resurface.getState')
   assert.deepEqual(state.record?.rounds, [])
@@ -535,4 +544,64 @@ test('the terminal title is never taken for the project name', async () => {
   const record = (await worker.request('resurface.getState')).record
   assert.notEqual(record?.workspaceName, 'main')
   await worker.deactivate()
+})
+
+test('a session branched in Orca starts with the parent rounds and pinned notes up to the branch point', async () => {
+  const orca = await fakeOrca('/tmp/nonexistent-resurface-test', orcaDataDir())
+  const parentRound = (n: number, reactions: string[] = []) => ({
+    n, title: `parent ${n}`, ask: '', result: '', reactions, turn: n - 1, at: n
+  })
+  const host = mockHost({
+    settings: { summarizerMode: 'off' },
+    storage: {
+      'session:s:native-a': {
+        key: 's:native-a', workspaceId: 'ws-1', workspaceName: 'payments', workspacePath: null, terminalId: null,
+        terminalTitle: null, sessionId: 'native-a', agent: 'claude', envKind: 'folder', working: false, turnsSeen: 3,
+        topic: 'Fix notes', rounds: [parentRound(1), parentRound(2, ['done']), parentRound(3)], folded: null,
+        humanNotes: [{ id: 'p1', text: 'keep both', done: false, createdAt: 1 }], forkedFrom: null,
+        gitSnapshot: null, recentFiles: [], summarizing: false, lastError: null, updatedAt: 1
+      }
+    },
+    results: {
+      'workspace.readContext': { workspaceId: 'ws-1', branch: 'main', displayName: 'payments', terminals: [] },
+      'agents.list': {
+        agents: [{ terminalId: null, title: 'claude', agent: 'claude', state: 'working', stateStartedAt: 1, sessionId: 'native-kid' }]
+      }
+    }
+  })
+  // The branch's transcript copies the parent's first two turns, then has a new question.
+  const dir = join(home, '.claude', 'projects', '-tmp-payments')
+  await mkdir(dir, { recursive: true })
+  const lines = [1, 2, 3].flatMap((i) => [
+    { type: 'user', message: { content: i < 3 ? `question ${i}` : 'new direction' } },
+    { type: 'assistant', message: { id: `msg_${i}`, content: [{ type: 'text', text: `answer ${i}` }] } }
+  ])
+  await writeFile(join(dir, 'native-kid.jsonl'), lines.map((l) => JSON.stringify(l)).join('\n'))
+  orca.branch('native-kid', 'msg_2')
+
+  const worker = await mountWorker(main, { host })
+  const kid = 's:native-kid'
+  await worker.emit('agent.status.changed', { workspaceId: 'ws-1', paneKey: 'p', sessionId: 'native-kid', state: 'waiting', receivedAt: 1 })
+  const created = (await worker.request('resurface.record', { key: kid })).record
+  assert.deepEqual(created.rounds.map((r) => [r.n, r.title, r.reactions]), [
+    [1, 'parent 1', []],
+    [2, 'parent 2', ['done']]
+  ])
+  assert.deepEqual(created.forkedFrom, { title: 'Fix notes', round: 2 })
+  assert.equal(created.topic, 'Fix notes')
+  assert.deepEqual(created.humanNotes.map((n) => n.text), ['keep both'])
+  assert.equal(created.turnsSeen, 2)
+
+  // Afterwards the branch records on its own: only the question asked after the branch point.
+  let rounds = created.rounds
+  for (let i = 0; i < 400 && rounds.length < 3; i += 1) {
+    await new Promise((r) => setTimeout(r, 5))
+    rounds = (host.data().storage[`session:${kid}`] as { rounds: typeof rounds }).rounds
+  }
+  assert.deepEqual(rounds.map((r) => [r.n, r.title]), [[1, 'parent 1'], [2, 'parent 2'], [3, 'new direction']])
+  // The parent is left as it was.
+  const parent = host.data().storage['session:s:native-a'] as { rounds: unknown[] }
+  assert.equal(parent.rounds.length, 3)
+  await worker.deactivate()
+  await rm(orca.dir, { recursive: true, force: true })
 })

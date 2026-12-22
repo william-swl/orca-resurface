@@ -9,6 +9,9 @@ export type FakeOrca = {
   focus: (tabId: string) => void
   /** The new chat's agent starts and Orca records its agent session id. */
   startNewChat: (nativeId: string) => void
+  /** Orca's "branch from this reply": a new session `childNative` branched off `orca-a` after Claude
+   *  message `messageId`, recorded the way Orca 1.4.316 does. */
+  branch: (childNative: string, messageId: string) => void
 }
 
 /** An Orca data folder with the tables Orca keeps: a terminal tab, native agent tabs `tab-a` (session
@@ -55,10 +58,14 @@ export async function fakeOrca(
   sessions.exec(
     "CREATE TABLE agent_session_records (session_id TEXT PRIMARY KEY, record_json TEXT NOT NULL, adopted_native_id TEXT GENERATED ALWAYS AS (json_extract(record_json, '$.providerHandleChain[#-1].handle.sessionId')) VIRTUAL)"
   )
-  const record = (orcaId: string, native: string | null) =>
+  const record = (orcaId: string, native: string | null, extra: object = {}) =>
     sessions.prepare('INSERT INTO agent_session_records (session_id, record_json) VALUES (?, ?)').run(
       orcaId,
-      JSON.stringify({ provider: 'claude', providerHandleChain: native ? [{ handle: { provider: 'claude', sessionId: native } }] : [] })
+      JSON.stringify({
+        provider: 'claude',
+        providerHandleChain: native ? [{ handle: { provider: 'claude', sessionId: native } }] : [],
+        ...extra
+      })
     )
   record('orca-a', 'native-a')
   record('orca-b', 'native-b')
@@ -70,6 +77,12 @@ export async function fakeOrca(
     startNewChat: (nativeId) =>
       sessions
         .prepare('UPDATE agent_session_records SET record_json = ? WHERE session_id = ?')
-        .run(JSON.stringify({ provider: 'claude', providerHandleChain: [{ handle: { provider: 'claude', sessionId: nativeId } }] }), 'orca-new')
+        .run(JSON.stringify({ provider: 'claude', providerHandleChain: [{ handle: { provider: 'claude', sessionId: nativeId } }] }), 'orca-new'),
+    branch: (childNative, messageId) => {
+      const itemId = `claude:native-a:block%3A${messageId}%3A0`
+      record(`orca-${childNative}`, childNative, {
+        forkedFrom: { sessionId: 'orca-a', itemId, childBoundary: { kind: 'item', itemId }, plainName: true }
+      })
+    }
   }
 }

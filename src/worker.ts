@@ -1,9 +1,9 @@
 import type { JsonValue, OrcaWorkerApi } from 'orca/worker'
 import { collectGitSnapshot, collectRecentFiles, detectEnvKind } from './context-probe'
-import { orcaDataDir, watchFocus } from './orca-focus'
+import { orcaDataDir, readForkOrigin, watchFocus } from './orca-focus'
 import { summarizeFold, summarizeRound } from './summarizer'
-import { readTurns } from './transcript'
-import { appendRound, foldCandidate, reparent, setRoundNote } from './timeline'
+import { readTurns, turnOfMessage } from './transcript'
+import { appendRound, branchFrom, foldCandidate, toggleReaction } from './timeline'
 import type { CliEffort, ResurfaceSettings, ResurfaceStatePayload, SessionRecord } from './types'
 import './protocol'
 
@@ -67,9 +67,10 @@ async function readSettings(orca: OrcaWorkerApi): Promise<ResurfaceSettings> {
 async function loadRecord(orca: OrcaWorkerApi, key: string): Promise<SessionRecord | null> {
   const raw = await orca.storage.get(storageKeyFor(key))
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
-  // Anything not shaped like a timeline record (an older layout) counts as no record.
+  // Anything not shaped like a linear timeline record (an older layout) counts as no record.
   const shaped = raw as { rounds?: unknown; turnsSeen?: unknown }
   if (!Array.isArray(shaped.rounds) || typeof shaped.turnsSeen !== 'number') return null
+  if (!shaped.rounds.every((r) => Array.isArray((r as { reactions?: unknown })?.reactions))) return null
   return raw as unknown as SessionRecord
 }
 
@@ -265,15 +266,36 @@ export default function activate(orca: OrcaWorkerApi): void {
       rounds: [],
       folded: null,
       humanNotes: [],
+      forkedFrom: null,
       gitSnapshot: null,
       recentFiles: [],
       summarizing: false,
       lastError: null,
       updatedAt: Date.now()
     }
+    await copyBranchOrigin(fresh)
     await refreshEnvironment(fresh)
     await saveRecord(orca, fresh)
     return fresh
+  }
+
+  /**
+   * A session branched off another in Orca starts with the parent's rounds up to the branch point
+   * and its pinned notes, then records on its own. Anything not found (no parent record, a branch
+   * point not understood) leaves the new record empty, recorded from the transcript as usual.
+   */
+  async function copyBranchOrigin(record: SessionRecord): Promise<void> {
+    if (!record.sessionId) return
+    const origin = readForkOrigin(orcaDataDir(), record.sessionId)
+    if (!origin) return
+    const parent = await loadRecord(orca, `s:${origin.parentSessionId}`)
+    const turn = parent ? await turnOfMessage(origin.agent, record.sessionId, origin.messageId) : null
+    if (!parent || turn === null) return
+    Object.assign(record, branchFrom(parent, turn))
+    record.topic = parent.topic
+    record.humanNotes = parent.humanNotes.map((note) => ({ ...note }))
+    // The branch's transcript starts with a copy of the parent's turns up to the branch point.
+    record.turnsSeen = turn + 1
   }
 
   function ensureRecord(key: string, seed?: Partial<SessionRecord>): Promise<SessionRecord> {
@@ -400,7 +422,7 @@ export default function activate(orca: OrcaWorkerApi): void {
         if (!result.ok) return await fail(result.error)
         await mutate(key, async (r) => {
           await refreshEnvironment(r)
-          r.rounds = appendRound(r.rounds, result.draft, Date.now())
+          r.rounds = appendRound(r.rounds, result.draft, index, Date.now())
           r.topic = result.topic
           r.turnsSeen = index + 1
         })
@@ -518,16 +540,9 @@ export default function activate(orca: OrcaWorkerApi): void {
     return { record }
   })
 
-  orca.panels.handle('resurface.setRoundNote', async ({ key, n, note }) => {
+  orca.panels.handle('resurface.toggleReaction', async ({ key, n, reaction }) => {
     const record = await mutate(key, (r) => {
-      r.rounds = setRoundNote(r.rounds, n, note)
-    })
-    return { record }
-  })
-
-  orca.panels.handle('resurface.setParent', async ({ key, n, parent }) => {
-    const record = await mutate(key, (r) => {
-      r.rounds = reparent(r.rounds, n, parent) ?? r.rounds
+      r.rounds = toggleReaction(r.rounds, n, reaction)
     })
     return { record }
   })

@@ -5,28 +5,30 @@ import type { Language } from './types'
 const en = {
   loading: 'Loading session',
   topicLabel: 'Topic',
-  sessionMeta_one: '{rounds} round · {threads} thread',
-  sessionMeta_other: '{rounds} rounds · {threads} threads',
+  sessionMeta_one: '{rounds} round',
+  sessionMeta_other: '{rounds} rounds',
+  branchedFrom: 'Branched from “{title}” at round {n}',
   notesTitle: 'Pinned note',
   notesBadge: 'Yours · never overwritten by AI',
   addNote: 'Add',
   deleteNote: 'Delete note',
   timelineTitle: 'Session timeline',
-  round: 'Round {n}',
-  roundWorking: 'Round {n} · in progress…',
-  workingTitle: 'Working on your request',
-  fork: 'from round {parent}',
-  now: 'now',
-  noteTag: 'Note',
+  workingTitle: 'In progress…',
+  justNow: 'just now',
+  minutesAgo: '{n} min ago',
+  hoursAgo: '{n} hr ago',
+  daysAgo_one: '{n} day ago',
+  daysAgo_other: '{n} days ago',
+  reaction_question: 'Question',
+  reaction_important: 'Important',
+  reaction_done: 'Done',
+  reaction_rejected: 'Rejected',
+  reaction_love: 'Love',
+  reaction_celebrate: 'Celebrate',
+  reaction_star: 'Star',
+  reactionOn: '{name}, on',
   askLabel: 'You asked',
   resultLabel: 'Result',
-  nodeNoteLabel: 'My note',
-  nodeNotePlaceholder: 'Note for this round. Enter to save',
-  addNodeNote: 'Add note',
-  reparent: 'Re-parent…',
-  reparentTitle: 'Which round does this continue from?',
-  reparentHint: 'Fix it here when the AI got it wrong',
-  foldedTitle: 'Earlier {count} rounds',
   emptyTitle: 'Nothing recorded yet',
   emptyBody: 'Resurface records each round here after the first turn ends.',
   recordNow: 'Record now',
@@ -44,28 +46,30 @@ export type MessageKey = keyof typeof en
 const zh: Record<MessageKey, string> = {
   loading: '正在加载会话',
   topicLabel: '会话主题',
-  sessionMeta_one: '共 {rounds} 轮 · {threads} 条线',
-  sessionMeta_other: '共 {rounds} 轮 · {threads} 条线',
+  sessionMeta_one: '共 {rounds} 轮',
+  sessionMeta_other: '共 {rounds} 轮',
+  branchedFrom: '从「{title}」第 {n} 轮分出',
   notesTitle: '置顶备注',
   notesBadge: '手写 · AI 不会覆盖',
   addNote: '添加',
   deleteNote: '删除备注',
   timelineTitle: '会话历程',
-  round: '第 {n} 轮',
-  roundWorking: '第 {n} 轮 · 进行中…',
-  workingTitle: '正在处理你的提问',
-  fork: '接在第 {parent} 轮后',
-  now: '现在',
-  noteTag: '备注',
+  workingTitle: '进行中…',
+  justNow: '刚刚',
+  minutesAgo: '{n} 分钟前',
+  hoursAgo: '{n} 小时前',
+  daysAgo_one: '{n} 天前',
+  daysAgo_other: '{n} 天前',
+  reaction_question: '问题',
+  reaction_important: '重要',
+  reaction_done: '完成',
+  reaction_rejected: '否决',
+  reaction_love: '喜欢',
+  reaction_celebrate: '庆祝',
+  reaction_star: '收藏',
+  reactionOn: '{name}，已选',
   askLabel: '你问',
   resultLabel: '结论',
-  nodeNoteLabel: '我的备注',
-  nodeNotePlaceholder: '给这一轮加备注，回车保存',
-  addNodeNote: '添加备注',
-  reparent: '改挂到…',
-  reparentTitle: '这一轮接在哪一轮之后？',
-  reparentHint: 'AI 判断有误时在这里更正',
-  foldedTitle: '前面 {count} 轮',
   emptyTitle: '还没有记录',
   emptyBody: '第一轮对话结束后，Resurface 会在这里记下这一轮。',
   recordNow: '立即记录',
@@ -90,4 +94,18 @@ export function t(lang: Language, key: string, params: Params = {}): string {
   return template.replace(/\{(\w+)\}/g, (_, name: string) =>
     name in params ? String(params[name]) : `{${name}}`
   )
+}
+
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+
+/** How long ago `at` was, rounded down: just now under a minute, then minutes, hours, days. */
+export function ago(lang: Language, at: number, now: number): string {
+  const elapsed = Math.max(0, now - at)
+  if (elapsed < MINUTE) return t(lang, 'justNow')
+  if (elapsed < HOUR) return t(lang, 'minutesAgo', { n: Math.floor(elapsed / MINUTE) })
+  if (elapsed < DAY) return t(lang, 'hoursAgo', { n: Math.floor(elapsed / HOUR) })
+  const days = Math.floor(elapsed / DAY)
+  return t(lang, 'daysAgo', { count: days, n: days })
 }

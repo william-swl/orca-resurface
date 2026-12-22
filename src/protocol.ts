@@ -1,5 +1,5 @@
 // Shared panel <-> worker contract for Resurface.
-import type { ResurfaceStatePayload, SessionRecord } from './types'
+import type { Reaction, ResurfaceStatePayload, SessionRecord } from './types'
 
 export {}
 
@@ -21,13 +21,9 @@ declare module 'orca' {
       input: { key: string; noteId: string }
       output: { record: SessionRecord }
     }
-    /** An empty `note` clears it. */
-    'resurface.setRoundNote': {
-      input: { key: string; n: number; note: string }
-      output: { record: SessionRecord }
-    }
-    'resurface.setParent': {
-      input: { key: string; n: number; parent: number }
+    /** Puts the emoji on the round, or takes it off when it is there. */
+    'resurface.toggleReaction': {
+      input: { key: string; n: number; reaction: Reaction }
       output: { record: SessionRecord }
     }
     /** Records the finished turn that is still pending (or the first round of a session). */

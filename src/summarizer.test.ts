@@ -21,14 +21,14 @@ const OFF: ResurfaceSettings = {
   language: 'en'
 }
 
-test('parses a round answer, clips fields and keeps the parent for later validation', () => {
+test('parses a round answer, clips fields and ignores a parent the model may still send', () => {
   const parsed = parseRoundJson(
     'noise {"topic":"Fix notes","title":"Found the guard bug","ask":"why twice?","result":"no guard","parent":2} tail',
     'old topic'
   )
   assert.deepEqual(parsed, {
     topic: 'Fix notes',
-    draft: { title: 'Found the guard bug', ask: 'why twice?', result: 'no guard', parent: 2 }
+    draft: { title: 'Found the guard bug', ask: 'why twice?', result: 'no guard' }
   })
   const long = parseRoundJson(JSON.stringify({ title: 'x'.repeat(100) }), 'keep')
   assert.equal(long?.draft.title.length, 40)
@@ -41,7 +41,7 @@ test('rejects answers without a usable title', () => {
   assert.equal(parseRoundJson('[1,2]', ''), null)
 })
 
-test('the prompt lists earlier rounds by number so the AI can pick a parent', () => {
+test('the prompt lists earlier rounds by number and asks for no parent', () => {
   const prompt = buildRoundPrompt({
     envKind: 'folder',
     workspaceName: 'deck',
@@ -57,7 +57,7 @@ test('the prompt lists earlier rounds by number so the AI can pick a parent', ()
   })
   assert.match(prompt, /第 1 轮：Clean the sheet/)
   assert.match(prompt, /第 2 轮：Draft charts/)
-  assert.match(prompt, /上一轮（2）/)
+  assert.equal(/parent/.test(prompt), false)
   assert.match(prompt, /why did Q2 change/)
   assert.match(prompt, /because of the new definition/)
 })

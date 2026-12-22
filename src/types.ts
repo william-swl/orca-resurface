@@ -49,17 +49,21 @@ export type ArtifactItem = {
   modifiedAt?: number
 }
 
-/** One finished turn. `parent` is the round it continues; a parent other than `n - 1` is a fork. */
+/** The emoji a person can put on a round, in the order their badges show. */
+export const REACTIONS = ['question', 'important', 'done', 'rejected', 'love', 'celebrate', 'star'] as const
+
+export type Reaction = (typeof REACTIONS)[number]
+
+/** One finished turn. Rounds form a straight line: each continues the one before it. */
 export type Round = {
   n: number
   title: string
   ask: string
   result: string
-  parent: number | null
-  /** Set when a person re-parented this round; the AI never overrides it. */
-  parentManual: boolean
-  /** Human-owned note on this round. Empty string when none. */
-  note: string
+  /** Human-owned emoji on this round, in `REACTIONS` order. */
+  reactions: Reaction[]
+  /** Which of the transcript's turns (0-based) this round records; a branch copies rounds up to its turn. */
+  turn: number
   at: number
 }
 
@@ -86,6 +90,8 @@ export type SessionRecord = {
   rounds: Round[]
   folded: FoldedSegment | null
   humanNotes: HumanNote[]
+  /** Set on a session branched off another in Orca: the parent's topic and the round it branched after. */
+  forkedFrom: { title: string; round: number } | null
   gitSnapshot: GitSnapshot | null
   recentFiles: ArtifactItem[]
   summarizing: boolean
