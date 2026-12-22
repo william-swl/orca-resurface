@@ -1,7 +1,8 @@
 // Resurface sidebar panel (html): a linear timeline of one session, built to jog the user's memory.
 // Layout follows .specs/prototype/screens/SessionCard.elyx. Header, topic and notes stay put;
 // only the timeline scrolls, and it scrolls to the current round when a session comes up.
-// Hovering or focusing a round shows its summary and an emoji column over the timeline.
+// Hovering or focusing a round shows its summary, which lets the pointer through, and an emoji
+// button at the row's end; the button opens the emoji column.
 import type { OrcaFrameApi } from 'orca/frame'
 import { ago, t } from './i18n'
 import { placeOverlay } from './overlay'
@@ -20,8 +21,18 @@ export type PanelOptions = {
 
 export const REPO_URL = 'https://github.com/william-swl/orca-resurface'
 
-/** Space between the hovered row and the summary card. */
+/** Space between the hovered row and the summary card, and between the emoji button and its column. */
 const OVERLAY_GAP = 4
+/** The emoji button's offset from the row's top, centring it on the first line. */
+const BUTTON_OFFSET = 2
+
+/** A smiley with a plus, as .specs/prototype/resources/assets/ui/emoji-add.svg; drawn in the text colour. */
+const EMOJI_ADD_ICON =
+  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor">' +
+  '<path d="M 11 2 A 9 9 0 1 0 20 11 L 18 11 A 7 7 0 1 1 11 4 Z"/>' +
+  '<circle cx="8" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/>' +
+  '<path d="M 6.8 12.5 L 8.4 12.5 A 2.8 2.8 0 0 0 13.6 12.5 L 15.2 12.5 A 4.3 4.3 0 0 1 6.8 12.5 Z"/>' +
+  '<path d="M 18 1 L 20 1 L 20 4 L 23 4 L 23 6 L 20 6 L 20 9 L 18 9 L 18 6 L 15 6 L 15 4 L 18 4 Z"/></svg>'
 
 /** Twemoji images shipped in `assets/emoji/`, so every system shows the same emoji. */
 const EMOJI_FILE: Record<Reaction, string> = {
@@ -46,6 +57,8 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
   let loading = true
   /** The round whose overlay is showing. */
   let hovered: number | null = null
+  /** Whether that round's emoji column is open. */
+  let picking = false
   let hideTimer: ReturnType<typeof setTimeout> | null = null
   const hideDelay = options.hideDelay ?? 150
   /** The timeline's scroll position as last seen, to tell a real scroll from a redraw. */
@@ -101,8 +114,15 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
   const tlHead = el('div', 'tl-head')
   const timeline = el('div', 'timeline')
   const hoverCard = el('div', 'hover-card')
+  const emojiButton = el('button', 'emoji-button')
+  emojiButton.type = 'button'
+  emojiButton.innerHTML = EMOJI_ADD_ICON
+  emojiButton.addEventListener('click', () => {
+    picking = !picking
+    if (hovered !== null) showOverlay(hovered)
+  })
   const hoverEmoji = el('div', 'hover-emoji')
-  const overlay = el('div', 'overlay', hoverCard, hoverEmoji)
+  const overlay = el('div', 'overlay', hoverCard, emojiButton, hoverEmoji)
   overlay.hidden = true
   const timelineBox = el('div', 'timeline-box', timeline, overlay)
   const shell = el(
@@ -308,6 +328,7 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
     const row = timeline.querySelector<HTMLElement>(`.round[data-row="${n}"]`)
     if (!record || !round || !row) return hideOverlay()
     const lang: Language = payload?.settings.language ?? 'en'
+    if (n !== hovered) picking = false
     hovered = n
     for (const other of Array.from(timeline.querySelectorAll('.round.hovered'))) other.classList.remove('hovered')
     row.classList.add('hovered')
@@ -315,6 +336,9 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
     hoverCard.replaceChildren(el('div', 'hc-title', round.title))
     if (round.ask) hoverCard.append(el('div', 'field', el('div', 'label', t(lang, 'askLabel')), el('div', '', round.ask)))
     if (round.result) hoverCard.append(el('div', 'field', el('div', 'label', t(lang, 'resultLabel')), el('div', '', round.result)))
+    emojiButton.setAttribute('aria-label', t(lang, 'reactionsButton'))
+    emojiButton.setAttribute('aria-expanded', String(picking))
+    hoverEmoji.hidden = !picking
     hoverEmoji.replaceChildren(
       ...REACTIONS.map((reaction) => {
         const b = button('pick', image(reaction, lang), () =>
@@ -329,22 +353,30 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
 
     const box = timelineBox.getBoundingClientRect()
     const rect = row.getBoundingClientRect()
-    const place = placeOverlay({
-      rowTop: rect.top - box.top,
-      rowBottom: rect.bottom - box.top,
-      viewHeight: timelineBox.clientHeight,
-      cardHeight: hoverCard.offsetHeight,
-      emojiHeight: hoverEmoji.offsetHeight,
-      gap: OVERLAY_GAP
-    })
-    overlay.dataset.side = place.side
-    hoverCard.style.top = `${place.cardTop}px`
-    hoverEmoji.style.top = `${place.emojiTop}px`
+    const rowTop = rect.top - box.top
+    const viewHeight = timelineBox.clientHeight
+    const card = placeOverlay({ anchorTop: rowTop, anchorBottom: rect.bottom - box.top, viewHeight, height: hoverCard.offsetHeight, gap: OVERLAY_GAP })
+    overlay.dataset.side = card.side
+    hoverCard.style.top = `${card.top}px`
+    // The button sits level with the row's first line, over its "how long ago".
+    const buttonTop = rowTop + BUTTON_OFFSET
+    emojiButton.style.top = `${buttonTop}px`
+    if (picking) {
+      const column = placeOverlay({
+        anchorTop: buttonTop,
+        anchorBottom: buttonTop + emojiButton.offsetHeight,
+        viewHeight,
+        height: hoverEmoji.offsetHeight,
+        gap: OVERLAY_GAP
+      })
+      hoverEmoji.style.top = `${column.top}px`
+    }
   }
 
   function hideOverlay(): void {
     cancelHide()
     hovered = null
+    picking = false
     overlay.hidden = true
     for (const row of Array.from(timeline.querySelectorAll('.round.hovered'))) row.classList.remove('hovered')
   }
@@ -376,6 +408,11 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
   overlay.addEventListener('mouseenter', cancelHide)
   overlay.addEventListener('mouseleave', scheduleHide)
   overlay.addEventListener('focusout', (event) => leaveFocus(event))
+  // The summary card lets the pointer through; the button and the column catch it, so pass
+  // their wheel on to the list.
+  overlay.addEventListener('wheel', (event) => {
+    timeline.scrollTop += event.deltaY
+  })
   // Scrolling moves the row away from its overlay. Redrawing the rows can also fire a scroll
   // event without moving anything, so only a real change of position hides it.
   timeline.addEventListener('scroll', () => {

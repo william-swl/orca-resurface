@@ -1,6 +1,6 @@
 // Styles of the html panel, injected as a <style> (a panel page cannot import .css).
-// Sizes follow .specs/prototype/blocks/Panel.elyx and Orca's own sidebar panels (13px titles,
-// 12px body, 11px meta); colours come from Orca's `--orca-*` theme
+// Sizes follow .specs/prototype/blocks/Panel.elyx and Orca's own sidebar (12px body and
+// titles, 11px labels and meta, 14px topic); colours come from Orca's `--orca-*` theme
 // variables (the rail is mixed from them, so it sits in Orca's own greys), plus the prototype's
 // tokens for what Orca has no variable for (note, danger).
 export const STYLE = `
@@ -24,7 +24,7 @@ export const STYLE = `
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  font: 13px/1.4 var(--orca-font-sans, system-ui, sans-serif);
+  font: 12px/1.4 var(--orca-font-sans, system-ui, sans-serif);
   color: var(--orca-foreground);
   /* Orca puts an html panel on its darkest surface (--background); the workspace beside it is
      the card colour (white on light, near #151515 on dark), so paint that. */
@@ -41,13 +41,13 @@ p { margin: 0; }
 /* Header, topic and notes stay; only the timeline scrolls. */
 .shell { height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 0; }
 .shell > * { flex: none; }
-.head { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--orca-muted-foreground); }
+.head { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--orca-muted-foreground); }
 .where { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand { flex: none; font-size: 11px; color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .brand:hover { color: var(--orca-foreground); }
 .topic-box { display: flex; flex-direction: column; gap: 4px; }
-.topic { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-.topic-meta { font-size: 12px; color: var(--orca-muted-foreground); }
+.topic { font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.topic-meta { font-size: 11px; color: var(--orca-muted-foreground); }
 
 .error { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 10px;
   background: var(--rs-danger-bg); color: var(--rs-danger-text); overflow-wrap: anywhere; }
@@ -57,22 +57,22 @@ p { margin: 0; }
 .notes { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px;
   background: var(--rs-note-bg); border: 1px solid var(--rs-note-border); }
 .notes-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; color: var(--rs-note-text); }
-.notes-title { font-size: 12px; font-weight: 600; }
+.notes-title { font-size: 11px; font-weight: 600; }
 .notes-badge { font-size: 11px; }
 .notes-list { display: flex; flex-direction: column; gap: 4px; }
-.note { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.note { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .note label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .note.done label { text-decoration: line-through; color: var(--orca-muted-foreground); }
 .note-add { display: flex; gap: 8px; }
 .note-add input { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border-radius: 6px;
   border: 1px solid var(--orca-input, var(--orca-border)); background: var(--orca-background); }
 .outline, .note-add button, .icon { border: 1px solid var(--orca-border); border-radius: 6px; padding: 6px 10px;
-  background: transparent; font-size: 12px; font-weight: 600; }
+  background: transparent; font-size: 11px; font-weight: 600; }
 .icon { padding: 0 6px; border-color: transparent; font-weight: 400; color: var(--orca-muted-foreground); }
-.solid { border: 0; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600;
+.solid { border: 0; border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 600;
   background: var(--orca-primary); color: var(--orca-primary-foreground); }
 
-.tl-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--orca-muted-foreground); }
+.tl-head { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; color: var(--orca-muted-foreground); }
 .recording { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; }
 /* The timeline box holds the scrolling list and the hover overlay above it. Its right side
    reaches into the page padding, which holds the scrollbar and the emoji column. */
@@ -101,7 +101,7 @@ p { margin: 0; }
 
 .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 6px 0; }
 .line { display: flex; align-items: center; gap: 8px; min-height: 20px; }
-.title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .ago { flex: none; font-size: 11px; color: var(--orca-muted-foreground); }
 .round.current .title { font-weight: 600; }
 
@@ -109,16 +109,22 @@ p { margin: 0; }
 .badge { display: inline-flex; padding: 2px 6px; border: 1px solid var(--orca-border); border-radius: 999px; }
 .badge img { width: 14px; height: 14px; display: block; }
 
-/* Hover overlay: the summary card from the left, the emoji column at the right edge. */
+/* Hover overlay: the summary card from the left; the emoji button and its column at the right edge. */
 .overlay { position: absolute; inset: 0; pointer-events: none; }
 .overlay[hidden] { display: none; }
-.hover-card, .hover-emoji { position: absolute; pointer-events: auto; background: var(--orca-background);
+.hover-card, .emoji-button, .hover-emoji { position: absolute; background: var(--orca-card);
   border: 1px solid var(--orca-border); border-radius: 10px; box-shadow: 0 6px 18px rgb(0 0 0 / 16%); }
-.hover-card { left: 0; right: 56px; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
-.hc-title { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-.field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; overflow-wrap: anywhere; }
+/* The card lets the pointer through, so the wheel scrolls the list and the row beneath takes over. */
+.hover-card { pointer-events: none; left: 0; right: 56px; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+.hc-title { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.field { display: flex; flex-direction: column; gap: 2px; font-size: 11px; overflow-wrap: anywhere; }
 .field .label { font-size: 11px; font-weight: 600; color: var(--orca-muted-foreground); }
-.hover-emoji { right: 4px; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; }
+.emoji-button, .hover-emoji { pointer-events: auto; right: 12px; }
+.emoji-button { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border-radius: 6px;
+  color: var(--orca-muted-foreground); box-shadow: 0 2px 8px rgb(0 0 0 / 16%); }
+.emoji-button[aria-expanded="true"] { background: var(--rs-ring); color: var(--orca-foreground); }
+.round.hovered .ago { visibility: hidden; }
+.hover-emoji { width: 40px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px; }
 .pick { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; }
 .pick:hover { background: var(--orca-accent); }
 .pick[aria-pressed="true"] { background: var(--rs-ring); box-shadow: inset 0 0 0 1px var(--orca-border); }

@@ -2,7 +2,7 @@ import "../tokens/theme.elyx" as T
 import "../tokens/strings.elyx" as S
 import "../blocks/Panel.elyx" as P
 
-// 状态：已确认（v0.1.x：数字圆点、品牌链接、悬停摘要卡与表情列，去掉点击展开）
+// 状态：已确认（v0.1.5：摘要卡鼠标穿透、悬停只出表情按钮、点开选表情；悬停窗与面板同色；字号对齐 Orca 侧栏 12px）
 // 默认中文；上排浅色、下排深色（顶层 @with-context）。英文：--context lang=en
 // 配色对齐 Orca 本体：主色=前景色（单色），边框/侧栏为前景色混合。
 // 会话历程是纯线性的：每轮一行，按时间顺序；没有自动分叉与改挂。
@@ -433,7 +433,7 @@ ReadyDark = frame {
 }
 
 HoverDown = frame {
-  doc: "悬停第 3 轮（下方空间够）：摘要卡在该行下方、从左侧铺开，盖住下面几行；7 个表情开关竖排贴右边缘、顶边对齐该行，已选的带底色，点一下切换。",
+  doc: "悬停第 3 轮（下方空间够）：摘要卡在该行下方、从左侧铺开，盖住下面几行，鼠标穿透（滚轮照常滚动）；该行右端出现表情按钮。",
   left: 700px,
   top: 0px,
   width: 360px,
@@ -460,7 +460,7 @@ HoverDown = frame {
   hTl = frame {
     width: 100%,
     layout: {stack: {direction: .column}},
-    children: [h1, h2, h3, h4, h5, h6, hCard, hEmoji],
+    children: [h1, h2, h3, h4, h5, h6, hCard, hBtn],
 
     h1 = frame : P.round {
       roundRail {
@@ -518,6 +518,12 @@ HoverDown = frame {
       fill[0].color: T.theme.accent-soft,
 
       roundBody {
+        roundLine {
+          roundAgo {
+            display: .hidden
+          }
+        }
+
         roundReacts {
           display: .visible,
 
@@ -648,22 +654,10 @@ HoverDown = frame {
       }
     }
 
-    hEmoji = frame : P.emojiColumn {
-      top: 64px,
-      right: -12px,
-      ignore-stack: .true,
-
-      pickParty {
-        fill[0].color: T.theme.accent-soft
-      }
-
-      pickOk {
-        fill[0].color: T.theme.accent-soft
-      }
-
-      pickQ {
-        fill[0]: .nil
-      }
+    hBtn = frame : P.emojiButton {
+      top: 66px,
+      right: 0px,
+      ignore-stack: .true
     }
   }
 }
@@ -696,7 +690,7 @@ HoverDownDark = frame {
   hTl = frame {
     width: 100%,
     layout: {stack: {direction: .column}},
-    children: [h1, h2, h3, h4, h5, h6, hCard, hEmoji],
+    children: [h1, h2, h3, h4, h5, h6, hCard, hBtn],
 
     h1 = frame : P.round {
       roundRail {
@@ -754,6 +748,12 @@ HoverDownDark = frame {
       fill[0].color: T.theme.accent-soft,
 
       roundBody {
+        roundLine {
+          roundAgo {
+            display: .hidden
+          }
+        }
+
         roundReacts {
           display: .visible,
 
@@ -884,28 +884,16 @@ HoverDownDark = frame {
       }
     }
 
-    hEmoji = frame : P.emojiColumn {
-      top: 64px,
-      right: -12px,
-      ignore-stack: .true,
-
-      pickParty {
-        fill[0].color: T.theme.accent-soft
-      }
-
-      pickOk {
-        fill[0].color: T.theme.accent-soft
-      }
-
-      pickQ {
-        fill[0]: .nil
-      }
+    hBtn = frame : P.emojiButton {
+      top: 66px,
+      right: 0px,
+      ignore-stack: .true
     }
   }
 }
 
 HoverUp = frame {
-  doc: "悬停最后一行（下方放不下）：摘要卡和表情列都向上展开，表情列底边对齐该行。首行同理只会向下。",
+  doc: "悬停最后一行（下方放不下）：摘要卡向上展开；表情按钮在该行右端，点开后表情列也向上展开。首行同理只会向下。",
   left: 1400px,
   top: 0px,
   width: 360px,
@@ -932,7 +920,7 @@ HoverUp = frame {
   uTl = frame {
     width: 100%,
     layout: {stack: {direction: .column}},
-    children: [u1, u2, u3, u4, u5, u6, uCard, uEmoji],
+    children: [u1, u2, u3, u4, u5, u6, uCard, uBtn],
 
     u1 = frame : P.round {
       roundRail {
@@ -1105,6 +1093,7 @@ HoverUp = frame {
       roundBody {
         roundLine {
           roundAgo {
+            display: .hidden,
             contents: S.strings.ago6
           }
 
@@ -1140,14 +1129,10 @@ HoverUp = frame {
       }
     }
 
-    uEmoji = frame : P.emojiColumn {
-      right: -12px,
-      bottom: 0px,
-      ignore-stack: .true,
-
-      pickQ {
-        fill[0]: .nil
-      }
+    uBtn = frame : P.emojiButton {
+      top: 202px,
+      right: 0px,
+      ignore-stack: .true
     }
   }
 }
@@ -1180,7 +1165,7 @@ HoverUpDark = frame {
   uTl = frame {
     width: 100%,
     layout: {stack: {direction: .column}},
-    children: [u1, u2, u3, u4, u5, u6, uCard, uEmoji],
+    children: [u1, u2, u3, u4, u5, u6, uCard, uBtn],
 
     u1 = frame : P.round {
       roundRail {
@@ -1353,6 +1338,7 @@ HoverUpDark = frame {
       roundBody {
         roundLine {
           roundAgo {
+            display: .hidden,
             contents: S.strings.ago6
           }
 
@@ -1388,14 +1374,10 @@ HoverUpDark = frame {
       }
     }
 
-    uEmoji = frame : P.emojiColumn {
-      right: -12px,
-      bottom: 0px,
-      ignore-stack: .true,
-
-      pickQ {
-        fill[0]: .nil
-      }
+    uBtn = frame : P.emojiButton {
+      top: 202px,
+      right: 0px,
+      ignore-stack: .true
     }
   }
 }
@@ -2588,7 +2570,7 @@ EmptyTimeline = frame {
     mEmptyTitle = text {
       fill: T.theme.text,
       contents: S.strings.emptyTitle,
-      font-size: 13,
+      font-size: 12,
       font-family: "Inter",
       font-style: "Bold"
     }
@@ -2597,7 +2579,7 @@ EmptyTimeline = frame {
       width: 100%,
       fill: T.theme.muted,
       contents: S.strings.emptyBody,
-      font-size: 12,
+      font-size: 11,
       font-family: "Inter",
       font-style: "Regular"
     }
@@ -2612,7 +2594,7 @@ EmptyTimeline = frame {
       mEmptyBtnLabel = text {
         fill: T.theme.on-accent,
         contents: S.strings.generate,
-        font-size: 12,
+        font-size: 11,
         font-family: "Inter",
         font-style: "Bold"
       }
@@ -2656,7 +2638,7 @@ EmptyTimelineDark = frame {
     mEmptyTitle = text {
       fill: T.theme.text,
       contents: S.strings.emptyTitle,
-      font-size: 13,
+      font-size: 12,
       font-family: "Inter",
       font-style: "Bold"
     }
@@ -2665,7 +2647,7 @@ EmptyTimelineDark = frame {
       width: 100%,
       fill: T.theme.muted,
       contents: S.strings.emptyBody,
-      font-size: 12,
+      font-size: 11,
       font-family: "Inter",
       font-style: "Regular"
     }
@@ -2680,7 +2662,7 @@ EmptyTimelineDark = frame {
       mEmptyBtnLabel = text {
         fill: T.theme.on-accent,
         contents: S.strings.generate,
-        font-size: 12,
+        font-size: 11,
         font-family: "Inter",
         font-style: "Bold"
       }
@@ -2707,7 +2689,7 @@ NoSession = frame {
   zT = text {
     fill: T.theme.text,
     contents: S.strings.noSession,
-    font-size: 16,
+    font-size: 14,
     font-family: "Inter",
     font-style: "Bold"
   }
@@ -2716,7 +2698,7 @@ NoSession = frame {
     width: 100%,
     fill: T.theme.muted,
     contents: S.strings.noSessionBody,
-    font-size: 12,
+    font-size: 11,
     font-family: "Inter",
     font-style: "Regular"
   }
@@ -2731,7 +2713,7 @@ NoSession = frame {
     zBtnLabel = text {
       fill: T.theme.on-accent,
       contents: S.strings.recheck,
-      font-size: 12,
+      font-size: 11,
       font-family: "Inter",
       font-style: "Bold"
     }
@@ -2751,7 +2733,7 @@ NoSessionDark = frame {
   zT = text {
     fill: T.theme.text,
     contents: S.strings.noSession,
-    font-size: 16,
+    font-size: 14,
     font-family: "Inter",
     font-style: "Bold"
   }
@@ -2760,7 +2742,7 @@ NoSessionDark = frame {
     width: 100%,
     fill: T.theme.muted,
     contents: S.strings.noSessionBody,
-    font-size: 12,
+    font-size: 11,
     font-family: "Inter",
     font-style: "Regular"
   }
@@ -2775,7 +2757,7 @@ NoSessionDark = frame {
     zBtnLabel = text {
       fill: T.theme.on-accent,
       contents: S.strings.recheck,
-      font-size: 12,
+      font-size: 11,
       font-family: "Inter",
       font-style: "Bold"
     }
@@ -3909,6 +3891,504 @@ LongSessionDark = frame {
       ignore-stack: .true,
       fill: T.theme.rail,
       corner-radius: 2px
+    }
+  }
+}
+
+PickDown = frame {
+  doc: "点了第 3 轮的表情按钮：按钮带底色，7 个表情在它下方竖排展开（下方放不下时在上方），已选的带底色，点一下切换；指针离开按钮和表情列后收起。",
+  left: 6300px,
+  top: 0px,
+  width: 360px,
+  height: 600px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [kHead, kTopic, kPin, kTl],
+
+  kHead = frame : P.panelHead {}
+
+  kTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+  }
+
+  kPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
+    }
+  }
+
+  kTl = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [k1, k2, k3, k4, k5, k6, kCard, kBtn, kEmoji],
+
+    k1 = frame : P.round {
+      roundRail {
+        roundUp {
+          display: .none
+        }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t1
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
+    }
+
+    k2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t2
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    k3 = frame : P.round {
+      fill[0].color: T.theme.accent-soft,
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            display: .hidden
+          }
+        }
+
+        roundReacts {
+          display: .visible,
+
+          reactParty {
+            display: .visible
+          }
+
+          reactOk {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    k4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t4
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    k5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t5
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundReacts {
+          display: .visible,
+
+          reactQ {
+            display: .visible
+          }
+
+          reactStar {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    k6 = frame : P.round {
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago6
+          }
+        }
+      }
+    }
+
+    kCard = frame : P.hoverCard {
+      left: 0px,
+      top: 122px,
+      ignore-stack: .true,
+
+      hcTitle {
+        contents: S.strings.t3
+      }
+
+      hcAsk {
+        hcAskText {
+          contents: S.strings.ask3
+        }
+      }
+
+      hcRes {
+        hcResText {
+          contents: S.strings.res3
+        }
+      }
+    }
+
+    kBtn = frame : P.emojiButton {
+      top: 66px,
+      right: 0px,
+      ignore-stack: .true,
+      fill[0].color: T.theme.accent-soft
+    }
+
+    kEmoji = frame : P.emojiColumn {
+      top: 98px,
+      right: 0px,
+      ignore-stack: .true,
+
+      pickParty {
+        fill[0].color: T.theme.accent-soft
+      }
+
+      pickOk {
+        fill[0].color: T.theme.accent-soft
+      }
+
+      pickQ {
+        fill[0]: .nil
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+PickDownDark = frame {
+  left: 6300px,
+  top: 1300px,
+  width: 360px,
+  height: 600px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [kHead, kTopic, kPin, kTl],
+
+  kHead = frame : P.panelHead {}
+
+  kTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+  }
+
+  kPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
+    }
+  }
+
+  kTl = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [k1, k2, k3, k4, k5, k6, kCard, kBtn, kEmoji],
+
+    k1 = frame : P.round {
+      roundRail {
+        roundUp {
+          display: .none
+        }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t1
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
+    }
+
+    k2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t2
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    k3 = frame : P.round {
+      fill[0].color: T.theme.accent-soft,
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            display: .hidden
+          }
+        }
+
+        roundReacts {
+          display: .visible,
+
+          reactParty {
+            display: .visible
+          }
+
+          reactOk {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    k4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t4
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    k5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t5
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundReacts {
+          display: .visible,
+
+          reactQ {
+            display: .visible
+          }
+
+          reactStar {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    k6 = frame : P.round {
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago6
+          }
+        }
+      }
+    }
+
+    kCard = frame : P.hoverCard {
+      left: 0px,
+      top: 122px,
+      ignore-stack: .true,
+
+      hcTitle {
+        contents: S.strings.t3
+      }
+
+      hcAsk {
+        hcAskText {
+          contents: S.strings.ask3
+        }
+      }
+
+      hcRes {
+        hcResText {
+          contents: S.strings.res3
+        }
+      }
+    }
+
+    kBtn = frame : P.emojiButton {
+      top: 66px,
+      right: 0px,
+      ignore-stack: .true,
+      fill[0].color: T.theme.accent-soft
+    }
+
+    kEmoji = frame : P.emojiColumn {
+      top: 98px,
+      right: 0px,
+      ignore-stack: .true,
+
+      pickParty {
+        fill[0].color: T.theme.accent-soft
+      }
+
+      pickOk {
+        fill[0].color: T.theme.accent-soft
+      }
+
+      pickQ {
+        fill[0]: .nil
+      }
     }
   }
 }

@@ -1,29 +1,30 @@
-// Placement of the hover overlay (summary card and emoji column) inside the timeline's view.
-// All numbers are pixels from the top of the visible timeline.
+// Where a box that opens beside an anchor goes inside the visible timeline: the hover summary
+// beside its row, and the emoji column beside its button.
 
 export type OverlayMetrics = {
-  rowTop: number
-  rowBottom: number
+  /** The anchor's top and bottom, relative to the visible timeline. */
+  anchorTop: number
+  anchorBottom: number
+  /** Height of the visible timeline. */
   viewHeight: number
-  cardHeight: number
-  emojiHeight: number
-  /** Space between the row and the card. */
+  /** Height of the box to place. */
+  height: number
+  /** Space between the anchor and the box. */
   gap: number
 }
 
-export type OverlayPlacement = { side: 'down' | 'up'; cardTop: number; emojiTop: number }
+export type OverlayPlacement = { side: 'down' | 'up'; top: number }
 
 /**
- * Downwards by default: the emoji column starts level with the row, the card just under it.
- * Upwards when that runs past the end: the column ends level with the row, the card just above it.
- * When neither fits, the side with more room wins and both are held inside the view.
+ * Below the anchor when the box fits there, otherwise above it. When neither side fits,
+ * the roomier side wins and the box is held inside the timeline.
  */
 export function placeOverlay(m: OverlayMetrics): OverlayPlacement {
-  const down = { side: 'down' as const, cardTop: m.rowBottom + m.gap, emojiTop: m.rowTop }
-  const up = { side: 'up' as const, cardTop: m.rowTop - m.gap - m.cardHeight, emojiTop: m.rowBottom - m.emojiHeight }
-  if (Math.max(down.emojiTop + m.emojiHeight, down.cardTop + m.cardHeight) <= m.viewHeight) return down
-  if (Math.min(up.emojiTop, up.cardTop) >= 0) return up
-  const pick = m.viewHeight - m.rowBottom >= m.rowTop ? down : up
-  const clamp = (top: number, height: number) => Math.min(Math.max(top, 0), Math.max(0, m.viewHeight - height))
-  return { side: pick.side, cardTop: clamp(pick.cardTop, m.cardHeight), emojiTop: clamp(pick.emojiTop, m.emojiHeight) }
+  const down = m.anchorBottom + m.gap
+  const up = m.anchorTop - m.gap - m.height
+  if (down + m.height <= m.viewHeight) return { side: 'down', top: down }
+  if (up >= 0) return { side: 'up', top: up }
+  const side = m.viewHeight - m.anchorBottom >= m.anchorTop ? 'down' : 'up'
+  const top = side === 'down' ? down : up
+  return { side, top: Math.min(Math.max(top, 0), Math.max(0, m.viewHeight - m.height)) }
 }

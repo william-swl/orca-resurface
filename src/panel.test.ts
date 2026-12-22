@@ -158,7 +158,7 @@ test('a branched session says where it came from, without a round count', async 
   await view.close()
 })
 
-test('hovering a round shows its summary and the emoji column; leaving hides them', async () => {
+test('hovering a round shows its summary and an emoji button; leaving hides them', async () => {
   const view = await mount(sampleRecord())
   const overlay = view.$('.overlay')!
   assert.equal(overlay.hidden, true)
@@ -170,16 +170,14 @@ test('hovering a round shows its summary and the emoji column; leaving hides the
   assert.equal(card.querySelector('.hc-title')!.textContent, 'Back to: why was the edit flow missed?')
   assert.ok(card.textContent!.includes('Why did round 2 miss duplicate submits'))
   assert.ok(card.textContent!.includes('only create was tested'))
-  // All seven toggles, top to bottom; the two already on say so.
-  const picks = view.$$('.hover-emoji .pick')
-  assert.deepEqual(picks.map((p) => [p.dataset.reaction, p.getAttribute('aria-pressed')]), [
-    ['question', 'true'], ['important', 'false'], ['done', 'false'], ['rejected', 'false'],
-    ['love', 'false'], ['celebrate', 'false'], ['star', 'true']
-  ])
-  assert.deepEqual(alts(picks).slice(0, 2), ['Question', 'Important'])
   assert.ok(view.$('.round[data-row="5"]')!.classList.contains('hovered'))
+  // Only the button shows; the column waits for a click.
+  const btn = view.$('.emoji-button')!
+  assert.equal(btn.getAttribute('aria-label'), 'Reactions')
+  assert.equal(btn.getAttribute('aria-expanded'), 'false')
+  assert.equal(view.$('.hover-emoji')!.hidden, true)
 
-  // Moving from the row onto the overlay keeps it; leaving the overlay hides it.
+  // Moving from the row onto the button keeps it; leaving hides it.
   await view.fire(view.$('.round[data-row="5"]'), 'mouseleave', { bubbles: false })
   await view.fire(overlay, 'mouseenter', { bubbles: false })
   assert.equal(overlay.hidden, false)
@@ -190,15 +188,58 @@ test('hovering a round shows its summary and the emoji column; leaving hides the
   await view.close()
 })
 
-test('an emoji in the column toggles the reaction and the column stays open', async () => {
+test('the summary card lets the pointer through; the button and the column catch it', async () => {
   const view = await mount(sampleRecord())
   await view.fire(view.$('.round[data-row="5"]'), 'mouseenter', { bubbles: false })
+  const style = (sel: string) => view.root.ownerDocument.defaultView!.getComputedStyle(view.$(sel)!)
+  assert.equal(style('.hover-card').pointerEvents, 'none')
+  assert.equal(style('.emoji-button').pointerEvents, 'auto')
+  // The row beneath the card takes over when the pointer reaches it.
+  await view.fire(view.$('.round[data-row="6"]'), 'mouseenter', { bubbles: false })
+  assert.ok(view.$('.round[data-row="6"]')!.classList.contains('hovered'))
+  assert.equal(view.$('.round[data-row="5"]')!.classList.contains('hovered'), false)
+  await view.close()
+})
+
+test('the emoji button opens the column; an emoji toggles the reaction and the column stays open', async () => {
+  const view = await mount(sampleRecord())
+  await view.fire(view.$('.round[data-row="5"]'), 'mouseenter', { bubbles: false })
+  await view.click(view.$('.emoji-button'))
+  assert.equal(view.$('.emoji-button')!.getAttribute('aria-expanded'), 'true')
+  assert.equal(view.$('.hover-emoji')!.hidden, false)
+  // All seven toggles, top to bottom; the two already on say so.
+  const picks = view.$$('.hover-emoji .pick')
+  assert.deepEqual(picks.map((p) => [p.dataset.reaction, p.getAttribute('aria-pressed')]), [
+    ['question', 'true'], ['important', 'false'], ['done', 'false'], ['rejected', 'false'],
+    ['love', 'false'], ['celebrate', 'false'], ['star', 'true']
+  ])
+  assert.deepEqual(alts(picks).slice(0, 2), ['Question', 'Important'])
+
   await view.click(view.$('.hover-emoji .pick[data-reaction="love"]'))
   assert.deepEqual(view.calls.at(-1), ['resurface.toggleReaction', { key: 's:demo-1', n: 5, reaction: 'love' }])
   assert.equal(view.$('.overlay')!.hidden, false)
+  assert.equal(view.$('.hover-emoji')!.hidden, false)
   assert.equal(view.$('.hover-emoji .pick[data-reaction="love"]')!.getAttribute('aria-pressed'), 'true')
   // The row's badges follow.
   assert.deepEqual(alts(view.$$('.round[data-row="5"] .badge')), ['Question', 'Love', 'Star'])
+
+  // A second click closes it; another row starts closed.
+  await view.click(view.$('.emoji-button'))
+  assert.equal(view.$('.hover-emoji')!.hidden, true)
+  await view.click(view.$('.emoji-button'))
+  await view.fire(view.$('.round[data-row="4"]'), 'mouseenter', { bubbles: false })
+  assert.equal(view.$('.hover-emoji')!.hidden, true)
+  assert.equal(view.$('.emoji-button')!.getAttribute('aria-expanded'), 'false')
+  await view.close()
+})
+
+test('the wheel over the emoji button scrolls the list', async () => {
+  const view = await mount(sampleRecord())
+  const timeline = view.$('.timeline')!
+  timeline.scrollTop = 0
+  await view.fire(view.$('.round[data-row="5"]'), 'mouseenter', { bubbles: false })
+  view.$('.emoji-button')!.dispatchEvent(new (view.root.ownerDocument.defaultView as any).WheelEvent('wheel', { deltaY: 40, bubbles: true }))
+  assert.equal(timeline.scrollTop, 40)
   await view.close()
 })
 

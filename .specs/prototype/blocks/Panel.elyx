@@ -9,6 +9,7 @@ import "../resources/assets/emoji/1f389.svg" as emParty
 import "../resources/assets/emoji/2b50.svg" as emStar
 import "../resources/assets/ui/spinner-arc.svg" as arc
 import "../resources/assets/ui/spinner-ring.svg" as ring
+import "../resources/assets/ui/emoji-add.svg" as emojiAdd
 
 // 面板各段的组件；screens/SessionCard.elyx 的每个屏都由它们拼成。
 // 顶栏一行：左边“工作区 / 分支”（过长截断），右边小号灰字的品牌和版本号。
@@ -30,7 +31,7 @@ export panelHead = frame {
       top: 0px,
       fill: T.theme.muted,
       contents: "orca-resurface / fix/notes",
-      font-size: 12,
+      font-size: 11,
       font-family: "Inter",
       font-style: "Regular"
     }
@@ -58,7 +59,7 @@ export topic = frame {
     width: 100%,
     fill: T.theme.text,
     contents: S.strings.goalGit,
-    font-size: 15,
+    font-size: 14,
     font-family: "Inter",
     font-style: "Bold"
   }
@@ -69,7 +70,7 @@ export topic = frame {
     display: .none,
     fill: T.theme.muted,
     contents: S.strings.branchMeta,
-    font-size: 12,
+    font-size: 11,
     font-family: "Inter",
     font-style: "Regular"
   }
@@ -89,7 +90,7 @@ export pinNote = frame {
   pinTitle = text {
     fill: T.theme.note-text,
     contents: S.strings.secNotes,
-    font-size: 12,
+    font-size: 11,
     font-family: "Inter",
     font-style: "Bold"
   }
@@ -98,7 +99,7 @@ export pinNote = frame {
     width: 100%,
     fill: T.theme.text,
     contents: S.strings.note1,
-    font-size: 13,
+    font-size: 12,
     font-family: "Inter",
     font-style: "Regular"
   }
@@ -134,7 +135,7 @@ export pinNote = frame {
       pinAddLabel = text {
         fill: T.theme.text,
         contents: S.strings.addBtn,
-        font-size: 12,
+        font-size: 11,
         font-family: "Inter",
         font-style: "Bold"
       }
@@ -220,7 +221,7 @@ export round = frame {
         roundTitleText = text {
           fill: T.theme.text,
           contents: S.strings.t3,
-          font-size: 13,
+          font-size: 12,
           font-family: "Inter",
           font-style: "Regular"
         }
@@ -430,7 +431,7 @@ export workingRow = frame {
       height: 20px,
       fill: T.theme.muted,
       contents: S.strings.m7,
-      font-size: 13,
+      font-size: 12,
       font-family: "Inter",
       font-style: "Regular"
     }
@@ -451,7 +452,7 @@ export errorCard = frame {
   errTitle = text {
     fill: T.theme.danger-text,
     contents: S.strings.errorTitle,
-    font-size: 12,
+    font-size: 11,
     font-family: "Inter",
     font-style: "Bold"
   }
@@ -460,7 +461,7 @@ export errorCard = frame {
     width: 100%,
     fill: T.theme.text,
     contents: S.strings.errorBody,
-    font-size: 12,
+    font-size: 11,
     font-family: "Inter",
     font-style: "Regular"
   }
@@ -475,7 +476,7 @@ export errorCard = frame {
     errBtnLabel = text {
       fill: T.theme.on-accent,
       contents: S.strings.retry,
-      font-size: 12,
+      font-size: 11,
       font-family: "Inter",
       font-style: "Bold"
     }
@@ -484,12 +485,12 @@ export errorCard = frame {
 
 // 悬停（或键盘聚焦）一行时的摘要卡：浮在时间线上方，从该行左侧铺开。
 export hoverCard = frame {
-  doc: "默认在该行下方；下方放不下就在上方；都放不下时选空间大的一侧并限制在列表可见区域内。",
+  doc: "鼠标穿透：滚轮照常滚动列表，指针落到下面哪一行就换成那一行。默认在该行下方；下方放不下就在上方；都放不下时选空间大的一侧并限制在列表可见区域内。",
   left: 0px,
   top: 1100px,
   width: 280px,
   layout: {stack: {direction: .column, item-gap: 8px}},
-  fill: T.theme.card,
+  fill: T.theme.surface,
   border: T.theme.border,
   shadow: {
     drop-shadow: {
@@ -506,7 +507,7 @@ export hoverCard = frame {
     width: 100%,
     fill: T.theme.text,
     contents: S.strings.t5,
-    font-size: 13,
+    font-size: 12,
     font-family: "Inter",
     font-style: "Bold"
   }
@@ -528,7 +529,7 @@ export hoverCard = frame {
       width: 100%,
       fill: T.theme.text,
       contents: S.strings.ask5,
-      font-size: 12,
+      font-size: 11,
       font-family: "Inter",
       font-style: "Regular"
     }
@@ -551,21 +552,21 @@ export hoverCard = frame {
       width: 100%,
       fill: T.theme.text,
       contents: S.strings.res5,
-      font-size: 12,
+      font-size: 11,
       font-family: "Inter",
       font-style: "Regular"
     }
   }
 }
 
-// 悬停一行时的表情列：7 个开关竖排，贴在面板右边缘，可直接点击切换，选中的带底色。
+// 点表情按钮后展开的表情列：7 个开关竖排，贴在面板右边缘，点一下切换，选中的带底色。
 export emojiColumn = frame {
-  doc: "与摘要卡同向展开：往下时顶边对齐该行，往上时底边对齐该行。图片 alt 写含义（问题、重要、完成、否决、喜欢、庆祝、收藏）。",
+  doc: "从表情按钮展开：往下时在按钮下方，往上时在按钮上方，规则同摘要卡。指针离开按钮和表情列后收起。图片 alt 写含义（问题、重要、完成、否决、喜欢、庆祝、收藏）。",
   left: 0px,
   top: 1300px,
   width: 40px,
   layout: {stack: {direction: .column, align-items: .center, item-gap: 2px}},
-  fill: T.theme.card,
+  fill: T.theme.surface,
   border: T.theme.border,
   shadow: {
     drop-shadow: {
@@ -675,5 +676,33 @@ export emojiColumn = frame {
       height: 18px,
       contents: emStar
     }
+  }
+}
+
+// 悬停一行时出现在该行右端（盖住“多久以前”）的表情按钮。
+export emojiButton = frame {
+  doc: "点一下展开表情列（见 PickDown），再点收起；展开时按钮带底色。",
+  left: 0px,
+  top: 1600px,
+  width: 28px,
+  height: 28px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: T.theme.surface,
+  border: T.theme.border,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 16.0784%),
+      offset: point(0px, 2px),
+      blur-radius: 8px
+    }
+  },
+  corner-radius: 6px,
+  children: emojiButtonIcon,
+
+  emojiButtonIcon = asset {
+    width: 16px,
+    height: 16px,
+    fill: T.theme.muted,
+    contents: emojiAdd
   }
 }
