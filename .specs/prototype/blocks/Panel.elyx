@@ -7,6 +7,8 @@ import "../resources/assets/emoji/274c.svg" as emNo
 import "../resources/assets/emoji/2764.svg" as emHeart
 import "../resources/assets/emoji/1f389.svg" as emParty
 import "../resources/assets/emoji/2b50.svg" as emStar
+import "../resources/assets/ui/spinner-arc.svg" as arc
+import "../resources/assets/ui/spinner-ring.svg" as ring
 
 // 面板各段的组件；screens/SessionCard.elyx 的每个屏都由它们拼成。
 // 顶栏一行：左边“工作区 / 分支”（过长截断），右边小号灰字的品牌和版本号。
@@ -35,11 +37,13 @@ export panelHead = frame {
   }
 
   headBrand = text {
+    doc: "链接：点击在浏览器打开 GitHub 仓库 github.com/william-swl/orca-resurface。",
     fill: T.theme.muted,
     contents: "Resurface v0.1.1",
     font-size: 11,
     font-family: "Inter",
-    font-style: "Regular"
+    font-style: "Regular",
+    underline: .single
   }
 }
 
@@ -138,50 +142,63 @@ export pinNote = frame {
   }
 }
 
-// 一轮一行：左侧保留时间线的圆点与竖线，轮次数字放在圆点和文字之间的小方框里（居中），
+// 一轮一行：左侧是时间线，轮次数字写在 20px 小圆里，竖线穿过各圆相连；
 // 一句话概括压成一行，右侧是“多久以前”。打过表情时，表情徽标在第二行。
-// 第一行去掉 roundUp、最后一行去掉 roundDown，竖线就只连在圆点之间。
+// 第一行去掉 roundUp、最后一行去掉 roundDown，竖线就只连在圆之间。
 export round = frame {
-  doc: "点一下展开（见 RoundExpanded）。没有悬浮卡、改挂和定位。当前一轮：实心带环圆点，数字和标题加粗。",
+  doc: "悬停或键盘聚焦时显示摘要卡和表情列（见 HoverDown、HoverUp），没有点击展开。当前一轮：实心圆、反色数字、标题加粗。",
   left: 0px,
   top: 400px,
   width: 328px,
   layout: {stack: {item-gap: 10px}},
+  corner-radius: 6px,
   children: [roundRail, roundBody],
 
   roundRail = frame {
-    width: 16px,
+    width: 20px,
     height: 100%,
-    children: [roundUp, roundDown, roundDot],
+    children: [roundUp, roundDown, roundNode],
 
     roundUp = frame {
-      left: 7px,
+      left: 9px,
       top: 0px,
       width: 2px,
-      height: 16px,
+      height: 6px,
       fill: T.theme.rail
     }
 
     roundDown = frame {
-      left: 7px,
-      top: 16px,
+      left: 9px,
+      top: 26px,
       bottom: 0px,
       width: 2px,
       fill: T.theme.rail
     }
 
-    roundDot = frame {
-      left: 3px,
-      top: 11px,
-      width: 10px,
-      height: 10px,
-      fill: T.theme.rail,
-      corner-radius: 5px
+    roundNode = frame {
+      doc: "过去的轮次：描边圆、灰色数字；当前一轮：前景色实心圆、反色数字。",
+      left: 0px,
+      top: 6px,
+      width: 20px,
+      height: 20px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: T.theme.surface,
+      border: {color: T.theme.rail, width: 1.5px},
+      corner-radius: 10px,
+      children: roundNodeLabel,
+
+      roundNodeLabel = text {
+        fill: T.theme.muted,
+        contents: "3",
+        font-size: 10,
+        font-family: "Inter",
+        font-style: "Bold"
+      }
     }
   }
 
   roundBody = frame {
-    width: 302px,
+    width: 298px,
     layout: {stack: {direction: .column, item-gap: 2px}},
     padding: [6px, 0px],
     children: [roundLine, roundReacts],
@@ -190,28 +207,11 @@ export round = frame {
       width: 100%,
       layout: {stack: {align-items: .center, item-gap: 8px}},
       overflow: .clip,
-      children: [roundNum, roundTitle, roundAgo],
-
-      roundNum = frame {
-        width: 24px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        border: T.theme.border,
-        corner-radius: 4px,
-        padding: [1px, 0px],
-        children: roundNumLabel,
-
-        roundNumLabel = text {
-          fill: T.theme.muted,
-          contents: "3",
-          font-size: 11,
-          font-family: "Inter",
-          font-style: "Bold"
-        }
-      }
+      children: [roundTitle, roundAgo],
 
       roundTitle = frame {
         doc: "单行：超出宽度时以省略号截断，不换行。",
-        width: 200px,
+        width: 228px,
         height: 20px,
         layout: {stack: {align-items: .center}},
         overflow: .clip,
@@ -241,7 +241,6 @@ export round = frame {
       doc: "选中的表情徽标（Twemoji 图片，各系统一致），固定按 ❓❗✅❌❤️🎉⭐ 顺序排列；一个都没选时整行不显示。",
       display: .none,
       layout: {stack: {item-gap: 4px}},
-      padding-left: 32px,
       children: [
         reactQ,
         reactBang,
@@ -360,259 +359,6 @@ export round = frame {
   }
 }
 
-// 展开的一轮：你问 / 结论 + 一排表情开关；时间移到标题行右侧。同一时刻只展开一轮；左侧时间线照常连续。
-export roundExpanded = frame {
-  left: 0px,
-  top: 480px,
-  width: 328px,
-  layout: {stack: {item-gap: 10px}},
-  children: [exRail, exCard],
-
-  exRail = frame {
-    width: 16px,
-    height: 100%,
-    children: [exUp, exDown, exDot],
-
-    exUp = frame {
-      left: 7px,
-      top: 0px,
-      width: 2px,
-      height: 16px,
-      fill: T.theme.rail
-    }
-
-    exDown = frame {
-      left: 7px,
-      top: 16px,
-      bottom: 0px,
-      width: 2px,
-      fill: T.theme.rail
-    }
-
-    exDot = frame {
-      left: 3px,
-      top: 11px,
-      width: 10px,
-      height: 10px,
-      fill: T.theme.rail,
-      corner-radius: 5px
-    }
-  }
-
-  exCard = frame {
-    width: 302px,
-    layout: {stack: {direction: .column, item-gap: 10px}},
-    fill: T.theme.card,
-    border: T.theme.border,
-    corner-radius: 10px,
-    padding: 12px,
-    children: [exLine, exAsk, exRes, exActions],
-
-    exLine = frame {
-      width: 100%,
-      layout: {stack: {align-items: .center, item-gap: 8px}},
-      children: [exNum, exTitle, exAgo],
-
-      exNum = frame {
-        width: 24px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        border: T.theme.border,
-        corner-radius: 4px,
-        padding: [1px, 0px],
-        children: exNumLabel,
-
-        exNumLabel = text {
-          fill: T.theme.muted,
-          contents: "5",
-          font-size: 11,
-          font-family: "Inter",
-          font-style: "Bold"
-        }
-      }
-
-      exTitle = text {
-        width: 186px,
-        fill: T.theme.text,
-        contents: S.strings.t5,
-        font-size: 13,
-        font-family: "Inter",
-        font-style: "Bold"
-      }
-
-      exAgo = text {
-        width: 52px,
-        fill: T.theme.muted,
-        contents: S.strings.ago5,
-        font-size: 11,
-        font-family: "Inter",
-        font-style: "Regular",
-        align: .right
-      }
-    }
-
-    exAsk = frame {
-      width: 100%,
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [exAskLabel, exAskText],
-
-      exAskLabel = text {
-        fill: T.theme.muted,
-        contents: S.strings.askLabel,
-        font-size: 11,
-        font-family: "Inter",
-        font-style: "Bold"
-      }
-
-      exAskText = text {
-        width: 100%,
-        fill: T.theme.text,
-        contents: S.strings.ask5,
-        font-size: 12,
-        font-family: "Inter",
-        font-style: "Regular"
-      }
-    }
-
-    exRes = frame {
-      width: 100%,
-      layout: {stack: {direction: .column, item-gap: 2px}},
-      children: [exResLabel, exResText],
-
-      exResLabel = text {
-        fill: T.theme.muted,
-        contents: S.strings.resLabel,
-        font-size: 11,
-        font-family: "Inter",
-        font-style: "Bold"
-      }
-
-      exResText = text {
-        width: 100%,
-        fill: T.theme.text,
-        contents: S.strings.res5,
-        font-size: 12,
-        font-family: "Inter",
-        font-style: "Regular"
-      }
-    }
-
-    exActions = frame {
-      doc: "点一下选中、再点取消，可多选；选中的带底色。没有悬停提示（ListItem 不支持），图片 alt 写含义（问题、重要、完成、否决、喜欢、庆祝、收藏）。",
-      width: 100%,
-      layout: {stack: {align-items: .center, item-gap: 6px}},
-      children: [
-        pickQ,
-        pickBang,
-        pickOk,
-        pickNo,
-        pickHeart,
-        pickParty,
-        pickStar
-      ],
-
-      pickQ = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        fill: T.theme.accent-soft,
-        corner-radius: 6px,
-        children: pickQEmoji,
-
-        pickQEmoji = asset {
-          width: 18px,
-          height: 18px,
-          contents: emQ
-        }
-      }
-
-      pickBang = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        corner-radius: 6px,
-        children: pickBangEmoji,
-
-        pickBangEmoji = asset {
-          width: 18px,
-          height: 18px,
-          contents: emBang
-        }
-      }
-
-      pickOk = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        corner-radius: 6px,
-        children: pickOkEmoji,
-
-        pickOkEmoji = asset {
-          width: 18px,
-          height: 18px,
-          contents: emOk
-        }
-      }
-
-      pickNo = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        corner-radius: 6px,
-        children: pickNoEmoji,
-
-        pickNoEmoji = asset {
-          width: 18px,
-          height: 18px,
-          contents: emNo
-        }
-      }
-
-      pickHeart = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        corner-radius: 6px,
-        children: pickHeartEmoji,
-
-        pickHeartEmoji = asset {
-          width: 18px,
-          height: 18px,
-          contents: emHeart
-        }
-      }
-
-      pickParty = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        corner-radius: 6px,
-        children: pickPartyEmoji,
-
-        pickPartyEmoji = asset {
-          width: 18px,
-          height: 18px,
-          contents: emParty
-        }
-      }
-
-      pickStar = frame {
-        width: 32px,
-        height: 32px,
-        layout: {stack: {justify-content: .center, align-items: .center}},
-        corner-radius: 6px,
-        children: pickStarEmoji,
-
-        pickStarEmoji = asset {
-          width: 18px,
-          height: 18px,
-          contents: emStar
-        }
-      }
-    }
-  }
-}
-
-// 进行中的一轮：圆点位置换成转圈（宿主 Spinner），文字“进行中…”。
 export workingRow = frame {
   left: 0px,
   top: 860px,
@@ -621,61 +367,67 @@ export workingRow = frame {
   children: [workRail, workBody],
 
   workRail = frame {
-    width: 16px,
+    width: 20px,
     height: 100%,
-    children: [workUp, workDown, workDot],
+    children: [workUp, workNode],
 
     workUp = frame {
-      left: 7px,
+      left: 9px,
       top: 0px,
       width: 2px,
-      height: 16px,
+      height: 6px,
       fill: T.theme.rail
     }
 
-    workDown = frame {
-      left: 7px,
-      top: 16px,
-      bottom: 0px,
-      width: 2px,
-      fill: T.theme.rail
-    }
-
-    workDot = frame {
-      left: 1px,
-      top: 9px,
-      width: 14px,
-      height: 14px,
-      fill: T.theme.surface,
-      border: {color: T.theme.rail, width: 2px},
-      corner-radius: 7px
-    }
-  }
-
-  workBody = frame {
-    width: 302px,
-    layout: {stack: {align-items: .center, item-gap: 8px}},
-    padding: [6px, 0px],
-    children: [workNum, workText],
-
-    workNum = frame {
-      width: 24px,
+    workNode = frame {
+      doc: "转圈的圆环，里面是下一轮的数字。",
+      left: 0px,
+      top: 6px,
+      width: 20px,
+      height: 20px,
       layout: {stack: {justify-content: .center, align-items: .center}},
-      border: T.theme.border,
-      corner-radius: 4px,
-      padding: [1px, 0px],
-      children: workNumLabel,
+      fill: T.theme.surface,
+      corner-radius: 10px,
+      children: [workRing, workArc, workNodeLabel],
 
-      workNumLabel = text {
+      workRing = asset {
+        left: 0px,
+        top: 0px,
+        width: 20px,
+        height: 20px,
+        ignore-stack: .true,
+        fill: T.theme.rail,
+        contents: ring
+      }
+
+      workArc = asset {
+        left: 0px,
+        top: 0px,
+        width: 20px,
+        height: 20px,
+        ignore-stack: .true,
+        fill: T.theme.text,
+        contents: arc
+      }
+
+      workNodeLabel = text {
         fill: T.theme.muted,
         contents: "7",
-        font-size: 11,
+        font-size: 10,
         font-family: "Inter",
         font-style: "Bold"
       }
     }
+  }
+
+  workBody = frame {
+    width: 298px,
+    layout: {stack: {align-items: .center}},
+    padding: [6px, 0px],
+    children: workText,
 
     workText = text {
+      height: 20px,
       fill: T.theme.muted,
       contents: S.strings.m7,
       font-size: 13,
@@ -726,6 +478,202 @@ export errorCard = frame {
       font-size: 12,
       font-family: "Inter",
       font-style: "Bold"
+    }
+  }
+}
+
+// 悬停（或键盘聚焦）一行时的摘要卡：浮在时间线上方，从该行左侧铺开。
+export hoverCard = frame {
+  doc: "默认在该行下方；下方放不下就在上方；都放不下时选空间大的一侧并限制在列表可见区域内。",
+  left: 0px,
+  top: 1100px,
+  width: 280px,
+  layout: {stack: {direction: .column, item-gap: 8px}},
+  fill: T.theme.card,
+  border: T.theme.border,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 16.0784%),
+      offset: point(0px, 6px),
+      blur-radius: 18px
+    }
+  },
+  corner-radius: 10px,
+  padding: 12px,
+  children: [hcTitle, hcAsk, hcRes],
+
+  hcTitle = text {
+    width: 100%,
+    fill: T.theme.text,
+    contents: S.strings.t5,
+    font-size: 13,
+    font-family: "Inter",
+    font-style: "Bold"
+  }
+
+  hcAsk = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [hcAskLabel, hcAskText],
+
+    hcAskLabel = text {
+      fill: T.theme.muted,
+      contents: S.strings.askLabel,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    hcAskText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.ask5,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+
+  hcRes = frame {
+    width: 100%,
+    layout: {stack: {direction: .column, item-gap: 2px}},
+    children: [hcResLabel, hcResText],
+
+    hcResLabel = text {
+      fill: T.theme.muted,
+      contents: S.strings.resLabel,
+      font-size: 11,
+      font-family: "Inter",
+      font-style: "Bold"
+    }
+
+    hcResText = text {
+      width: 100%,
+      fill: T.theme.text,
+      contents: S.strings.res5,
+      font-size: 12,
+      font-family: "Inter",
+      font-style: "Regular"
+    }
+  }
+}
+
+// 悬停一行时的表情列：7 个开关竖排，贴在面板右边缘，可直接点击切换，选中的带底色。
+export emojiColumn = frame {
+  doc: "与摘要卡同向展开：往下时顶边对齐该行，往上时底边对齐该行。图片 alt 写含义（问题、重要、完成、否决、喜欢、庆祝、收藏）。",
+  left: 0px,
+  top: 1300px,
+  width: 40px,
+  layout: {stack: {direction: .column, align-items: .center, item-gap: 2px}},
+  fill: T.theme.card,
+  border: T.theme.border,
+  shadow: {
+    drop-shadow: {
+      color: rgb(0%, 0%, 0%, 16.0784%),
+      offset: point(0px, 6px),
+      blur-radius: 18px
+    }
+  },
+  corner-radius: 10px,
+  padding: 4px,
+  children: [pickQ, pickBang, pickOk, pickNo, pickHeart, pickParty, pickStar],
+
+  pickQ = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: T.theme.accent-soft,
+    corner-radius: 6px,
+    children: pickQEmoji,
+
+    pickQEmoji = asset {
+      width: 18px,
+      height: 18px,
+      contents: emQ
+    }
+  }
+
+  pickBang = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: 6px,
+    children: pickBangEmoji,
+
+    pickBangEmoji = asset {
+      width: 18px,
+      height: 18px,
+      contents: emBang
+    }
+  }
+
+  pickOk = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: 6px,
+    children: pickOkEmoji,
+
+    pickOkEmoji = asset {
+      width: 18px,
+      height: 18px,
+      contents: emOk
+    }
+  }
+
+  pickNo = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: 6px,
+    children: pickNoEmoji,
+
+    pickNoEmoji = asset {
+      width: 18px,
+      height: 18px,
+      contents: emNo
+    }
+  }
+
+  pickHeart = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: 6px,
+    children: pickHeartEmoji,
+
+    pickHeartEmoji = asset {
+      width: 18px,
+      height: 18px,
+      contents: emHeart
+    }
+  }
+
+  pickParty = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: 6px,
+    children: pickPartyEmoji,
+
+    pickPartyEmoji = asset {
+      width: 18px,
+      height: 18px,
+      contents: emParty
+    }
+  }
+
+  pickStar = frame {
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    corner-radius: 6px,
+    children: pickStarEmoji,
+
+    pickStarEmoji = asset {
+      width: 18px,
+      height: 18px,
+      contents: emStar
     }
   }
 }

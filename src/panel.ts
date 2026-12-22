@@ -1,18 +1,27 @@
 // Resurface sidebar panel (html): a linear timeline of one session, built to jog the user's memory.
 // Layout follows .specs/prototype/screens/SessionCard.elyx. Header, topic and notes stay put;
 // only the timeline scrolls, and it scrolls to the current round when a session comes up.
+// Hovering or focusing a round shows its summary and an emoji column over the timeline.
 import type { OrcaFrameApi } from 'orca/frame'
 import { ago, t } from './i18n'
+import { placeOverlay } from './overlay'
 import { STYLE } from './panel-style'
 import { REACTIONS, type Language, type Reaction, type ResurfaceStatePayload, type Round, type SessionRecord } from './types'
 import { VERSION } from './version'
 
-export type PanelHost = Pick<OrcaFrameApi, 'plugin' | 'on'>
+export type PanelHost = Pick<OrcaFrameApi, 'plugin' | 'on' | 'shell'>
 
 export type PanelOptions = {
   /** Runs after the next frame, when a hidden or settling page has its final layout. */
   nextFrame?: (fn: () => void) => void
+  /** How long the overlay waits after the pointer leaves, so it can cross to the overlay. */
+  hideDelay?: number
 }
+
+export const REPO_URL = 'https://github.com/william-swl/orca-resurface'
+
+/** Space between the hovered row and the summary card. */
+const OVERLAY_GAP = 4
 
 /** Twemoji images shipped in `assets/emoji/`, so every system shows the same emoji. */
 const EMOJI_FILE: Record<Reaction, string> = {
@@ -35,7 +44,12 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
 
   let payload: ResurfaceStatePayload | null = null
   let loading = true
-  let expanded: number | null = null
+  /** The round whose overlay is showing. */
+  let hovered: number | null = null
+  let hideTimer: ReturnType<typeof setTimeout> | null = null
+  const hideDelay = options.hideDelay ?? 150
+  /** The timeline's scroll position as last seen, to tell a real scroll from a redraw. */
+  let scrolledTo = 0
   /** The session the timeline last scrolled for; a different one scrolls again. */
   let shownKey: string | null = null
 
@@ -67,7 +81,12 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
 
   // Built once and kept, so the timeline's scroll position and a half-typed note survive updates.
   const where = el('span', 'where')
-  const brand = el('span', 'brand', `Resurface v${VERSION}`)
+  const brand = el('a', 'brand', `Resurface v${VERSION}`)
+  brand.href = REPO_URL
+  brand.addEventListener('click', (event) => {
+    event.preventDefault()
+    void host.shell?.openExternal(REPO_URL)
+  })
   const topic = el('h2', 'topic')
   const topicMeta = el('div', 'topic-meta')
   const error = el('div', 'error')
@@ -81,6 +100,11 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
   const noteForm = el('form', 'note-add', noteInput, noteAdd)
   const tlHead = el('div', 'tl-head')
   const timeline = el('div', 'timeline')
+  const hoverCard = el('div', 'hover-card')
+  const hoverEmoji = el('div', 'hover-emoji')
+  const overlay = el('div', 'overlay', hoverCard, hoverEmoji)
+  overlay.hidden = true
+  const timelineBox = el('div', 'timeline-box', timeline, overlay)
   const shell = el(
     'div',
     'shell',
@@ -89,7 +113,7 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
     error,
     el('div', 'notes', el('div', 'notes-head', notesTitle, notesBadge), notesList, noteForm),
     tlHead,
-    timeline
+    timelineBox
   )
 
   const apply = (record: SessionRecord): void => {
@@ -144,8 +168,9 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
       return
     }
     if (root.firstChild !== shell) root.replaceChildren(shell)
-    if (record.key !== shownKey) expanded = null
+    if (record.key !== shownKey) hideOverlay()
     renderSession(record, lang, Date.now())
+    if (hovered !== null) showOverlay(hovered)
     // A new session scrolls the timeline to its end: the current round, or the one in progress.
     // Now, since the rows are already laid out, and once more after the next frame, for a page
     // that was hidden or still settling. The same session keeps the person's scroll position.
@@ -216,8 +241,8 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
       const row = el(
         'div',
         'row working',
-        rail('working', rows.length, rowCount),
-        el('div', 'line static', number((last?.n ?? 0) + 1), el('span', 'title muted', t(lang, 'workingTitle')))
+        rail('working', (last?.n ?? 0) + 1, rows.length, rowCount),
+        el('div', 'body', el('div', 'line', el('span', 'title muted', t(lang, 'workingTitle'))))
       )
       row.dataset.row = 'working'
       rows.push(row)
@@ -236,6 +261,7 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
     const scrollTop = timeline.scrollTop
     timeline.replaceChildren(...rows)
     timeline.scrollTop = scrollTop
+    scrolledTo = timeline.scrollTop
   }
 
   function retryButton(record: SessionRecord, lang: Language, key: 'retry' | 'recordNow', variant = 'outline'): HTMLButtonElement {
@@ -244,13 +270,10 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
     return b
   }
 
-  function rail(dot: 'past' | 'current' | 'working', index: number, count: number): HTMLElement {
+  /** The rail cell: the round number in a small circle, with the line running through. */
+  function rail(kind: 'past' | 'current' | 'working', n: number, index: number, count: number): HTMLElement {
     const classes = ['rail', index > 0 ? 'up' : '', index < count - 1 ? 'down' : ''].filter(Boolean).join(' ')
-    return el('div', classes, el('span', `dot ${dot}`))
-  }
-
-  function number(n: number): HTMLElement {
-    return el('span', 'num', String(n))
+    return el('div', classes, el('span', `node ${kind}`, String(n)))
   }
 
   function roundRow(
@@ -262,41 +285,85 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
     index: number,
     count: number
   ): HTMLElement {
-    const open = expanded === round.n
-    const line = button(
-      'line',
-      el('span', 'line-in', number(round.n), el('span', 'title', round.title), el('span', 'ago', ago(lang, round.at, now))),
-      () => {
-        expanded = open ? null : round.n
-        render()
-      }
-    )
-    line.setAttribute('aria-expanded', String(open))
-    const body = el('div', 'body', line)
-    if (open) {
-      if (round.ask) body.append(el('div', 'field', el('div', 'label', t(lang, 'askLabel')), el('div', '', round.ask)))
-      if (round.result) body.append(el('div', 'field', el('div', 'label', t(lang, 'resultLabel')), el('div', '', round.result)))
-      body.append(
-        el(
-          'div',
-          'picks',
-          ...REACTIONS.map((reaction) => {
-            const b = button('pick', image(reaction, lang), () =>
-              ask('resurface.toggleReaction', { key: record.key, n: round.n, reaction } as never)
-            )
-            b.dataset.reaction = reaction
-            b.setAttribute('aria-pressed', String(round.reactions.includes(reaction)))
-            return b
-          })
-        )
-      )
-    } else if (round.reactions.length > 0) {
+    const body = el('div', 'body', el('div', 'line', el('span', 'title', round.title), el('span', 'ago', ago(lang, round.at, now))))
+    if (round.reactions.length > 0) {
       body.append(el('div', 'badges', ...round.reactions.map((reaction) => el('span', 'badge', image(reaction, lang)))))
     }
-    const classes = ['row', 'round', current ? 'current' : '', open ? 'open' : ''].filter(Boolean).join(' ')
-    const row = el('div', classes, rail(current ? 'current' : 'past', index, count), body)
+    const classes = ['row', 'round', current ? 'current' : '', hovered === round.n ? 'hovered' : ''].filter(Boolean).join(' ')
+    const row = el('div', classes, rail(current ? 'current' : 'past', round.n, index, count), body)
     row.dataset.row = String(round.n)
+    row.tabIndex = 0
+    row.addEventListener('mouseenter', () => showOverlay(round.n))
+    row.addEventListener('mouseleave', scheduleHide)
+    row.addEventListener('focusin', () => showOverlay(round.n))
+    row.addEventListener('focusout', (event) => leaveFocus(event))
     return row
+  }
+
+  /** Fills the overlay for round `n` and places it by the row, inside the visible timeline. */
+  function showOverlay(n: number): void {
+    cancelHide()
+    const record = payload?.record
+    const round = record?.rounds.find((r) => r.n === n)
+    const row = timeline.querySelector<HTMLElement>(`.round[data-row="${n}"]`)
+    if (!record || !round || !row) return hideOverlay()
+    const lang: Language = payload?.settings.language ?? 'en'
+    hovered = n
+    for (const other of Array.from(timeline.querySelectorAll('.round.hovered'))) other.classList.remove('hovered')
+    row.classList.add('hovered')
+
+    hoverCard.replaceChildren(el('div', 'hc-title', round.title))
+    if (round.ask) hoverCard.append(el('div', 'field', el('div', 'label', t(lang, 'askLabel')), el('div', '', round.ask)))
+    if (round.result) hoverCard.append(el('div', 'field', el('div', 'label', t(lang, 'resultLabel')), el('div', '', round.result)))
+    hoverEmoji.replaceChildren(
+      ...REACTIONS.map((reaction) => {
+        const b = button('pick', image(reaction, lang), () =>
+          ask('resurface.toggleReaction', { key: record.key, n: round.n, reaction } as never)
+        )
+        b.dataset.reaction = reaction
+        b.setAttribute('aria-pressed', String(round.reactions.includes(reaction)))
+        return b
+      })
+    )
+    overlay.hidden = false
+
+    const box = timelineBox.getBoundingClientRect()
+    const rect = row.getBoundingClientRect()
+    const place = placeOverlay({
+      rowTop: rect.top - box.top,
+      rowBottom: rect.bottom - box.top,
+      viewHeight: timelineBox.clientHeight,
+      cardHeight: hoverCard.offsetHeight,
+      emojiHeight: hoverEmoji.offsetHeight,
+      gap: OVERLAY_GAP
+    })
+    overlay.dataset.side = place.side
+    hoverCard.style.top = `${place.cardTop}px`
+    hoverEmoji.style.top = `${place.emojiTop}px`
+  }
+
+  function hideOverlay(): void {
+    cancelHide()
+    hovered = null
+    overlay.hidden = true
+    for (const row of Array.from(timeline.querySelectorAll('.round.hovered'))) row.classList.remove('hovered')
+  }
+
+  function scheduleHide(): void {
+    cancelHide()
+    hideTimer = setTimeout(hideOverlay, hideDelay)
+  }
+
+  function cancelHide(): void {
+    if (hideTimer !== null) clearTimeout(hideTimer)
+    hideTimer = null
+  }
+
+  /** Focus leaving a row or the overlay hides it, unless it moved between the two. */
+  function leaveFocus(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null
+    if (next && (overlay.contains(next) || timeline.contains(next))) return
+    scheduleHide()
   }
 
   function image(reaction: Reaction, lang: Language): HTMLImageElement {
@@ -305,6 +372,19 @@ export async function start(host: PanelHost, root: HTMLElement, options: PanelOp
     img.alt = t(lang, `reaction_${reaction}`)
     return img
   }
+
+  overlay.addEventListener('mouseenter', cancelHide)
+  overlay.addEventListener('mouseleave', scheduleHide)
+  overlay.addEventListener('focusout', (event) => leaveFocus(event))
+  // Scrolling moves the row away from its overlay. Redrawing the rows can also fire a scroll
+  // event without moving anything, so only a real change of position hides it.
+  timeline.addEventListener('scroll', () => {
+    if (Math.abs(timeline.scrollTop - scrolledTo) > 1) hideOverlay()
+    scrolledTo = timeline.scrollTop
+  })
+  root.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hideOverlay()
+  })
 
   host.plugin.on('resurface.updated', (next) => {
     payload = next

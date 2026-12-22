@@ -2,12 +2,12 @@ import "../tokens/theme.elyx" as T
 import "../tokens/strings.elyx" as S
 import "../blocks/Panel.elyx" as P
 
-// 状态：已确认（v0.1.x：html 面板、顶栏一行带版本号、主题区只留标题、会话历程局部滚动）
+// 状态：已确认（v0.1.x：数字圆点、品牌链接、悬停摘要卡与表情列，去掉点击展开）
 // 默认中文；上排浅色、下排深色（顶层 @with-context）。英文：--context lang=en
 // 配色对齐 Orca 本体：主色=前景色（单色），边框/侧栏为前景色混合。
 // 会话历程是纯线性的：每轮一行，按时间顺序；没有自动分叉与改挂。
 Ready = frame {
-  doc: "就绪：纯线性时间线。圆点竖线 + 方框轮次 + 单行概括 + 多久以前；打过的表情在第二行以徽标显示。",
+  doc: "就绪：线性时间线。轮次数字写在轨道的小圆里 + 单行概括 + 多久以前；打过的表情在第二行以徽标显示。",
   left: 0px,
   top: 0px,
   width: 360px,
@@ -40,16 +40,16 @@ Ready = frame {
         roundUp {
           display: .none
         }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -64,14 +64,16 @@ Ready = frame {
     }
 
     r2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -86,14 +88,16 @@ Ready = frame {
     }
 
     r3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t3
@@ -120,14 +124,16 @@ Ready = frame {
     }
 
     r4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "4"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t4
@@ -142,14 +148,16 @@ Ready = frame {
     }
 
     r5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "5"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t5
@@ -176,42 +184,35 @@ Ready = frame {
     }
 
     r6 = frame : P.round {
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "6"
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.ago6
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t6,
               font-style: "Bold"
             }
           }
-        }
-      }
 
-      roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
-          fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
-        }
-
-        roundDown {
-          display: .none
+          roundAgo {
+            contents: S.strings.ago6
+          }
         }
       }
     }
@@ -252,16 +253,16 @@ ReadyDark = frame {
         roundUp {
           display: .none
         }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -276,14 +277,16 @@ ReadyDark = frame {
     }
 
     r2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -298,14 +301,16 @@ ReadyDark = frame {
     }
 
     r3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t3
@@ -332,14 +337,16 @@ ReadyDark = frame {
     }
 
     r4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "4"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t4
@@ -354,14 +361,16 @@ ReadyDark = frame {
     }
 
     r5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "5"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t5
@@ -388,92 +397,86 @@ ReadyDark = frame {
     }
 
     r6 = frame : P.round {
-      roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "6"
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.ago6
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.t6,
-              font-style: "Bold"
-            }
-          }
-        }
-      }
-
       roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
+        roundNode {
           fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
         }
 
         roundDown {
           display: .none
         }
       }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago6
+          }
+        }
+      }
     }
   }
 }
 
-RoundExpanded = frame {
-  doc: "点开第 5 轮：你问 / 结论 + 一排表情开关（❓❗✅❌❤️🎉⭐，Twemoji 图片，可多选，再点取消）。不再有改挂。",
+HoverDown = frame {
+  doc: "悬停第 3 轮（下方空间够）：摘要卡在该行下方、从左侧铺开，盖住下面几行；7 个表情开关竖排贴右边缘、顶边对齐该行，已选的带底色，点一下切换。",
   left: 700px,
   top: 0px,
   width: 360px,
+  height: 600px,
   layout: {stack: {direction: .column, item-gap: 14px}},
   fill: T.theme.surface,
   padding: 16px,
-  children: [eHead, eTopic, ePin, eTl],
+  children: [hHead, hTopic, hPin, hTl],
 
-  eHead = frame : P.panelHead {}
+  hHead = frame : P.panelHead {}
 
-  eTopic = frame : P.topic {
+  hTopic = frame : P.topic {
     topicText {
       contents: S.strings.goalGit
     }
   }
 
-  ePin = frame : P.pinNote {
+  hPin = frame : P.pinNote {
     pinText {
       contents: S.strings.note1
     }
   }
 
-  eTl = frame {
+  hTl = frame {
     width: 100%,
     layout: {stack: {direction: .column}},
-    children: [e1, e2, e3, e4, e5, e6],
+    children: [h1, h2, h3, h4, h5, h6, hCard, hEmoji],
 
-    e1 = frame : P.round {
+    h1 = frame : P.round {
       roundRail {
         roundUp {
           display: .none
+        }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
         }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -487,15 +490,17 @@ RoundExpanded = frame {
       }
     }
 
-    e2 = frame : P.round {
+    h2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -509,49 +514,35 @@ RoundExpanded = frame {
       }
     }
 
-    e3 = frame : P.round {
+    h3 = frame : P.round {
+      fill[0].color: T.theme.accent-soft,
+
       roundBody {
-        roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
-            }
-          }
-
-          roundTitle {
-            roundTitleText {
-              contents: S.strings.t3
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.ago3
-          }
-        }
-
         roundReacts {
           display: .visible,
 
-          reactOk {
+          reactParty {
             display: .visible
           }
 
-          reactParty {
+          reactOk {
             display: .visible
           }
         }
       }
     }
 
-    e4 = frame : P.round {
+    h4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "4"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t4
@@ -565,95 +556,163 @@ RoundExpanded = frame {
       }
     }
 
-    e5 = frame : P.roundExpanded {}
+    h5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
 
-    e6 = frame : P.round {
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "6"
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t5
             }
           }
 
           roundAgo {
-            contents: S.strings.ago6
+            contents: S.strings.ago5
+          }
+        }
+
+        roundReacts {
+          display: .visible,
+
+          reactQ {
+            display: .visible
           }
 
+          reactStar {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h6 = frame : P.round {
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
+      roundBody {
+        roundLine {
           roundTitle {
             roundTitleText {
               contents: S.strings.t6,
               font-style: "Bold"
             }
           }
+
+          roundAgo {
+            contents: S.strings.ago6
+          }
+        }
+      }
+    }
+
+    hCard = frame : P.hoverCard {
+      left: 0px,
+      top: 122px,
+      ignore-stack: .true,
+
+      hcTitle {
+        contents: S.strings.t3
+      }
+
+      hcAsk {
+        hcAskText {
+          contents: S.strings.ask3
         }
       }
 
-      roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
-          fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
+      hcRes {
+        hcResText {
+          contents: S.strings.res3
         }
+      }
+    }
 
-        roundDown {
-          display: .none
-        }
+    hEmoji = frame : P.emojiColumn {
+      top: 64px,
+      right: -12px,
+      ignore-stack: .true,
+
+      pickParty {
+        fill[0].color: T.theme.accent-soft
+      }
+
+      pickOk {
+        fill[0].color: T.theme.accent-soft
+      }
+
+      pickQ {
+        fill[0]: .nil
       }
     }
   }
 }
 
 @with-context(appearance="dark")
-RoundExpandedDark = frame {
+HoverDownDark = frame {
   left: 700px,
   top: 1300px,
   width: 360px,
+  height: 600px,
   layout: {stack: {direction: .column, item-gap: 14px}},
   fill: T.theme.surface,
   padding: 16px,
-  children: [eHead, eTopic, ePin, eTl],
+  children: [hHead, hTopic, hPin, hTl],
 
-  eHead = frame : P.panelHead {}
+  hHead = frame : P.panelHead {}
 
-  eTopic = frame : P.topic {
+  hTopic = frame : P.topic {
     topicText {
       contents: S.strings.goalGit
     }
   }
 
-  ePin = frame : P.pinNote {
+  hPin = frame : P.pinNote {
     pinText {
       contents: S.strings.note1
     }
   }
 
-  eTl = frame {
+  hTl = frame {
     width: 100%,
     layout: {stack: {direction: .column}},
-    children: [e1, e2, e3, e4, e5, e6],
+    children: [h1, h2, h3, h4, h5, h6, hCard, hEmoji],
 
-    e1 = frame : P.round {
+    h1 = frame : P.round {
       roundRail {
         roundUp {
           display: .none
+        }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
         }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -667,15 +726,17 @@ RoundExpandedDark = frame {
       }
     }
 
-    e2 = frame : P.round {
+    h2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -689,15 +750,253 @@ RoundExpandedDark = frame {
       }
     }
 
-    e3 = frame : P.round {
+    h3 = frame : P.round {
+      fill[0].color: T.theme.accent-soft,
+
+      roundBody {
+        roundReacts {
+          display: .visible,
+
+          reactParty {
+            display: .visible
+          }
+
+          reactOk {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t4
             }
           }
 
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    h5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t5
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundReacts {
+          display: .visible,
+
+          reactQ {
+            display: .visible
+          }
+
+          reactStar {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    h6 = frame : P.round {
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago6
+          }
+        }
+      }
+    }
+
+    hCard = frame : P.hoverCard {
+      left: 0px,
+      top: 122px,
+      ignore-stack: .true,
+
+      hcTitle {
+        contents: S.strings.t3
+      }
+
+      hcAsk {
+        hcAskText {
+          contents: S.strings.ask3
+        }
+      }
+
+      hcRes {
+        hcResText {
+          contents: S.strings.res3
+        }
+      }
+    }
+
+    hEmoji = frame : P.emojiColumn {
+      top: 64px,
+      right: -12px,
+      ignore-stack: .true,
+
+      pickParty {
+        fill[0].color: T.theme.accent-soft
+      }
+
+      pickOk {
+        fill[0].color: T.theme.accent-soft
+      }
+
+      pickQ {
+        fill[0]: .nil
+      }
+    }
+  }
+}
+
+HoverUp = frame {
+  doc: "悬停最后一行（下方放不下）：摘要卡和表情列都向上展开，表情列底边对齐该行。首行同理只会向下。",
+  left: 1400px,
+  top: 0px,
+  width: 360px,
+  height: 600px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [uHead, uTopic, uPin, uTl],
+
+  uHead = frame : P.panelHead {}
+
+  uTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+  }
+
+  uPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
+    }
+  }
+
+  uTl = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [u1, u2, u3, u4, u5, u6, uCard, uEmoji],
+
+    u1 = frame : P.round {
+      roundRail {
+        roundUp {
+          display: .none
+        }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t1
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
+    }
+
+    u2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t2
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    u3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
           roundTitle {
             roundTitleText {
               contents: S.strings.t3
@@ -723,15 +1022,17 @@ RoundExpandedDark = frame {
       }
     }
 
-    e4 = frame : P.round {
+    u4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "4"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t4
@@ -745,18 +1046,64 @@ RoundExpandedDark = frame {
       }
     }
 
-    e5 = frame : P.roundExpanded {}
+    u5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
 
-    e6 = frame : P.round {
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "6"
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t5
             }
           }
 
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundReacts {
+          display: .visible,
+
+          reactQ {
+            display: .visible
+          }
+
+          reactStar {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    u6 = frame : P.round {
+      fill[0].color: T.theme.accent-soft,
+
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
+      roundBody {
+        roundLine {
           roundAgo {
             contents: S.strings.ago6
           }
@@ -769,30 +1116,293 @@ RoundExpandedDark = frame {
           }
         }
       }
+    }
+
+    uCard = frame : P.hoverCard {
+      left: 0px,
+      bottom: 36px,
+      ignore-stack: .true,
+
+      hcTitle {
+        contents: S.strings.t6
+      }
+
+      hcAsk {
+        hcAskText {
+          contents: S.strings.ask6
+        }
+      }
+
+      hcRes {
+        hcResText {
+          contents: S.strings.res6
+        }
+      }
+    }
+
+    uEmoji = frame : P.emojiColumn {
+      right: -12px,
+      bottom: 0px,
+      ignore-stack: .true,
+
+      pickQ {
+        fill[0]: .nil
+      }
+    }
+  }
+}
+
+@with-context(appearance="dark")
+HoverUpDark = frame {
+  left: 1400px,
+  top: 1300px,
+  width: 360px,
+  height: 600px,
+  layout: {stack: {direction: .column, item-gap: 14px}},
+  fill: T.theme.surface,
+  padding: 16px,
+  children: [uHead, uTopic, uPin, uTl],
+
+  uHead = frame : P.panelHead {}
+
+  uTopic = frame : P.topic {
+    topicText {
+      contents: S.strings.goalGit
+    }
+  }
+
+  uPin = frame : P.pinNote {
+    pinText {
+      contents: S.strings.note1
+    }
+  }
+
+  uTl = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [u1, u2, u3, u4, u5, u6, uCard, uEmoji],
+
+    u1 = frame : P.round {
+      roundRail {
+        roundUp {
+          display: .none
+        }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t1
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago1
+          }
+        }
+      }
+    }
+
+    u2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t2
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago2
+          }
+        }
+      }
+    }
+
+    u3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t3
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago3
+          }
+        }
+
+        roundReacts {
+          display: .visible,
+
+          reactOk {
+            display: .visible
+          }
+
+          reactParty {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    u4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t4
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago4
+          }
+        }
+      }
+    }
+
+    u5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
+      roundBody {
+        roundLine {
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t5
+            }
+          }
+
+          roundAgo {
+            contents: S.strings.ago5
+          }
+        }
+
+        roundReacts {
+          display: .visible,
+
+          reactQ {
+            display: .visible
+          }
+
+          reactStar {
+            display: .visible
+          }
+        }
+      }
+    }
+
+    u6 = frame : P.round {
+      fill[0].color: T.theme.accent-soft,
 
       roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
+        roundNode {
           fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
         }
 
         roundDown {
           display: .none
         }
       }
+
+      roundBody {
+        roundLine {
+          roundAgo {
+            contents: S.strings.ago6
+          }
+
+          roundTitle {
+            roundTitleText {
+              contents: S.strings.t6,
+              font-style: "Bold"
+            }
+          }
+        }
+      }
+    }
+
+    uCard = frame : P.hoverCard {
+      left: 0px,
+      bottom: 36px,
+      ignore-stack: .true,
+
+      hcTitle {
+        contents: S.strings.t6
+      }
+
+      hcAsk {
+        hcAskText {
+          contents: S.strings.ask6
+        }
+      }
+
+      hcRes {
+        hcResText {
+          contents: S.strings.res6
+        }
+      }
+    }
+
+    uEmoji = frame : P.emojiColumn {
+      right: -12px,
+      bottom: 0px,
+      ignore-stack: .true,
+
+      pickQ {
+        fill[0]: .nil
+      }
     }
   }
 }
 
 Working = frame {
-  doc: "执行中：末尾一行的圆点换成宿主 Spinner，文字“进行中…”。",
-  left: 1400px,
+  doc: "执行中：末尾一行是转圈的圆环，里面是下一轮的数字，文字“进行中…”。",
+  left: 2100px,
   top: 0px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -824,16 +1434,16 @@ Working = frame {
         roundUp {
           display: .none
         }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -848,14 +1458,16 @@ Working = frame {
     }
 
     w2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -870,14 +1482,16 @@ Working = frame {
     }
 
     w3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t3
@@ -904,14 +1518,16 @@ Working = frame {
     }
 
     w4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "4"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t4
@@ -926,14 +1542,16 @@ Working = frame {
     }
 
     w5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "5"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t5
@@ -960,14 +1578,16 @@ Working = frame {
     }
 
     w6 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "6"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "6"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t6
@@ -983,8 +1603,10 @@ Working = frame {
 
     w7 = frame : P.workingRow {
       workRail {
-        workDown {
-          display: .none
+        workNode {
+          workNodeLabel {
+            contents: "7"
+          }
         }
       }
     }
@@ -993,7 +1615,7 @@ Working = frame {
 
 @with-context(appearance="dark")
 WorkingDark = frame {
-  left: 1400px,
+  left: 2100px,
   top: 1300px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -1025,16 +1647,16 @@ WorkingDark = frame {
         roundUp {
           display: .none
         }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -1049,14 +1671,16 @@ WorkingDark = frame {
     }
 
     w2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -1071,14 +1695,16 @@ WorkingDark = frame {
     }
 
     w3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t3
@@ -1105,14 +1731,16 @@ WorkingDark = frame {
     }
 
     w4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "4"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t4
@@ -1127,14 +1755,16 @@ WorkingDark = frame {
     }
 
     w5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "5"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t5
@@ -1161,14 +1791,16 @@ WorkingDark = frame {
     }
 
     w6 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "6"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "6"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t6
@@ -1184,8 +1816,10 @@ WorkingDark = frame {
 
     w7 = frame : P.workingRow {
       workRail {
-        workDown {
-          display: .none
+        workNode {
+          workNodeLabel {
+            contents: "7"
+          }
         }
       }
     }
@@ -1194,7 +1828,7 @@ WorkingDark = frame {
 
 Branched = frame {
   doc: "在 Orca 里「从此回复创建分支」后的新会话：复制分支点之前的轮次及其表情、置顶备注，之后各自记录。主题下注明从哪个会话的第几轮分出。",
-  left: 2100px,
+  left: 2800px,
   top: 0px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -1230,16 +1864,16 @@ Branched = frame {
         roundUp {
           display: .none
         }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -1254,14 +1888,16 @@ Branched = frame {
     }
 
     b2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -1276,14 +1912,16 @@ Branched = frame {
     }
 
     b3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t3
@@ -1310,42 +1948,35 @@ Branched = frame {
     }
 
     b4 = frame : P.round {
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "4"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "4"
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.agob4
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.tb4,
               font-style: "Bold"
             }
           }
-        }
-      }
 
-      roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
-          fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
-        }
-
-        roundDown {
-          display: .none
+          roundAgo {
+            contents: S.strings.agob4
+          }
         }
       }
     }
@@ -1354,7 +1985,7 @@ Branched = frame {
 
 @with-context(appearance="dark")
 BranchedDark = frame {
-  left: 2100px,
+  left: 2800px,
   top: 1300px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -1390,16 +2021,16 @@ BranchedDark = frame {
         roundUp {
           display: .none
         }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -1414,14 +2045,16 @@ BranchedDark = frame {
     }
 
     b2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -1436,14 +2069,16 @@ BranchedDark = frame {
     }
 
     b3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t3
@@ -1470,42 +2105,35 @@ BranchedDark = frame {
     }
 
     b4 = frame : P.round {
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "4"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "4"
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.agob4
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.tb4,
               font-style: "Bold"
             }
           }
-        }
-      }
 
-      roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
-          fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
-        }
-
-        roundDown {
-          display: .none
+          roundAgo {
+            contents: S.strings.agob4
+          }
         }
       }
     }
@@ -1514,7 +2142,7 @@ BranchedDark = frame {
 
 Failed = frame {
   doc: "出错：红色提示卡 + 重试，时间线保留已有轮次。",
-  left: 2800px,
+  left: 3500px,
   top: 0px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -1542,16 +2170,16 @@ Failed = frame {
         roundUp {
           display: .none
         }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -1566,14 +2194,16 @@ Failed = frame {
     }
 
     x2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -1588,14 +2218,16 @@ Failed = frame {
     }
 
     x3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t3
@@ -1622,14 +2254,16 @@ Failed = frame {
     }
 
     x4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "4"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t4
@@ -1644,14 +2278,16 @@ Failed = frame {
     }
 
     x5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "5"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t5
@@ -1678,42 +2314,35 @@ Failed = frame {
     }
 
     x6 = frame : P.round {
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "6"
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.ago6
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t6,
               font-style: "Bold"
             }
           }
-        }
-      }
 
-      roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
-          fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
-        }
-
-        roundDown {
-          display: .none
+          roundAgo {
+            contents: S.strings.ago6
+          }
         }
       }
     }
@@ -1722,7 +2351,7 @@ Failed = frame {
 
 @with-context(appearance="dark")
 FailedDark = frame {
-  left: 2800px,
+  left: 3500px,
   top: 1300px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -1750,16 +2379,16 @@ FailedDark = frame {
         roundUp {
           display: .none
         }
+
+        roundNode {
+          roundNodeLabel {
+            contents: "1"
+          }
+        }
       }
 
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "1"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t1
@@ -1774,14 +2403,16 @@ FailedDark = frame {
     }
 
     x2 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "2"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "2"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t2
@@ -1796,14 +2427,16 @@ FailedDark = frame {
     }
 
     x3 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "3"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "3"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t3
@@ -1830,14 +2463,16 @@ FailedDark = frame {
     }
 
     x4 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "4"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "4"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t4
@@ -1852,14 +2487,16 @@ FailedDark = frame {
     }
 
     x5 = frame : P.round {
+      roundRail {
+        roundNode {
+          roundNodeLabel {
+            contents: "5"
+          }
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              contents: "5"
-            }
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t5
@@ -1886,42 +2523,35 @@ FailedDark = frame {
     }
 
     x6 = frame : P.round {
+      roundRail {
+        roundNode {
+          fill[0].color: T.theme.text,
+
+          roundNodeLabel {
+            fill[0].color: T.theme.surface,
+            contents: "6"
+          }
+
+          border[0].visible: .false
+        }
+
+        roundDown {
+          display: .none
+        }
+      }
+
       roundBody {
         roundLine {
-          roundNum {
-            roundNumLabel {
-              fill[0].color: T.theme.text,
-              contents: "6"
-            }
-          }
-
-          roundAgo {
-            contents: S.strings.ago6
-          }
-
           roundTitle {
             roundTitleText {
               contents: S.strings.t6,
               font-style: "Bold"
             }
           }
-        }
-      }
 
-      roundRail {
-        roundDot {
-          border[0].color: T.theme.accent-soft,
-          fill[0].color: T.theme.text,
-          border[0].width: 3px,
-          left: 0px,
-          top: 8px,
-          width: 16px,
-          height: 16px,
-          corner-radius: 8px
-        }
-
-        roundDown {
-          display: .none
+          roundAgo {
+            contents: S.strings.ago6
+          }
         }
       }
     }
@@ -1930,7 +2560,7 @@ FailedDark = frame {
 
 EmptyTimeline = frame {
   doc: "无记录：卡片提示 +「立即记录」；置顶备注仍可用。",
-  left: 3500px,
+  left: 4200px,
   top: 0px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -1998,7 +2628,7 @@ EmptyTimeline = frame {
 
 @with-context(appearance="dark")
 EmptyTimelineDark = frame {
-  left: 3500px,
+  left: 4200px,
   top: 1300px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -2066,7 +2696,7 @@ EmptyTimelineDark = frame {
 
 NoSession = frame {
   doc: "无会话：前台是终端、浏览器、文件等标签页，或新会话的 agent 尚未启动。",
-  left: 4200px,
+  left: 4900px,
   top: 0px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -2110,7 +2740,7 @@ NoSession = frame {
 
 @with-context(appearance="dark")
 NoSessionDark = frame {
-  left: 4200px,
+  left: 4900px,
   top: 1300px,
   width: 360px,
   layout: {stack: {direction: .column, item-gap: 14px}},
@@ -2154,7 +2784,7 @@ NoSessionDark = frame {
 
 LongSession = frame {
   doc: "长会话（20 轮）：只有会话历程在内部滚动，切换到该会话时已滚到当前轮次。",
-  left: 4900px,
+  left: 5600px,
   top: 0px,
   width: 360px,
   height: 640px,
@@ -2179,14 +2809,14 @@ LongSession = frame {
 
   lScroll = frame {
     doc: "只有这一块滚动；上方顶栏、主题、备注固定。打开面板或切换会话时滚到当前轮次（进行中那一行，没有就最后一轮）。同一会话来了新轮次，不打断正在看的位置。",
-    width: 336px,
+    width: 340px,
     height: 338px,
     layout: {stack: {direction: .column, justify-content: .end}},
     overflow: .clip,
     children: [lList, lBar],
 
     lList = frame {
-      width: 100%,
+      width: 328px,
       layout: {stack: {direction: .column}},
       children: [
         l1,
@@ -2216,16 +2846,16 @@ LongSession = frame {
           roundUp {
             display: .none
           }
+
+          roundNode {
+            roundNodeLabel {
+              contents: "1"
+            }
+          }
         }
 
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "1"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t1
@@ -2240,14 +2870,16 @@ LongSession = frame {
       }
 
       l2 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "2"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "2"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t2
@@ -2262,14 +2894,16 @@ LongSession = frame {
       }
 
       l3 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "3"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "3"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t3
@@ -2284,14 +2918,16 @@ LongSession = frame {
       }
 
       l4 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "4"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "4"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t4
@@ -2306,14 +2942,16 @@ LongSession = frame {
       }
 
       l5 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "5"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "5"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t5
@@ -2328,14 +2966,16 @@ LongSession = frame {
       }
 
       l6 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "6"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "6"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t6
@@ -2350,14 +2990,16 @@ LongSession = frame {
       }
 
       l7 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "7"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "7"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.tb4
@@ -2372,14 +3014,16 @@ LongSession = frame {
       }
 
       l8 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "8"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "8"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t1
@@ -2394,14 +3038,16 @@ LongSession = frame {
       }
 
       l9 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "9"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "9"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t2
@@ -2416,14 +3062,16 @@ LongSession = frame {
       }
 
       l10 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "10"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "10"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t3
@@ -2438,14 +3086,16 @@ LongSession = frame {
       }
 
       l11 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "11"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "11"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t4
@@ -2460,14 +3110,16 @@ LongSession = frame {
       }
 
       l12 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "12"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "12"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t5
@@ -2482,14 +3134,16 @@ LongSession = frame {
       }
 
       l13 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "13"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "13"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t6
@@ -2504,14 +3158,16 @@ LongSession = frame {
       }
 
       l14 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "14"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "14"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.tb4
@@ -2526,14 +3182,16 @@ LongSession = frame {
       }
 
       l15 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "15"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "15"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt15
@@ -2548,14 +3206,16 @@ LongSession = frame {
       }
 
       l16 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "16"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "16"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt16
@@ -2570,14 +3230,16 @@ LongSession = frame {
       }
 
       l17 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "17"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "17"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt17
@@ -2592,14 +3254,16 @@ LongSession = frame {
       }
 
       l18 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "18"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "18"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt18
@@ -2614,14 +3278,16 @@ LongSession = frame {
       }
 
       l19 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "19"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "19"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt19
@@ -2636,15 +3302,25 @@ LongSession = frame {
       }
 
       l20 = frame : P.round {
-        roundBody {
-          roundLine {
-            roundNum {
-              roundNumLabel {
-                fill[0].color: T.theme.text,
-                contents: "20"
-              }
+        roundRail {
+          roundNode {
+            fill[0].color: T.theme.text,
+
+            roundNodeLabel {
+              fill[0].color: T.theme.surface,
+              contents: "20"
             }
 
+            border[0].visible: .false
+          }
+
+          roundDown {
+            display: .none
+          }
+        }
+
+        roundBody {
+          roundLine {
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt20,
@@ -2655,23 +3331,6 @@ LongSession = frame {
             roundAgo {
               contents: S.strings.ago6
             }
-          }
-        }
-
-        roundRail {
-          roundDot {
-            border[0].color: T.theme.accent-soft,
-            fill[0].color: T.theme.text,
-            border[0].width: 3px,
-            left: 0px,
-            top: 8px,
-            width: 16px,
-            height: 16px,
-            corner-radius: 8px
-          }
-
-          roundDown {
-            display: .none
           }
         }
       }
@@ -2691,7 +3350,7 @@ LongSession = frame {
 
 @with-context(appearance="dark")
 LongSessionDark = frame {
-  left: 4900px,
+  left: 5600px,
   top: 1300px,
   width: 360px,
   height: 640px,
@@ -2715,15 +3374,14 @@ LongSessionDark = frame {
   }
 
   ldScroll = frame {
-    doc: "只有这一块滚动；上方顶栏、主题、备注固定。打开面板或切换会话时滚到当前轮次（进行中那一行，没有就最后一轮）。同一会话来了新轮次，不打断正在看的位置。",
-    width: 336px,
+    width: 340px,
     height: 338px,
     layout: {stack: {direction: .column, justify-content: .end}},
     overflow: .clip,
     children: [ldList, ldBar],
 
     ldList = frame {
-      width: 100%,
+      width: 328px,
       layout: {stack: {direction: .column}},
       children: [
         ld1,
@@ -2753,16 +3411,16 @@ LongSessionDark = frame {
           roundUp {
             display: .none
           }
+
+          roundNode {
+            roundNodeLabel {
+              contents: "1"
+            }
+          }
         }
 
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "1"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t1
@@ -2777,14 +3435,16 @@ LongSessionDark = frame {
       }
 
       ld2 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "2"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "2"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t2
@@ -2799,14 +3459,16 @@ LongSessionDark = frame {
       }
 
       ld3 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "3"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "3"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t3
@@ -2821,14 +3483,16 @@ LongSessionDark = frame {
       }
 
       ld4 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "4"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "4"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t4
@@ -2843,14 +3507,16 @@ LongSessionDark = frame {
       }
 
       ld5 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "5"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "5"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t5
@@ -2865,14 +3531,16 @@ LongSessionDark = frame {
       }
 
       ld6 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "6"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "6"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t6
@@ -2887,14 +3555,16 @@ LongSessionDark = frame {
       }
 
       ld7 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "7"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "7"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.tb4
@@ -2909,14 +3579,16 @@ LongSessionDark = frame {
       }
 
       ld8 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "8"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "8"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t1
@@ -2931,14 +3603,16 @@ LongSessionDark = frame {
       }
 
       ld9 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "9"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "9"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t2
@@ -2953,14 +3627,16 @@ LongSessionDark = frame {
       }
 
       ld10 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "10"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "10"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t3
@@ -2975,14 +3651,16 @@ LongSessionDark = frame {
       }
 
       ld11 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "11"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "11"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t4
@@ -2997,14 +3675,16 @@ LongSessionDark = frame {
       }
 
       ld12 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "12"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "12"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t5
@@ -3019,14 +3699,16 @@ LongSessionDark = frame {
       }
 
       ld13 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "13"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "13"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.t6
@@ -3041,14 +3723,16 @@ LongSessionDark = frame {
       }
 
       ld14 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "14"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "14"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.tb4
@@ -3063,14 +3747,16 @@ LongSessionDark = frame {
       }
 
       ld15 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "15"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "15"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt15
@@ -3085,14 +3771,16 @@ LongSessionDark = frame {
       }
 
       ld16 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "16"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "16"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt16
@@ -3107,14 +3795,16 @@ LongSessionDark = frame {
       }
 
       ld17 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "17"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "17"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt17
@@ -3129,14 +3819,16 @@ LongSessionDark = frame {
       }
 
       ld18 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "18"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "18"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt18
@@ -3151,14 +3843,16 @@ LongSessionDark = frame {
       }
 
       ld19 = frame : P.round {
+        roundRail {
+          roundNode {
+            roundNodeLabel {
+              contents: "19"
+            }
+          }
+        }
+
         roundBody {
           roundLine {
-            roundNum {
-              roundNumLabel {
-                contents: "19"
-              }
-            }
-
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt19
@@ -3173,15 +3867,25 @@ LongSessionDark = frame {
       }
 
       ld20 = frame : P.round {
-        roundBody {
-          roundLine {
-            roundNum {
-              roundNumLabel {
-                fill[0].color: T.theme.text,
-                contents: "20"
-              }
+        roundRail {
+          roundNode {
+            fill[0].color: T.theme.text,
+
+            roundNodeLabel {
+              fill[0].color: T.theme.surface,
+              contents: "20"
             }
 
+            border[0].visible: .false
+          }
+
+          roundDown {
+            display: .none
+          }
+        }
+
+        roundBody {
+          roundLine {
             roundTitle {
               roundTitleText {
                 contents: S.strings.lt20,
@@ -3192,23 +3896,6 @@ LongSessionDark = frame {
             roundAgo {
               contents: S.strings.ago6
             }
-          }
-        }
-
-        roundRail {
-          roundDot {
-            border[0].color: T.theme.accent-soft,
-            fill[0].color: T.theme.text,
-            border[0].width: 3px,
-            left: 0px,
-            top: 8px,
-            width: 16px,
-            height: 16px,
-            corner-radius: 8px
-          }
-
-          roundDown {
-            display: .none
           }
         }
       }

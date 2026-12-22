@@ -44,5 +44,9 @@ export stringsEn = tokens : base.strings {
   lt18: "Document the note dedup rule",
   lt19: "Check other forms for the same bug",
   lt20: "Settings form uses idempotent write too",
-  agoH: "1 hr ago"
+  agoH: "1 hr ago",
+  ask3: "With the guard in, can duplicate notes still appear?",
+  res3: "No: rapid clicks submit once; 12 tests pass.",
+  ask6: "Should the edit flow get the guard too?",
+  res6: "Yes: edit and create now share one guard."
 }

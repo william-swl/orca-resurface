@@ -4,8 +4,8 @@
 
 ## Features
 
-- **Round timeline**: a straight line, one row per finished turn: its number, a one-line summary and how long ago. Press a row to see what you asked and the result.
-- **Reactions**: mark any round with ❓ ❗ ✅ ❌ ❤️ 🎉 ⭐ from its opened row; they show as small badges under the summary.
+- **Round timeline**: a straight line, one row per finished turn: its number in a small circle on the line, a one-line summary and how long ago. Hover a row (or focus it with the keyboard) to see what you asked and the result.
+- **Reactions**: hovering a row also shows ❓ ❗ ✅ ❌ ❤️ 🎉 ⭐ in a column at the right edge; press one to mark the round. They show as small badges under the summary.
 - **Branches follow along**: after you branch from a reply in Orca, the new session starts with the rounds up to that reply (reactions included) and the pinned notes, then records on its own. The header says which session and round it came from (Claude sessions).
 - **Long sessions**: every round keeps its own row; nothing is merged. Only the timeline scrolls (the header, topic and notes stay put), and it opens at the current round whenever you switch sessions.
 - **Human notes, never overwritten by AI**: a pinned note for the whole session.
